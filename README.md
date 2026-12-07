@@ -4,33 +4,41 @@ Aplikasi kasir (**Point of Sale**) & manajemen toko (**CMS**) yang dirancang **1
 
 ## Preview Aplikasi
 
-| Layar Kunci PIN (Kasir & Admin) | Kasir Split-View (Dual Pricing & Bundling) |
+| Layar Kunci PIN (Kasir & Admin) | Kasir Split-View (Dual Pricing, Bundling & Shift) |
 | :---: | :---: |
 | ![Layar PIN Lock SakuPOS](docs/screenshots/01_pin_lock.png) | ![Kasir POS SakuPOS](docs/screenshots/02_pos_kasir.png) |
 
-| CMS - Laporan Keuangan & Riwayat Nota | CMS - Custom Branding, QRIS & Backup SQLite |
+| Offline Preview Bill (58mm/80mm & Export PNG) | CMS - Laporan Keuangan & Riwayat Shift |
 | :---: | :---: |
-| ![Laporan Keuangan SakuPOS](docs/screenshots/03_cms_reports.png) | ![Pengaturan Branding SakuPOS](docs/screenshots/04_cms_branding.png) |
+| ![Offline Preview Bill SakuPOS](docs/screenshots/03_bill_preview.png) | ![Laporan Keuangan SakuPOS](docs/screenshots/04_cms_reports.png) |
+
+| CMS - Pengaturan & Custom Branding | CMS - Template Struk & Live Preview Bill |
+| :---: | :---: |
+| ![Pengaturan SakuPOS](docs/screenshots/05_cms_settings.png) | ![Template Struk SakuPOS](docs/screenshots/06_cms_bill_template.png) |
 
 ## Fitur Utama
 
-- **100% Offline-First (SQLite Lokal):** Semua data menu, stok, transaksi, pengeluaran, dan laporan tersimpan aman di perangkat (Android Tablet, Windows Desktop, & Web).
+- **100% Offline-First (SQLite Lokal):** Semua data menu, stok, shift kasir, transaksi, pengeluaran, dan laporan tersimpan aman di perangkat (Android Tablet, Windows Desktop, & Web).
 - **Kasir Split-View Landscape:** Katalog menu dengan pencarian, filter kategori, paginasi cepat, keranjang real-time, dan tombol **Dine In / Online** (*Dual Pricing*).
+- **Opening & Blind Closing Shift Kasir:** Wajib buka shift dengan modal awal laci kasir sebelum transaksi, tutup shift secara *blind closing*, rekap otomatis **Z-Report** lengkap dengan perhitungan selisih kas (*pas/lebih/kurang*), dan riwayat shift tercatat di CMS.
 - **Pembayaran Cash & QRIS Offline:** Numpad layar sentuh + dukungan keyboard fisik desktop, pecahan cepat (`Uang Pas`, `Rp 10.000`, `Rp 20.000`, `Rp 50.000`, `Rp 100.000`), hitung kembalian otomatis, dan tampilan gambar QRIS merchant offline.
+- **Offline Preview Bill & Export PNG:** Pratinjau struk thermal (`58mm` / `80mm`) berlogo toko lengkap dengan alamat, nomor telepon, dan catatan footer, serta tombol **Simpan / Bagikan PNG** langsung dari perangkat tanpa butuh printer thermal.
 - **Manajemen Stok Atomik & Bundling:** Pemotongan stok produk satuan maupun komponen paket bundling secara atomik (*ACID transaction*) serta dukungan **Void Bill** (otorisasi PIN Admin + opsi kembalikan stok otomatis).
-- **Multi-Brand / White-Label:** Ubah logo, nama toko/aplikasi, tagline, prefix nomor nota, hingga pembuatan **Shortcut Beranda Android** memakai logo & nama usaha sendiri langsung dari menu Pengaturan.
+- **Multi-Brand / White-Label & Template Struk:** Ubah logo, nama toko/aplikasi, tagline, prefix nomor nota, kustomisasi **Template Struk dengan Live Preview**, hingga pembuatan **Shortcut Beranda Android** memakai logo & nama usaha sendiri langsung dari menu Pengaturan.
+- **Keamanan PIN Persisten & Lapor Masalah In-App:** Proteksi *lockout* 5x salah PIN secara persisten untuk Login & Void Admin, sanitasi formula pada ekspor CSV, serta form **Laporkan Bug / Usul Fitur** langsung dari dalam aplikasi.
 - **CMS Lengkap (Khusus Admin):**
   - Kategori & Menu (harga Dine In & Online, stok)
   - Paket Bundling
   - Diskon (persen / nominal + izin akses Staff)
   - Catatan Pengeluaran Harian
-  - Laporan Keuangan (omzet, pengeluaran, laba bersih, breakdown Cash/QRIS & Dine In/Online, export CSV)
-  - Manajemen User & PIN 6 digit (Admin & Staff) + Backup/Restore database `.sqlite`
+  - Laporan Keuangan (omzet, pengeluaran, laba bersih, breakdown Cash/QRIS & Dine In/Online, **Riwayat Shift Kasir**, export CSV)
+  - Manajemen **User & PIN** 6 digit (Admin & Staff)
+  - **Pengaturan** modular (Identitas & Logo Brand, Template Struk, Gambar QRIS, Backup/Restore `.sqlite`, Cek Update, Lapor Bug/Usul Fitur)
 
 ## Akses Awal (Install Baru)
 
 - **Role:** System Admin (`Admin`)
-- **PIN Default:** `123456` *(segera ubah PIN melalui menu `CMS Admin → User & Pengaturan`)*
+- **PIN Default:** `123456` *(segera ubah PIN melalui menu `CMS Admin -> User & PIN`)*
 
 ## Unduh Rilis Siap Pakai
 
