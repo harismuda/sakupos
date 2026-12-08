@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/donation_modal.dart';
 import '../../../core/widgets/order_type_toggle.dart';
 import '../../../core/widgets/seporsi_logo.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -137,6 +138,8 @@ class PosTopBar extends ConsumerWidget {
                   showTodayHistoryModal(context);
                 } else if (value == 'cms') {
                   context.go('/cms/menu');
+                } else if (value == 'support') {
+                  showDonationModal(context);
                 } else if (value == 'switch_user') {
                   _handleSwitchUser(context, ref, posState.items.isNotEmpty);
                 }
@@ -171,6 +174,25 @@ class PosTopBar extends ConsumerWidget {
                       ],
                     ),
                   ),
+                PopupMenuItem<String>(
+                  value: 'support',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.heart,
+                        size: 14,
+                        color: AppColors.brandAccent,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Support',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.brandAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const PopupMenuDivider(),
                 PopupMenuItem<String>(
                   value: 'switch_user',
@@ -215,7 +237,7 @@ class PosTopBar extends ConsumerWidget {
 
     return Container(
       height: 68,
-      padding: EdgeInsets.symmetric(horizontal: isWide ? 14 : 10),
+      padding: EdgeInsets.symmetric(horizontal: isWide ? 12 : 10),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
@@ -225,74 +247,87 @@ class PosTopBar extends ConsumerWidget {
       child: Row(
         children: [
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isWide ? 170 : 130),
+            constraints: BoxConstraints(maxWidth: isWide ? 142 : 124),
             child: SeporsiLogo(compact: !isWide),
           ),
           if (isWide) ...[
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Container(width: 1, height: 28, color: AppColors.border),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
           ] else
             const SizedBox(width: 8),
 
           Expanded(
             child: session == null
                 ? const SizedBox.shrink()
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isExtraWide) ...[
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: session.isAdmin
-                                ? AppColors.brandAccentSoft
-                                : AppColors.surfaceSubtle,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          alignment: Alignment.center,
-                          child: FaIcon(
-                            FontAwesomeIcons.user,
-                            size: 13,
-                            color: session.isAdmin
-                                ? AppColors.brandAccent
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Flexible(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              session.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodySemiBold.copyWith(
-                                fontSize: 13,
-                                height: 1.15,
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final showAvatar =
+                          isExtraWide && constraints.maxWidth >= 120;
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (showAvatar) ...[
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: session.isAdmin
+                                    ? AppColors.brandAccentSoft
+                                    : AppColors.surfaceSubtle,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              alignment: Alignment.center,
+                              child: FaIcon(
+                                FontAwesomeIcons.user,
+                                size: 13,
+                                color: session.isAdmin
+                                    ? AppColors.brandAccent
+                                    : AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            StatusPill(
-                              label: isWide
-                                  ? session.roleLabel
-                                  : (session.isAdmin ? 'Admin' : 'Staff'),
-                              tone: session.isAdmin
-                                  ? StatusTone.accent
-                                  : StatusTone.neutral,
-                            ),
+                            const SizedBox(width: 8),
                           ],
-                        ),
-                      ),
-                    ],
+                          Flexible(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  session.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.bodySemiBold.copyWith(
+                                    fontSize: 13,
+                                    height: 1.15,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                StatusPill(
+                                  label: isWide
+                                      ? session.roleLabel
+                                      : (session.isAdmin ? 'Admin' : 'Staff'),
+                                  tone: session.isAdmin
+                                      ? StatusTone.accent
+                                      : StatusTone.neutral,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
           ),
 
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
+
+          _SupportNavButton(
+            showLabel: screenWidth >= 1240,
+            onPressed: () => showDonationModal(context),
+          ),
+
+          const SizedBox(width: 6),
 
           OrderTypeToggle(
             value: posState.orderType,
@@ -301,7 +336,7 @@ class PosTopBar extends ConsumerWidget {
             },
           ),
 
-          SizedBox(width: isWide ? 8 : 6),
+          const SizedBox(width: 6),
           TouchButton(
             label: activeShift == null
                 ? (isWide ? 'Buka Shift' : 'Buka')
@@ -313,8 +348,8 @@ class PosTopBar extends ConsumerWidget {
                 ? TouchButtonVariant.accent
                 : TouchButtonVariant.success,
             minHeight: 42,
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 11 : 8,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
               vertical: 8,
             ),
             onPressed: () {
@@ -326,14 +361,14 @@ class PosTopBar extends ConsumerWidget {
             },
           ),
 
-          SizedBox(width: isWide ? 8 : 6),
+          const SizedBox(width: 6),
           TouchButton(
             label: 'Riwayat',
             icon: FontAwesomeIcons.receipt,
             variant: TouchButtonVariant.outline,
             minHeight: 42,
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 11 : 8,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
               vertical: 8,
             ),
             onPressed: () => showTodayHistoryModal(context),
@@ -341,34 +376,91 @@ class PosTopBar extends ConsumerWidget {
 
           // FR-POS-01: CMS button ONLY rendered when role == admin
           if (session?.isAdmin == true) ...[
-            SizedBox(width: isWide ? 8 : 6),
+            const SizedBox(width: 6),
             TouchButton(
               label: isWide ? 'CMS Admin' : 'CMS',
               icon: FontAwesomeIcons.sliders,
               variant: TouchButtonVariant.outline,
               minHeight: 42,
-              padding: EdgeInsets.symmetric(
-                horizontal: isWide ? 11 : 9,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
                 vertical: 8,
               ),
               onPressed: () => context.go('/cms/menu'),
             ),
           ],
 
-          SizedBox(width: isWide ? 8 : 6),
+          const SizedBox(width: 6),
           TouchButton(
             label: isExtraWide ? 'Ganti User' : 'Kunci',
             icon: FontAwesomeIcons.lock,
             variant: TouchButtonVariant.subtle,
             minHeight: 42,
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 11 : 9,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
               vertical: 8,
             ),
             onPressed: () =>
                 _handleSwitchUser(context, ref, posState.items.isNotEmpty),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SupportNavButton extends StatelessWidget {
+  const _SupportNavButton({
+    required this.showLabel,
+    required this.onPressed,
+  });
+
+  final bool showLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Support SakuPOS (Sukarela)',
+      child: Material(
+        color: AppColors.brandAccentSoft,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            height: 42,
+            padding: EdgeInsets.symmetric(
+              horizontal: showLabel ? 9 : 10,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.brandAccent.withValues(alpha: 0.28),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const FaIcon(
+                  FontAwesomeIcons.heart,
+                  size: 13,
+                  color: AppColors.brandAccent,
+                ),
+                if (showLabel) ...[
+                  const SizedBox(width: 5),
+                  Text(
+                    'Support',
+                    style: AppTextStyles.bodySemiBold.copyWith(
+                      color: AppColors.brandAccent,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -14,6 +13,7 @@ import '../../core/utils/platform_file.dart';
 import '../../core/utils/screen_layout.dart';
 import '../../core/utils/update_checker.dart';
 import '../../core/widgets/confirm_dialog.dart';
+import '../../core/widgets/donation_modal.dart';
 import '../../core/widgets/issue_report_modal.dart';
 import '../../core/widgets/receipt_bill_view.dart';
 import '../../core/widgets/status_pill.dart';
@@ -22,9 +22,6 @@ import '../../core/widgets/update_banner.dart';
 import '../../data/repositories/backup_repository.dart';
 import '../auth/auth_controller.dart';
 import '../pos/pos_controller.dart';
-
-const String _kSaweriaUrl = 'https://saweria.co/harisiskandarmuda20';
-const String _kSociaBuzzUrl = 'https://sociabuzz.com/harismuda/tribe';
 
 final _appSettingsProvider = StreamProvider<Map<String, String>>((ref) {
   return ref.watch(backupRepositoryProvider).watchSettings();
@@ -318,109 +315,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
-  Future<void> _launchExternalUrl(String url) async {
-    final ok = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!ok && mounted) {
-      _showSnack(
-        'Tidak dapat membuka tautan. Pastikan perangkat terhubung internet.',
-        isError: true,
-      );
-    }
-  }
-
-  Future<void> _openDonation() async {
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => Dialog(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.brandAccentSoft,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      alignment: Alignment.center,
-                      child: const FaIcon(
-                        FontAwesomeIcons.heart,
-                        size: 16,
-                        color: AppColors.brandAccent,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Dukung Pengembangan', style: AppTextStyles.h2),
-                          Text(
-                            'Opsional & sukarela - pilih platform favorit Anda',
-                            style: AppTextStyles.caption,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'SakuPOS 100% gratis & open-source tanpa batasan fitur. Dukungan sukarela Anda membantu pemeliharaan dan pengembangan fitur baru untuk UMKM.',
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                TouchButton(
-                  label: 'Dukung via Saweria',
-                  icon: FontAwesomeIcons.heart,
-                  variant: TouchButtonVariant.outline,
-                  expanded: true,
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    _launchExternalUrl(_kSaweriaUrl);
-                  },
-                ),
-                const SizedBox(height: 10),
-                TouchButton(
-                  label: 'Dukung via SociaBuzz',
-                  icon: FontAwesomeIcons.heart,
-                  variant: TouchButtonVariant.outline,
-                  expanded: true,
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    _launchExternalUrl(_kSociaBuzzUrl);
-                  },
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TouchButton(
-                      label: 'Tutup',
-                      variant: TouchButtonVariant.subtle,
-                      onPressed: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Future<void> _openDonation() => showDonationModal(context);
 
   @override
   Widget build(BuildContext context) {

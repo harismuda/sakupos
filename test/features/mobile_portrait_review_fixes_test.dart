@@ -286,4 +286,68 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  testWidgets(
+    'Navbar Support button opens donation modal cleanly on tablet landscape & phone portrait',
+    (tester) async {
+      // 1) Tablet landscape (1280x800)
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await seedTestFixtures(db);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWith(() => _TestDatabaseController(db)),
+          ],
+          child: const SeporsiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _enterPin(tester, '123456');
+      expect(tester.takeException(), isNull);
+
+      expect(find.text('Support'), findsOneWidget);
+      await tester.tap(find.text('Support'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dukung Pengembangan'), findsOneWidget);
+      expect(find.text('Dukung via Saweria'), findsOneWidget);
+      expect(find.text('Dukung via SociaBuzz'), findsOneWidget);
+      await tester.tap(find.text('Tutup'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // 2) Realme Pad Mini (893x533dp -> 1180dp scaled virtual canvas)
+      tester.view.physicalSize = const Size(893, 533);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip('Support SakuPOS (Sukarela)'), findsOneWidget);
+
+      // 3) Phone portrait (360x800) via overflow menu
+      tester.view.physicalSize = const Size(360, 800);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const Key('mobile_pos_menu_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Support'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dukung Pengembangan'), findsOneWidget);
+      await tester.tap(find.text('Tutup'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }
