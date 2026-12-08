@@ -8,7 +8,6 @@ import '../utils/screen_layout.dart';
 import 'app_toast.dart';
 import 'touch_button.dart';
 
-const String kSaweriaUrl = 'https://saweria.co/harisiskandarmuda20';
 const String kSociaBuzzUrl = 'https://sociabuzz.com/harismuda/tribe';
 
 Future<void> _launchDonationUrl(BuildContext context, String url) async {
@@ -68,7 +67,7 @@ Future<void> showDonationModal(BuildContext context) async {
                         children: [
                           Text('Dukung Pengembangan', style: AppTextStyles.h2),
                           Text(
-                            'Opsional & sukarela - pilih platform favorit Anda',
+                            'Opsional & sukarela via SociaBuzz',
                             style: AppTextStyles.caption,
                           ),
                         ],
@@ -85,20 +84,9 @@ Future<void> showDonationModal(BuildContext context) async {
                 ),
                 const SizedBox(height: 18),
                 TouchButton(
-                  label: 'Dukung via Saweria',
-                  icon: FontAwesomeIcons.heart,
-                  variant: TouchButtonVariant.outline,
-                  expanded: true,
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    _launchDonationUrl(parentContext, kSaweriaUrl);
-                  },
-                ),
-                const SizedBox(height: 10),
-                TouchButton(
                   label: 'Dukung via SociaBuzz',
                   icon: FontAwesomeIcons.heart,
-                  variant: TouchButtonVariant.outline,
+                  variant: TouchButtonVariant.accent,
                   expanded: true,
                   onPressed: () {
                     Navigator.of(ctx).pop();
