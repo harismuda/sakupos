@@ -8,6 +8,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -46,6 +47,40 @@ class BundlingPage extends ConsumerWidget {
         existing: existing,
       ),
     );
+  }
+
+  Future<void> _deleteBundle(
+    BuildContext context,
+    WidgetRef ref,
+    BundleWithComponents item,
+  ) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Hapus Paket "${item.bundle.name}"?',
+      message:
+          'Paket bundling akan dihapus permanen. Produk satuan di dalamnya dan riwayat transaksi lama tetap aman.',
+      confirmLabel: 'Ya, Hapus Paket',
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await ref.read(catalogRepositoryProvider).deleteBundle(item.bundle.id);
+      if (context.mounted) {
+        showAppToast(
+          context,
+          message: 'Paket "${item.bundle.name}" berhasil dihapus.',
+          tone: AppToastTone.success,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showAppToast(
+          context,
+          message: e.toString(),
+          tone: AppToastTone.error,
+        );
+      }
+    }
   }
 
   @override
@@ -219,6 +254,17 @@ class BundlingPage extends ConsumerWidget {
                                     products,
                                     existing: item,
                                   ),
+                                ),
+                                const SizedBox(width: 6),
+                                IconButton(
+                                  tooltip: 'Hapus',
+                                  icon: const FaIcon(
+                                    FontAwesomeIcons.trash,
+                                    size: 14,
+                                    color: AppColors.danger,
+                                  ),
+                                  onPressed: () =>
+                                      _deleteBundle(context, ref, item),
                                 ),
                               ],
                             ),
