@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
@@ -44,18 +45,24 @@ Future<void> showShiftSummaryDialog(
 ) {
   return showDialog<void>(
     context: context,
-    builder: (dialogContext) => Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: _ShiftSummaryBody(
-            shift: shift,
-            onClose: () => Navigator.of(dialogContext).pop(),
+    builder: (dialogContext) {
+      final isCompact = isCompactMobileContext(dialogContext);
+      return Dialog(
+        insetPadding: isCompact
+            ? const EdgeInsets.all(12)
+            : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(isCompact ? 16 : 24),
+            child: _ShiftSummaryBody(
+              shift: shift,
+              onClose: () => Navigator.of(dialogContext).pop(),
+            ),
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
@@ -124,12 +131,16 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(authControllerProvider).session;
+    final isCompact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: isCompact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isCompact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -271,20 +282,46 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed:
-                        _submitting ? null : () => Navigator.of(context).pop(),
-                  ),
+                  if (isCompact)
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: _submitting
+                            ? null
+                            : () => Navigator.of(context).pop(),
+                      ),
+                    )
+                  else
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: _submitting
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                    ),
                   const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Buka Shift',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.accent,
-                    loading: _submitting,
-                    onPressed: _submit,
-                  ),
+                  if (isCompact)
+                    Expanded(
+                      flex: 2,
+                      child: TouchButton(
+                        label: 'Buka Shift',
+                        icon: FontAwesomeIcons.check,
+                        variant: TouchButtonVariant.accent,
+                        expanded: true,
+                        loading: _submitting,
+                        onPressed: _submit,
+                      ),
+                    )
+                  else
+                    TouchButton(
+                      label: 'Buka Shift',
+                      icon: FontAwesomeIcons.check,
+                      variant: TouchButtonVariant.accent,
+                      loading: _submitting,
+                      onPressed: _submit,
+                    ),
                 ],
               ),
             ],
@@ -369,11 +406,15 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
   @override
   Widget build(BuildContext context) {
     final closed = _closedShift;
+    final isCompact = isCompactMobileContext(context);
     return Dialog(
+      insetPadding: isCompact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isCompact ? 16 : 24),
           child: closed != null
               ? _ShiftSummaryBody(
                   shift: closed,
@@ -516,25 +557,58 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                     ],
 
                     const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TouchButton(
-                          label: 'Batal',
-                          variant: TouchButtonVariant.outline,
-                          onPressed: _submitting
-                              ? null
-                              : () => Navigator.of(context).pop(),
-                        ),
-                        const SizedBox(width: 10),
-                        TouchButton(
-                          label: 'Konfirmasi & Tutup Shift',
-                          icon: FontAwesomeIcons.check,
-                          variant: TouchButtonVariant.primary,
-                          loading: _submitting,
-                          onPressed: _submitClose,
-                        ),
-                      ],
+                    Builder(
+                      builder: (ctx) {
+                        final isCompactClose = isCompactMobileContext(ctx);
+                        if (isCompactClose) {
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: TouchButton(
+                                  label: 'Batal',
+                                  variant: TouchButtonVariant.outline,
+                                  expanded: true,
+                                  onPressed: _submitting
+                                      ? null
+                                      : () => Navigator.of(context).pop(),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                flex: 2,
+                                child: TouchButton(
+                                  label: 'Tutup Shift',
+                                  icon: FontAwesomeIcons.check,
+                                  variant: TouchButtonVariant.primary,
+                                  expanded: true,
+                                  loading: _submitting,
+                                  onPressed: _submitClose,
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TouchButton(
+                              label: 'Batal',
+                              variant: TouchButtonVariant.outline,
+                              onPressed: _submitting
+                                  ? null
+                                  : () => Navigator.of(context).pop(),
+                            ),
+                            const SizedBox(width: 10),
+                            TouchButton(
+                              label: 'Konfirmasi & Tutup Shift',
+                              icon: FontAwesomeIcons.check,
+                              variant: TouchButtonVariant.primary,
+                              loading: _submitting,
+                              onPressed: _submitClose,
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -767,21 +841,27 @@ class _SummaryRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Flexible(
+          Expanded(
+            flex: 5,
             child: Text(
               label,
               style: bold ? AppTextStyles.bodySemiBold : AppTextStyles.caption,
             ),
           ),
-          const SizedBox(width: 12),
-          Text(
-            value,
-            style: (bold ? AppTextStyles.bodySemiBold : AppTextStyles.captionMedium)
-                .copyWith(
-              color: valueColor ?? AppColors.textPrimary,
-              fontFeatures: numeric ? AppTextStyles.tabular : null,
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 5,
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style:
+                  (bold ? AppTextStyles.bodySemiBold : AppTextStyles.captionMedium)
+                      .copyWith(
+                color: valueColor ?? AppColors.textPrimary,
+                fontFeatures: numeric ? AppTextStyles.tabular : null,
+              ),
             ),
           ),
         ],

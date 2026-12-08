@@ -131,4 +131,99 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  testWidgets(
+    'Mobile portrait (360x800) full flow: Open Shift -> Cash Checkout -> Preview Bill -> History -> Close Shift Z-Report',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await seedTestFixtures(db);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWith(() => _TestDatabaseController(db)),
+          ],
+          child: const SeporsiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _enterPin(tester, '123456');
+
+      // 1. Open Shift
+      await tester.tap(find.text('Buka Shift').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buka Shift').last);
+      await tester.pumpAndSettle();
+
+      // 2. Add Choco Muffin -> Open Cart Sheet -> Cash Checkout
+      await tester.tap(find.text('Choco Muffin'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lihat Keranjang'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cash'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Uang Pas'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Konfirmasi & Selesai'));
+      await tester.tap(find.text('Konfirmasi & Selesai'));
+      await tester.pumpAndSettle();
+
+      // 3. Open Preview Bill from Today History
+      await tester.tap(find.byKey(const Key('mobile_pos_menu_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Riwayat Hari Ini'));
+      await tester.pumpAndSettle();
+      expect(find.text('Riwayat Transaksi Hari Ini'), findsOneWidget);
+
+      // Tap transaction row inside History modal -> open detail -> Preview Bill
+      await tester.tap(find.textContaining('INV-').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Preview Bill'));
+      await tester.pumpAndSettle();
+      expect(find.text('Simpan / Bagikan PNG'), findsOneWidget);
+
+      // Close Preview Bill, Detail, and History
+      await tester.tap(find.text('Tutup').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tutup').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(IconButton).last);
+      await tester.pumpAndSettle();
+
+      // 4. Close Shift (Blind Closing) -> Z-Report -> Selesai
+      await tester.tap(find.text('Tutup Shift').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(TextField),
+            )
+            .first,
+        '12000',
+      );
+      await tester.pump();
+      await tester.ensureVisible(find.text('Tutup Shift').last);
+      await tester.tap(find.text('Tutup Shift').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Ringkasan Shift (Z-Report)'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Selesai'));
+      await tester.tap(find.text('Selesai'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ringkasan Shift (Z-Report)'), findsNothing);
+
+      await _teardown(tester, db);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }

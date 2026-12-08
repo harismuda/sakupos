@@ -8,6 +8,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/platform_file.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/receipt_bill_view.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
@@ -115,13 +116,17 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
     final brand =
         ref.watch(brandSettingsProvider).value ?? const BrandSettings();
     final tx = widget.transaction;
+    final isCompact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: isCompact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       backgroundColor: AppColors.bgCanvas,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460, maxHeight: 680),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(isCompact ? 14 : 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,27 +195,30 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
                     return SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Center(
-                        child: RepaintBoundary(
-                          key: _receiptBoundaryKey,
-                          child: Container(
-                            color: AppColors.surface,
-                            child: ReceiptBillView(
-                              brand: brand,
-                              invoiceNo: tx.invoiceNo,
-                              createdAt: tx.createdAt,
-                              cashierName: tx.cashierName,
-                              orderType: tx.orderType,
-                              paymentMethod: tx.paymentMethod,
-                              items: lines,
-                              subtotal: tx.subtotal,
-                              discountAmount: tx.discountAmount,
-                              totalAmount: tx.totalAmount,
-                              cashReceived: tx.cashReceived,
-                              changeAmount: tx.changeAmount,
-                              status: tx.status,
-                              voidedByName: tx.voidedByName,
-                              voidedAt: tx.voidedAt,
-                              voidReason: tx.voidReason,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: RepaintBoundary(
+                            key: _receiptBoundaryKey,
+                            child: Container(
+                              color: AppColors.surface,
+                              child: ReceiptBillView(
+                                brand: brand,
+                                invoiceNo: tx.invoiceNo,
+                                createdAt: tx.createdAt,
+                                cashierName: tx.cashierName,
+                                orderType: tx.orderType,
+                                paymentMethod: tx.paymentMethod,
+                                items: lines,
+                                subtotal: tx.subtotal,
+                                discountAmount: tx.discountAmount,
+                                totalAmount: tx.totalAmount,
+                                cashReceived: tx.cashReceived,
+                                changeAmount: tx.changeAmount,
+                                status: tx.status,
+                                voidedByName: tx.voidedByName,
+                                voidedAt: tx.voidedAt,
+                                voidReason: tx.voidReason,
+                              ),
                             ),
                           ),
                         ),

@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/pos_repository.dart';
@@ -29,8 +30,12 @@ class _TodayHistoryModal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final txAsync = ref.watch(_todayTransactionsProvider);
     final list = txAsync.value ?? const <Transaction>[];
+    final isCompact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: isCompact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680, maxHeight: 600),
         child: Column(
@@ -38,7 +43,12 @@ class _TodayHistoryModal extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 14, 14),
+              padding: EdgeInsets.fromLTRB(
+                isCompact ? 16 : 22,
+                isCompact ? 14 : 18,
+                isCompact ? 8 : 14,
+                12,
+              ),
               child: Row(
                 children: [
                   Container(
@@ -132,7 +142,11 @@ class _TodayHistoryModal extends ConsumerWidget {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Row(
+                                            Wrap(
+                                              spacing: 6,
+                                              runSpacing: 4,
+                                              crossAxisAlignment:
+                                                  WrapCrossAlignment.center,
                                               children: [
                                                 Text(
                                                   tx.invoiceNo,
@@ -140,9 +154,10 @@ class _TodayHistoryModal extends ConsumerWidget {
                                                       .numericBody
                                                       .copyWith(
                                                     fontWeight: FontWeight.w600,
+                                                    fontSize:
+                                                        isCompact ? 12 : null,
                                                   ),
                                                 ),
-                                                const SizedBox(width: 8),
                                                 if (isVoided)
                                                   const StatusPill(
                                                     label: 'VOID',
@@ -159,7 +174,6 @@ class _TodayHistoryModal extends ConsumerWidget {
                                                         ? StatusTone.success
                                                         : StatusTone.info,
                                                   ),
-                                                const SizedBox(width: 6),
                                                 StatusPill(
                                                   label:
                                                       tx.orderType == 'online'
