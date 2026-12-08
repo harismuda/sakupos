@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/screen_layout.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -30,11 +31,10 @@ class BundlingPage extends ConsumerWidget {
     BundleWithComponents? existing,
   }) async {
     if (allProducts.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tambahkan menu satuan terlebih dahulu.'),
-          backgroundColor: AppColors.danger,
-        ),
+      showAppToast(
+        context,
+        message: 'Tambahkan menu satuan terlebih dahulu.',
+        tone: AppToastTone.error,
       );
       return;
     }

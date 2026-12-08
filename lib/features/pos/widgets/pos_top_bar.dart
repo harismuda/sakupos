@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/screen_layout.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/donation_modal.dart';
 import '../../../core/widgets/seporsi_logo.dart';
@@ -130,6 +131,7 @@ class PosTopBar extends ConsumerWidget {
             PopupMenuButton<String>(
               key: const Key('mobile_pos_menu_btn'),
               tooltip: 'Menu Kasir',
+              onOpened: dismissAppToast,
               offset: const Offset(0, 44),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -316,6 +318,7 @@ class PosTopBar extends ConsumerWidget {
             PopupMenuButton<String>(
               key: const Key('pos_user_menu_btn'),
               tooltip: 'Akun & Ganti User',
+              onOpened: dismissAppToast,
               offset: const Offset(0, 46),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

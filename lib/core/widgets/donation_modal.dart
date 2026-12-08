@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/screen_layout.dart';
+import 'app_toast.dart';
 import 'touch_button.dart';
 
 const String kSaweriaUrl = 'https://saweria.co/harisiskandarmuda20';
@@ -16,16 +17,12 @@ Future<void> _launchDonationUrl(BuildContext context, String url) async {
     mode: LaunchMode.externalApplication,
   );
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Tidak dapat membuka tautan. Pastikan perangkat terhubung internet.',
-          ),
-          backgroundColor: AppColors.danger,
-        ),
-      );
+    showAppToast(
+      context,
+      message:
+          'Tidak dapat membuka tautan. Pastikan perangkat terhubung internet.',
+      tone: AppToastTone.error,
+    );
   }
 }
 

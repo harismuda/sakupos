@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/screen_layout.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/touch_button.dart';
 import '../../core/widgets/update_banner.dart';
 import '../../data/db/app_database.dart';
@@ -90,42 +91,19 @@ class PosScreen extends ConsumerWidget {
     final changeInfo = tx.paymentMethod == 'cash'
         ? ' • Kembalian ${formatRupiah(tx.changeAmount)}'
         : ' • QRIS Lunas';
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.success,
-          duration: const Duration(seconds: 5),
-          action: SnackBarAction(
-            label: 'Lihat Bill',
-            textColor: Colors.white,
-            onPressed: () {
-              if (context.mounted) {
-                showBillPreviewModal(context, transaction: tx);
-              }
-            },
-          ),
-          content: Row(
-            children: [
-              const FaIcon(
-                FontAwesomeIcons.check,
-                size: 15,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Transaksi ${tx.invoiceNo} berhasil! Total ${formatRupiah(tx.totalAmount)}$changeInfo',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: Colors.white,
-                    fontFeatures: AppTextStyles.tabular,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+    showAppToast(
+      context,
+      message:
+          'Transaksi ${tx.invoiceNo} berhasil! Total ${formatRupiah(tx.totalAmount)}$changeInfo',
+      tone: AppToastTone.success,
+      duration: const Duration(seconds: 5),
+      actionLabel: 'Lihat Bill',
+      onAction: () {
+        if (context.mounted) {
+          showBillPreviewModal(context, transaction: tx);
+        }
+      },
+    );
   }
 
   void _openCartBottomSheet(BuildContext parentContext, WidgetRef ref) {

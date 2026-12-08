@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/screen_layout.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -34,14 +35,11 @@ class _MenuPageState extends ConsumerState<MenuPage> {
   String _search = '';
 
   void _showSnack(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: isError ? AppColors.danger : AppColors.success,
-        ),
-      );
+    showAppToast(
+      context,
+      message: message,
+      tone: isError ? AppToastTone.error : AppToastTone.success,
+    );
   }
 
   Future<void> _openProductDrawer(

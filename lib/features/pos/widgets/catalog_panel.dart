@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/screen_layout.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/order_type_toggle.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../pos_controller.dart';
@@ -32,15 +33,12 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
   }
 
   void _showStockWarning(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.warning,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    showAppToast(
+      context,
+      message: message,
+      tone: AppToastTone.warning,
+      duration: const Duration(seconds: 3),
+    );
   }
 
   void _goToPage(int page) {
