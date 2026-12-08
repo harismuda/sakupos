@@ -318,8 +318,8 @@ void main() {
       await tester.tap(find.text('Support'));
       await tester.pumpAndSettle();
       expect(find.text('Dukung Pengembangan'), findsOneWidget);
-      expect(find.text('Dukung via Saweria'), findsOneWidget);
       expect(find.text('Dukung via SociaBuzz'), findsOneWidget);
+      expect(find.text('Dukung via Saweria'), findsNothing);
       await tester.tap(find.text('Tutup'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

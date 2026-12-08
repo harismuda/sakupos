@@ -80,8 +80,7 @@ Kontribusi dari komunitas sangat terbuka! Sebelum melaporkan bug atau mengirim P
 
 SakuPOS dapat digunakan **100% gratis** untuk operasional UMKM Anda. Jika aplikasi ini bermanfaat untuk usaha Anda, Anda bisa mendukung pengembangannya secara sukarela melalui:
 
-- **Saweria (QRIS / GoPay / OVO / DANA / ShopeePay):** https://saweria.co/harisiskandarmuda20
-- **SociaBuzz Tribe:** https://sociabuzz.com/harismuda/tribe
+- **SociaBuzz Tribe (QRIS / GoPay / OVO / DANA / ShopeePay / Bank):** https://sociabuzz.com/harismuda/tribe
 
 ## License
 
