@@ -6,15 +6,32 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
 import 'core/utils/issue_reporter.dart';
+import 'core/utils/screen_layout.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
   AppErrorLog.installGlobalHandlers();
-  if (!kIsWeb) {
-    await SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+  if (!kIsWeb && !isDesktopPlatformTarget(defaultTargetPlatform, isWeb: false)) {
+    final views = binding.platformDispatcher.views;
+    if (views.isNotEmpty) {
+      final view = views.first;
+      final physical = view.physicalSize;
+      final dpr = view.devicePixelRatio > 0 ? view.devicePixelRatio : 1.0;
+      if (!physical.isEmpty) {
+        final logicalSize = Size(physical.width / dpr, physical.height / dpr);
+        if (isPhoneViewport(logicalSize)) {
+          await SystemChrome.setPreferredOrientations(const [
+            DeviceOrientation.portraitUp,
+            DeviceOrientation.portraitDown,
+          ]);
+        } else {
+          await SystemChrome.setPreferredOrientations(const [
+            DeviceOrientation.landscapeLeft,
+            DeviceOrientation.landscapeRight,
+          ]);
+        }
+      }
+    }
   }
   await initializeDateFormatting('id_ID', null);
 

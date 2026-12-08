@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/app_text_styles.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/platform_file.dart';
+import 'core/utils/screen_layout.dart';
 import 'core/widgets/seporsi_logo.dart';
 import 'data/repositories/backup_repository.dart';
 import 'features/auth/auth_controller.dart';
@@ -138,9 +141,33 @@ class SeporsiApp extends ConsumerWidget {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final size = mq.size;
+        final isDesktop = isDesktopPlatformTarget(
+          defaultTargetPlatform,
+          isWeb: kIsWeb,
+        );
+        final isPhone = !isDesktop && isPhoneViewport(size);
         final isPortrait = size.height > size.width;
-        if (isPortrait) {
+
+        final currentTextScale = mq.textScaler.scale(1.0);
+        final clampedTextScaler =
+            TextScaler.linear(currentTextScale.clamp(0.85, 1.05));
+
+        if (!isPhone && isPortrait) {
           return const _LandscapeRequiredGuard();
+        }
+        if (isPhone && !isPortrait) {
+          return const _PortraitRequiredGuard();
+        }
+
+        // Phones render natively in portrait without tablet 1180x700 viewport scaling.
+        if (isPhone && isPortrait) {
+          return _OrientationSyncGate(
+            preferPortrait: true,
+            child: MediaQuery(
+              data: mq.copyWith(textScaler: clampedTextScaler),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          );
         }
 
         // Adaptive landscape viewport scaling for compact 8"–9" tablets
@@ -153,14 +180,13 @@ class SeporsiApp extends ConsumerWidget {
         final double scale = (widthScale < heightScale ? widthScale : heightScale)
             .clamp(0.68, 1.0);
 
-        final currentTextScale = mq.textScaler.scale(1.0);
-        final clampedTextScaler =
-            TextScaler.linear(currentTextScale.clamp(0.85, 1.05));
-
         if (scale >= 0.999) {
-          return MediaQuery(
-            data: mq.copyWith(textScaler: clampedTextScaler),
-            child: child ?? const SizedBox.shrink(),
+          return _OrientationSyncGate(
+            preferPortrait: false,
+            child: MediaQuery(
+              data: mq.copyWith(textScaler: clampedTextScaler),
+              child: child ?? const SizedBox.shrink(),
+            ),
           );
         }
 
@@ -172,25 +198,140 @@ class SeporsiApp extends ConsumerWidget {
               e.bottom / scale,
             );
 
-        return FittedBox(
-          fit: BoxFit.fill,
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: logicalSize.width,
-            height: logicalSize.height,
-            child: MediaQuery(
-              data: mq.copyWith(
-                size: logicalSize,
-                padding: scaleInsets(mq.padding),
-                viewPadding: scaleInsets(mq.viewPadding),
-                viewInsets: scaleInsets(mq.viewInsets),
-                textScaler: clampedTextScaler,
+        return _OrientationSyncGate(
+          preferPortrait: false,
+          child: FittedBox(
+            fit: BoxFit.fill,
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: logicalSize.width,
+              height: logicalSize.height,
+              child: MediaQuery(
+                data: mq.copyWith(
+                  size: logicalSize,
+                  padding: scaleInsets(mq.padding),
+                  viewPadding: scaleInsets(mq.viewPadding),
+                  viewInsets: scaleInsets(mq.viewInsets),
+                  textScaler: clampedTextScaler,
+                ),
+                child: child ?? const SizedBox.shrink(),
               ),
-              child: child ?? const SizedBox.shrink(),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _OrientationSyncGate extends StatefulWidget {
+  const _OrientationSyncGate({
+    required this.preferPortrait,
+    required this.child,
+  });
+
+  final bool preferPortrait;
+  final Widget child;
+
+  @override
+  State<_OrientationSyncGate> createState() => _OrientationSyncGateState();
+}
+
+class _OrientationSyncGateState extends State<_OrientationSyncGate> {
+  bool? _lastAppliedPortrait;
+
+  void _syncIfNeeded() {
+    if (kIsWeb || isDesktopPlatformTarget(defaultTargetPlatform, isWeb: false)) {
+      return;
+    }
+    if (_lastAppliedPortrait == widget.preferPortrait) return;
+    _lastAppliedPortrait = widget.preferPortrait;
+    SystemChrome.setPreferredOrientations(
+      widget.preferPortrait
+          ? const [
+              DeviceOrientation.portraitUp,
+              DeviceOrientation.portraitDown,
+            ]
+          : const [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ],
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _syncIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant _OrientationSyncGate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncIfNeeded();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _PortraitRequiredGuard extends ConsumerWidget {
+  const _PortraitRequiredGuard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final brand = ref.watch(brandSettingsProvider).value ?? const BrandSettings();
+    return Scaffold(
+      backgroundColor: AppColors.bgCanvas,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 420),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SeporsiLogo(large: true),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandAccentSoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.screen_rotation_rounded,
+                      size: 26,
+                      color: AppColors.brandAccent,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Putar HP ke Mode Portrait',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.h2,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Untuk layar HP, gunakan ${brand.storeName} dalam posisi tegak (portrait).',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.caption,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

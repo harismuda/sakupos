@@ -5,6 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/utils/update_checker.dart';
 import '../../core/widgets/seporsi_logo.dart';
 import '../../core/widgets/update_banner.dart';
@@ -107,50 +108,61 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
             children: [
               const UpdateBanner(),
               Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 22,
-                        ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border, width: 1),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SeporsiLogo(large: true),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Masukkan 6 Digit PIN',
-                        style: AppTextStyles.h2,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Gunakan PIN kasir atau administrator untuk masuk',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.caption,
-                      ),
-                      const SizedBox(height: 22),
+                child: Builder(
+                  builder: (context) {
+                    final isCompact = isCompactMobileContext(context);
+                    final pinSlotWidth = isCompact ? 42.0 : 48.0;
+                    final pinSlotHeight = isCompact ? 48.0 : 54.0;
+                    final pinSlotGap = isCompact ? 7.0 : 10.0;
+                    return Center(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.all(isCompact ? 12 : 16),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isCompact ? 16 : 24,
+                              vertical: isCompact ? 18 : 22,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(16),
+                              border:
+                                  Border.all(color: AppColors.border, width: 1),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SeporsiLogo(large: true),
+                                SizedBox(height: isCompact ? 12 : 16),
+                                Text(
+                                  'Masukkan 6 Digit PIN',
+                                  style: AppTextStyles.h2,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Gunakan PIN kasir atau administrator untuk masuk',
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.caption,
+                                ),
+                                SizedBox(height: isCompact ? 16 : 22),
 
-                      // 6 PIN slots
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(6, (index) {
-                          final filled = index < _pin.length;
-                          final isError = _showErrorSlots || auth.isLockedOut;
-                          return Padding(
-                            padding: EdgeInsets.only(right: index == 5 ? 0 : 10),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 120),
-                              width: 48,
-                              height: 54,
+                                // 6 PIN slots
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(6, (index) {
+                                    final filled = index < _pin.length;
+                                    final isError =
+                                        _showErrorSlots || auth.isLockedOut;
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        right: index == 5 ? 0 : pinSlotGap,
+                                      ),
+                                      child: AnimatedContainer(
+                                        duration:
+                                            const Duration(milliseconds: 120),
+                                        width: pinSlotWidth,
+                                        height: pinSlotHeight,
                               decoration: BoxDecoration(
                                 color: isError
                                     ? AppColors.dangerSoft
@@ -256,7 +268,9 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                 ),
               ),
             ),
-          ),
+          );
+                  },
+                ),
               ),
             ],
           ),

@@ -1,12 +1,14 @@
 package com.seporsi.seporsi_mini_pos
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -21,6 +23,21 @@ import kotlin.math.min
 class MainActivity : FlutterActivity() {
     companion object {
         private const val UPDATER_CHANNEL = "com.seporsi.seporsi_mini_pos/updater"
+        private const val PHONE_MAX_SMALLEST_WIDTH_DP = 500
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Lock cold-start orientation natively before Flutter paints:
+        // Phones (< 500dp smallestWidth) -> portrait; Tablets (>= 500dp, incl. Realme Pad Mini 533dp) -> landscape.
+        val smallestWidthDp = resources.configuration.smallestScreenWidthDp
+        if (smallestWidthDp > 0) {
+            requestedOrientation = if (smallestWidthDp < PHONE_MAX_SMALLEST_WIDTH_DP) {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+        }
+        super.onCreate(savedInstanceState)
     }
 
     private fun buildShortcutIcon(iconPath: String?): IconCompat {
