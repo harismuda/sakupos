@@ -9,6 +9,13 @@ Future<void> seedTestFixtures(AppDatabase db) async {
   await db.select(db.users).get();
 
   await db.transaction(() async {
+    await db.into(db.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'onboarding_completed',
+            value: 'true',
+          ),
+        );
+
     final budiSalt = PinHasher.generateSalt();
     await db.into(db.users).insert(
           UsersCompanion.insert(

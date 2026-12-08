@@ -13,6 +13,7 @@ import 'core/utils/screen_layout.dart';
 import 'core/utils/usage_ping.dart';
 import 'core/widgets/seporsi_logo.dart';
 import 'data/repositories/backup_repository.dart';
+import 'data/repositories/onboarding_repository.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/pin_lock_screen.dart';
 import 'features/cms/bundling_page.dart';
@@ -23,6 +24,7 @@ import 'features/cms/menu_page.dart';
 import 'features/cms/reports_page.dart';
 import 'features/cms/settings_page.dart';
 import 'features/cms/users_page.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'features/pos/pos_screen.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -34,14 +36,26 @@ final _routerProvider = Provider<GoRouter>((ref) {
   ref.listen<AuthState>(authControllerProvider, (_, _) {
     refreshNotifier.refresh();
   });
+  ref.listen<AsyncValue<bool>>(needsOnboardingProvider, (_, _) {
+    refreshNotifier.refresh();
+  });
   ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
     initialLocation: '/lock',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      final needsOnboarding =
+          ref.read(needsOnboardingProvider).value ?? false;
       final auth = ref.read(authControllerProvider);
       final loc = state.matchedLocation;
+
+      if (needsOnboarding) {
+        return loc == '/onboarding' ? null : '/onboarding';
+      }
+      if (loc == '/onboarding') {
+        return auth.isAuthenticated ? '/pos' : '/lock';
+      }
 
       if (!auth.isAuthenticated) {
         return loc == '/lock' ? null : '/lock';
@@ -59,6 +73,10 @@ final _routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: '/lock',
         builder: (context, state) => const PinLockScreen(),

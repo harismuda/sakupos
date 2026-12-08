@@ -12,6 +12,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/catalog_repository.dart';
+import '../../data/repositories/onboarding_repository.dart';
 
 final _allCategoriesProvider = StreamProvider<List<Category>>((ref) {
   return ref.watch(catalogRepositoryProvider).watchCategories();
@@ -91,10 +92,27 @@ class _MenuPageState extends ConsumerState<MenuPage> {
     );
   }
 
+  Future<void> _confirmClearSampleData() async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Hapus Semua Data Contoh?',
+      message:
+          'Menu, kategori, bundling, dan diskon contoh bawaan onboarding akan dihapus. Menu asli yang Anda tambahkan sendiri tetap aman.',
+      confirmLabel: 'Ya, Hapus Data Contoh',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await ref.read(onboardingRepositoryProvider).clearSampleData();
+    if (mounted) {
+      _showSnack('Data contoh berhasil dihapus. Katalog siap diisi menu asli!');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(_allCategoriesProvider).value ?? const [];
     final products = ref.watch(_allProductsProvider).value ?? const [];
+    final sampleDataLoaded = ref.watch(sampleDataLoadedProvider).value ?? false;
 
     final q = _search.trim().toLowerCase();
     final filtered = products.where((p) {
@@ -162,6 +180,61 @@ class _MenuPageState extends ConsumerState<MenuPage> {
               ),
             ],
           ),
+          if (sampleDataLoaded) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 12 : 16,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.infoSoft,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: AppColors.info.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.mugHot,
+                        size: 14,
+                        color: AppColors.info,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Data contoh UMKM sedang aktif. Hapus kapan saja saat siap pakai menu asli.',
+                          style: AppTextStyles.captionMedium.copyWith(
+                            color: AppColors.info,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  TouchButton(
+                    key: const Key('clear_sample_data_btn'),
+                    label: 'Hapus Data Contoh',
+                    icon: FontAwesomeIcons.trash,
+                    variant: TouchButtonVariant.outline,
+                    minHeight: 36,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    onPressed: _confirmClearSampleData,
+                  ),
+                ],
+              ),
+            ),
+          ],
 
           SizedBox(height: isCompact ? 12 : 18),
 

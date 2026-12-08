@@ -83,11 +83,13 @@ class SeporsiLogo extends ConsumerWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            'assets/images/sakupos_logo.png',
-            height: compact ? 28 : 36,
-            fit: BoxFit.contain,
-            semanticLabel: 'Logo ${brand.storeName}',
+          Flexible(
+            child: Image.asset(
+              'assets/images/sakupos_logo.png',
+              height: compact ? 28 : 36,
+              fit: BoxFit.contain,
+              semanticLabel: 'Logo ${brand.storeName}',
+            ),
           ),
           if (subtitle != null) ...[
             const SizedBox(width: 8),

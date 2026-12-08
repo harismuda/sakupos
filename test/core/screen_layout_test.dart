@@ -52,6 +52,12 @@ void main() {
 
         final db = AppDatabase.forTesting(NativeDatabase.memory());
         await db.select(db.users).get();
+        await db.into(db.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'onboarding_completed',
+                value: 'true',
+              ),
+            );
 
         await tester.pumpWidget(
           ProviderScope(
@@ -90,6 +96,12 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       await db.select(db.users).get();
+      await db.into(db.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_completed',
+              value: 'true',
+            ),
+          );
 
       await tester.pumpWidget(
         ProviderScope(
@@ -123,6 +135,12 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       await db.select(db.users).get();
+      await db.into(db.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_completed',
+              value: 'true',
+            ),
+          );
 
       await tester.pumpWidget(
         ProviderScope(
