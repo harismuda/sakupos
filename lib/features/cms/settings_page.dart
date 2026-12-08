@@ -746,7 +746,7 @@ class _SettingsActionTile extends StatelessWidget {
                 fontSize: isCompact ? 13 : null,
               ),
             ),
-            if (badge != null) badge!,
+            ?badge,
           ],
         ),
         const SizedBox(height: 2),
