@@ -24,6 +24,6 @@ Terima kasih atas ketertarikan Anda untuk ikut mengembangkan **SakuPOS**! Beriku
 
 ## 3. Ketentuan Kontribusi Sukarela & Lisensi
 
-- **Bersifat Sukarela:** Seluruh kontribusi (kode, dokumentasi, desain, atau laporan bug) bersifat sukarela tanpa kompensasi, pembagian hasil, royalti, maupun jatah dana dari dukungan/donasi sukarela pengguna (seperti Saweria atau SociaBuzz).
+- **Bersifat Sukarela:** Seluruh kontribusi (kode, dokumentasi, desain, atau laporan bug) bersifat sukarela tanpa kompensasi, pembagian hasil, royalti, maupun jatah dana dari dukungan/donasi sukarela pengguna (seperti SociaBuzz).
 - **Kepatuhan Aturan:** Setiap kontributor wajib mematuhi [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) dan ketentuan pada [LICENSE](LICENSE) (**MIT License**).
 - **Hak Maintainer:** Maintainer berhak penuh untuk meninjau, meminta revisi, menerima, atau menolak setiap Pull Request demi menjaga kualitas, keamanan, dan arah produk SakuPOS.
