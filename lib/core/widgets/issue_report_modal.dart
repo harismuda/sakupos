@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/issue_reporter.dart';
+import '../utils/screen_layout.dart';
 import 'status_pill.dart';
 import 'touch_button.dart';
 
@@ -123,12 +124,16 @@ class _IssueReportDialogState extends State<_IssueReportDialog> {
   Widget build(BuildContext context) {
     final errCount = AppErrorLog.count;
     final platform = detectPlatformLabel();
+    final isCompact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: isCompact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isCompact ? 16 : 24),
           child: _result != null
               ? Column(
                   mainAxisSize: MainAxisSize.min,
@@ -258,13 +263,17 @@ class _IssueReportDialogState extends State<_IssueReportDialog> {
                       children: [
                         Expanded(
                           child: TouchButton(
-                            label: 'Laporan Bug',
+                            label: isCompact ? 'Bug' : 'Laporan Bug',
                             icon: FontAwesomeIcons.triangleExclamation,
                             variant: !_isFeature
                                 ? TouchButtonVariant.primary
                                 : TouchButtonVariant.outline,
                             minHeight: 40,
                             expanded: true,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isCompact ? 10 : 14,
+                              vertical: 8,
+                            ),
                             onPressed: _submitting
                                 ? null
                                 : () => setState(() => _isFeature = false),
@@ -273,13 +282,17 @@ class _IssueReportDialogState extends State<_IssueReportDialog> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: TouchButton(
-                            label: 'Usulan Fitur',
+                            label: isCompact ? 'Fitur' : 'Usulan Fitur',
                             icon: FontAwesomeIcons.lightbulb,
                             variant: _isFeature
                                 ? TouchButtonVariant.primary
                                 : TouchButtonVariant.outline,
                             minHeight: 40,
                             expanded: true,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isCompact ? 10 : 14,
+                              vertical: 8,
+                            ),
                             onPressed: _submitting
                                 ? null
                                 : () => setState(() => _isFeature = true),
@@ -384,28 +397,58 @@ class _IssueReportDialogState extends State<_IssueReportDialog> {
                     ],
 
                     const SizedBox(height: 18),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TouchButton(
-                          label: 'Batal',
-                          variant: TouchButtonVariant.outline,
-                          onPressed: _submitting
-                              ? null
-                              : () => Navigator.of(context).pop(),
-                        ),
-                        const SizedBox(width: 10),
-                        TouchButton(
-                          label: isIssueRelayConfigured
-                              ? 'Kirim Laporan'
-                              : 'Lanjut ke GitHub',
-                          icon: FontAwesomeIcons.check,
-                          variant: TouchButtonVariant.primary,
-                          loading: _submitting,
-                          onPressed: _submit,
-                        ),
-                      ],
-                    ),
+                    if (isCompact)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TouchButton(
+                              label: 'Batal',
+                              variant: TouchButtonVariant.outline,
+                              expanded: true,
+                              onPressed: _submitting
+                                  ? null
+                                  : () => Navigator.of(context).pop(),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 2,
+                            child: TouchButton(
+                              label: isIssueRelayConfigured
+                                  ? 'Kirim Laporan'
+                                  : 'Ke GitHub',
+                              icon: FontAwesomeIcons.check,
+                              variant: TouchButtonVariant.primary,
+                              expanded: true,
+                              loading: _submitting,
+                              onPressed: _submit,
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TouchButton(
+                            label: 'Batal',
+                            variant: TouchButtonVariant.outline,
+                            onPressed: _submitting
+                                ? null
+                                : () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(width: 10),
+                          TouchButton(
+                            label: isIssueRelayConfigured
+                                ? 'Kirim Laporan'
+                                : 'Lanjut ke GitHub',
+                            icon: FontAwesomeIcons.check,
+                            variant: TouchButtonVariant.primary,
+                            loading: _submitting,
+                            onPressed: _submit,
+                          ),
+                        ],
+                      ),
                   ],
                 ),
         ),

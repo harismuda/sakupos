@@ -80,146 +80,153 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Future<void> _openLanguageModal() async {
     await showDialog<void>(
       context: context,
-      builder: (ctx) => Dialog(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.infoSoft,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      alignment: Alignment.center,
-                      child: const FaIcon(
-                        FontAwesomeIcons.globe,
-                        size: 16,
-                        color: AppColors.info,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Bahasa Aplikasi', style: AppTextStyles.h2),
-                          Text(
-                            'Pilih bahasa tampilan kasir dan CMS.',
-                            style: AppTextStyles.caption,
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const FaIcon(
-                        FontAwesomeIcons.xmark,
-                        size: 16,
-                        color: AppColors.textSecondary,
-                      ),
-                      onPressed: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-
-                // Bahasa Indonesia (Active)
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.brandPrimary,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
+      builder: (ctx) {
+        final compact = isCompactMobileContext(ctx);
+        return Dialog(
+          insetPadding: compact
+              ? const EdgeInsets.all(12)
+              : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(compact ? 16 : 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: AppColors.infoSoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        alignment: Alignment.center,
+                        child: const FaIcon(
+                          FontAwesomeIcons.globe,
+                          size: 16,
+                          color: AppColors.info,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Text('Bahasa Aplikasi', style: AppTextStyles.h2),
                             Text(
-                              'Bahasa Indonesia',
-                              style: AppTextStyles.bodySemiBold,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Bahasa utama aplikasi (Default)',
+                              'Pilih bahasa tampilan kasir dan CMS.',
                               style: AppTextStyles.caption,
                             ),
                           ],
                         ),
                       ),
-                      const StatusPill(
-                        label: 'Aktif',
-                        tone: StatusTone.success,
+                      IconButton(
+                        icon: const FaIcon(
+                          FontAwesomeIcons.xmark,
+                          size: 16,
+                          color: AppColors.textSecondary,
+                        ),
+                        onPressed: () => Navigator.of(ctx).pop(),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 10),
+                  const SizedBox(height: 18),
 
-                // English (Coming Soon)
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceHover,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'English',
-                              style: AppTextStyles.bodySemiBold.copyWith(
-                                color: AppColors.textSecondary,
+                  // Bahasa Indonesia (Active)
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.brandPrimary,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Bahasa Indonesia',
+                                style: AppTextStyles.bodySemiBold,
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Dukungan Bahasa Inggris sedang dalam pengembangan.',
-                              style: AppTextStyles.caption,
-                            ),
-                          ],
+                              const SizedBox(height: 2),
+                              Text(
+                                'Bahasa utama aplikasi (Default)',
+                                style: AppTextStyles.caption,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      const StatusPill(
-                        label: 'Coming Soon',
-                        tone: StatusTone.warning,
+                        const SizedBox(width: 8),
+                        const StatusPill(
+                          label: 'Aktif',
+                          tone: StatusTone.success,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // English (Coming Soon)
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceHover,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'English',
+                                style: AppTextStyles.bodySemiBold.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Dukungan Bahasa Inggris sedang dalam pengembangan.',
+                                style: AppTextStyles.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const StatusPill(
+                          label: 'Coming Soon',
+                          tone: StatusTone.warning,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TouchButton(
+                        label: 'Tutup',
+                        variant: TouchButtonVariant.primary,
+                        onPressed: () => Navigator.of(ctx).pop(),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TouchButton(
-                      label: 'Tutup',
-                      variant: TouchButtonVariant.primary,
-                      onPressed: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -962,11 +969,120 @@ class _BrandSettingsDialogState extends ConsumerState<_BrandSettingsDialog> {
     final invoicePreview =
         '${previewPrefix.isEmpty ? kDefaultInvoicePrefix : previewPrefix}-${toCompactDate(DateTime.now())}-001';
 
+    final compact = isCompactMobileContext(context);
+
+    Widget buildLogoPreviewBox() => Container(
+      width: compact ? 96 : 112,
+      height: compact ? 76 : 88,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceHover,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      alignment: Alignment.center,
+      child: brand.hasCustomLogo
+          ? buildLocalImageWidget(
+              brand.logoPath,
+              width: compact ? 76 : 92,
+              height: compact ? 56 : 68,
+              fit: BoxFit.contain,
+            )
+          : brand.usesDefaultSeporsiLogo
+              ? Image.asset(
+                  'assets/images/sakupos_icon.png',
+                  height: compact ? 50 : 60,
+                  fit: BoxFit.contain,
+                )
+              : Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.brandPrimary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    brand.monogram,
+                    style: AppTextStyles.h2.copyWith(color: Colors.white),
+                  ),
+                ),
+    );
+
+    Widget buildLogoControls() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Logo Toko', style: AppTextStyles.bodySemiBold),
+        const SizedBox(height: 2),
+        Text(
+          'Gunakan gambar PNG/JPG transparan atau rasio kotak.',
+          style: AppTextStyles.caption,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            TouchButton(
+              label: 'Unggah Logo',
+              icon: FontAwesomeIcons.pen,
+              variant: TouchButtonVariant.outline,
+              minHeight: 36,
+              loading: _busyLogo,
+              onPressed: _uploadLogo,
+            ),
+            if (brand.hasCustomLogo)
+              TouchButton(
+                label: 'Reset',
+                icon: FontAwesomeIcons.trash,
+                variant: TouchButtonVariant.subtle,
+                minHeight: 36,
+                onPressed: _resetLogo,
+              ),
+          ],
+        ),
+      ],
+    );
+
+    Widget buildStoreNameField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Nama Aplikasi / Toko', style: AppTextStyles.captionMedium),
+        const SizedBox(height: 4),
+        TextField(
+          controller: _storeNameCtrl,
+          decoration: const InputDecoration(
+            hintText: 'Contoh: Kedai Kopi Nusantara',
+          ),
+        ),
+      ],
+    );
+
+    Widget buildInvoicePrefixField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Prefix Nomor Nota', style: AppTextStyles.captionMedium),
+        const SizedBox(height: 4),
+        TextField(
+          controller: _invoicePrefixCtrl,
+          maxLength: 6,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+          ],
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(hintText: 'INV', counterText: ''),
+        ),
+      ],
+    );
+
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -997,135 +1113,36 @@ class _BrandSettingsDialogState extends ConsumerState<_BrandSettingsDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
-
-              // Pure Logo Preview + Upload/Reset
-              Row(
-                children: [
-                  Container(
-                    width: 112,
-                    height: 88,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceHover,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    alignment: Alignment.center,
-                    child: brand.hasCustomLogo
-                        ? buildLocalImageWidget(
-                            brand.logoPath,
-                            width: 92,
-                            height: 68,
-                            fit: BoxFit.contain,
-                          )
-                        : brand.usesDefaultSeporsiLogo
-                            ? Image.asset(
-                                'assets/images/sakupos_icon.png',
-                                height: 60,
-                                fit: BoxFit.contain,
-                              )
-                            : Container(
-                                width: 52,
-                                height: 52,
-                                decoration: BoxDecoration(
-                                  color: AppColors.brandPrimary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  brand.monogram,
-                                  style: AppTextStyles.h2.copyWith(
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Logo Toko', style: AppTextStyles.bodySemiBold),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Gunakan gambar PNG/JPG transparan atau rasio kotak.',
-                          style: AppTextStyles.caption,
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            TouchButton(
-                              label: 'Unggah Logo',
-                              icon: FontAwesomeIcons.pen,
-                              variant: TouchButtonVariant.outline,
-                              minHeight: 36,
-                              loading: _busyLogo,
-                              onPressed: _uploadLogo,
-                            ),
-                            if (brand.hasCustomLogo)
-                              TouchButton(
-                                label: 'Reset',
-                                icon: FontAwesomeIcons.trash,
-                                variant: TouchButtonVariant.subtle,
-                                minHeight: 36,
-                                onPressed: _resetLogo,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: 16),
 
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Nama Aplikasi / Toko', style: AppTextStyles.captionMedium),
-                        const SizedBox(height: 4),
-                        TextField(
-                          controller: _storeNameCtrl,
-                          decoration: const InputDecoration(
-                            hintText: 'Contoh: Kedai Kopi Nusantara',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Prefix Nomor Nota', style: AppTextStyles.captionMedium),
-                        const SizedBox(height: 4),
-                        TextField(
-                          controller: _invoicePrefixCtrl,
-                          maxLength: 6,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
-                          ],
-                          onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            hintText: 'INV',
-                            counterText: '',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              // Pure Logo Preview + Upload/Reset
+              if (compact) ...[
+                Center(child: buildLogoPreviewBox()),
+                const SizedBox(height: 12),
+                buildLogoControls(),
+              ] else
+                Row(
+                  children: [
+                    buildLogoPreviewBox(),
+                    const SizedBox(width: 14),
+                    Expanded(child: buildLogoControls()),
+                  ],
+                ),
+              const SizedBox(height: 16),
+
+              if (compact) ...[
+                buildStoreNameField(),
+                const SizedBox(height: 10),
+                buildInvoicePrefixField(),
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: buildStoreNameField()),
+                    const SizedBox(width: 12),
+                    Expanded(flex: 2, child: buildInvoicePrefixField()),
+                  ],
+                ),
               const SizedBox(height: 10),
               Text('Tagline / Subjudul', style: AppTextStyles.captionMedium),
               const SizedBox(height: 4),
@@ -1159,26 +1176,53 @@ class _BrandSettingsDialogState extends ConsumerState<_BrandSettingsDialog> {
               ],
 
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed: _busyBrand
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Simpan',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.primary,
-                    loading: _busyBrand,
-                    onPressed: _save,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: _busyBrand
+                            ? null
+                            : () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Simpan',
+                        icon: FontAwesomeIcons.check,
+                        variant: TouchButtonVariant.primary,
+                        expanded: true,
+                        loading: _busyBrand,
+                        onPressed: _save,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: _busyBrand
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: 'Simpan',
+                      icon: FontAwesomeIcons.check,
+                      variant: TouchButtonVariant.primary,
+                      loading: _busyBrand,
+                      onPressed: _save,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -1270,12 +1314,58 @@ class _QrisSettingsDialogState extends ConsumerState<_QrisSettingsDialog> {
     }
 
     final hasQrisFile = hasValidQrisImage(brand.qrisImagePath);
+    final compact = isCompactMobileContext(context);
+
+    Widget buildQrisPreviewBox() => Container(
+      width: 112,
+      height: 112,
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceHover,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: buildQrisImageWidget(brand.qrisImagePath, width: 100, height: 100),
+    );
+
+    Widget buildQrisControls() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Merchant: ${brand.storeName}', style: AppTextStyles.bodySemiBold),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            TouchButton(
+              label: 'Unggah QRIS',
+              icon: FontAwesomeIcons.qrcode,
+              variant: TouchButtonVariant.outline,
+              minHeight: 36,
+              loading: _busyQris,
+              onPressed: _uploadQris,
+            ),
+            if (hasQrisFile)
+              TouchButton(
+                label: 'Hapus',
+                icon: FontAwesomeIcons.trash,
+                variant: TouchButtonVariant.subtle,
+                minHeight: 36,
+                onPressed: _removeQris,
+              ),
+          ],
+        ),
+      ],
+    );
 
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1306,63 +1396,21 @@ class _QrisSettingsDialogState extends ConsumerState<_QrisSettingsDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 112,
-                    height: 112,
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceHover,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: buildQrisImageWidget(
-                      brand.qrisImagePath,
-                      width: 100,
-                      height: 100,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Merchant: ${brand.storeName}',
-                          style: AppTextStyles.bodySemiBold,
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            TouchButton(
-                              label: 'Unggah QRIS',
-                              icon: FontAwesomeIcons.qrcode,
-                              variant: TouchButtonVariant.outline,
-                              minHeight: 36,
-                              loading: _busyQris,
-                              onPressed: _uploadQris,
-                            ),
-                            if (hasQrisFile)
-                              TouchButton(
-                                label: 'Hapus',
-                                icon: FontAwesomeIcons.trash,
-                                variant: TouchButtonVariant.subtle,
-                                minHeight: 36,
-                                onPressed: _removeQris,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              if (compact) ...[
+                Center(child: buildQrisPreviewBox()),
+                const SizedBox(height: 12),
+                buildQrisControls(),
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    buildQrisPreviewBox(),
+                    const SizedBox(width: 14),
+                    Expanded(child: buildQrisControls()),
+                  ],
+                ),
               const SizedBox(height: 16),
 
               Text('NMID QRIS (Opsional)', style: AppTextStyles.captionMedium),
@@ -1392,26 +1440,53 @@ class _QrisSettingsDialogState extends ConsumerState<_QrisSettingsDialog> {
               ],
 
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed: _savingNmid
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Simpan',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.primary,
-                    loading: _savingNmid,
-                    onPressed: _saveNmid,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: _savingNmid
+                            ? null
+                            : () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Simpan',
+                        icon: FontAwesomeIcons.check,
+                        variant: TouchButtonVariant.primary,
+                        expanded: true,
+                        loading: _savingNmid,
+                        onPressed: _saveNmid,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: _savingNmid
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: 'Simpan',
+                      icon: FontAwesomeIcons.check,
+                      variant: TouchButtonVariant.primary,
+                      loading: _savingNmid,
+                      onPressed: _saveNmid,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

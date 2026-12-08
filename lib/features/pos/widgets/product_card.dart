@@ -165,14 +165,20 @@ class ProductCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
-                        formatRupiah(price),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.priceMedium.copyWith(
-                          color: orderType == OrderType.online
-                              ? AppColors.online
-                              : AppColors.brandPrimary,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          formatRupiah(price),
+                          maxLines: 1,
+                          style: (compact
+                                  ? AppTextStyles.priceSmall
+                                  : AppTextStyles.priceMedium)
+                              .copyWith(
+                            color: orderType == OrderType.online
+                                ? AppColors.online
+                                : AppColors.brandPrimary,
+                          ),
                         ),
                       ),
                     ),

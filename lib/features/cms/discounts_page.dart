@@ -421,11 +421,16 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = isCompactMobileContext(context);
+
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,12 +457,21 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                 children: [
                   Expanded(
                     child: TouchButton(
-                      label: 'Persentase (%)',
+                      label: compact ? 'Persen (%)' : 'Persentase (%)',
                       icon: FontAwesomeIcons.percent,
                       variant: _type == 'percent'
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _type = 'percent'),
                     ),
                   ),
@@ -470,6 +484,15 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _type = 'fixed'),
                     ),
                   ),
@@ -502,6 +525,15 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                           ? TouchButtonVariant.success
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _allowStaff = true),
                     ),
                   ),
@@ -513,6 +545,15 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _allowStaff = false),
                     ),
                   ),
@@ -546,24 +587,49 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                 ),
               ],
               const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Simpan',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.accent,
-                    loading: _saving,
-                    onPressed: _save,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Simpan',
+                        icon: FontAwesomeIcons.check,
+                        variant: TouchButtonVariant.accent,
+                        expanded: true,
+                        loading: _saving,
+                        onPressed: _save,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: 'Simpan',
+                      icon: FontAwesomeIcons.check,
+                      variant: TouchButtonVariant.accent,
+                      loading: _saving,
+                      onPressed: _save,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

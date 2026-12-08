@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/apk_installer.dart';
 import '../utils/date_formatter.dart';
+import '../utils/screen_layout.dart';
 import '../utils/update_checker.dart';
 import 'status_pill.dart';
 import 'touch_button.dart';
@@ -154,13 +155,18 @@ class _AppUpdateDialogState extends State<_AppUpdateDialog> {
     final percentText =
         progress != null ? '${(progress * 100).round()}%' : '...';
 
+    final isCompact = isCompactMobileContext(context);
+
     return PopScope(
       canPop: _stage != _UpdateDialogStage.downloading,
       child: Dialog(
+        insetPadding: isCompact
+            ? const EdgeInsets.all(12)
+            : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(isCompact ? 16 : 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -363,8 +369,10 @@ class _AppUpdateDialogState extends State<_AppUpdateDialog> {
                 const SizedBox(height: 20),
 
                 // Actions footer
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.end,
                   children: [
                     if (_stage == _UpdateDialogStage.downloading)
                       TouchButton(
@@ -381,7 +389,6 @@ class _AppUpdateDialogState extends State<_AppUpdateDialog> {
                         variant: TouchButtonVariant.outline,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
-                      const SizedBox(width: 10),
                       TouchButton(
                         label: 'Pasang Sekarang',
                         icon: FontAwesomeIcons.check,
@@ -394,7 +401,6 @@ class _AppUpdateDialogState extends State<_AppUpdateDialog> {
                         variant: TouchButtonVariant.outline,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
-                      const SizedBox(width: 10),
                       TouchButton(
                         label: _stage == _UpdateDialogStage.error
                             ? 'Coba Lagi'

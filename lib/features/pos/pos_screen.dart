@@ -33,38 +33,44 @@ class PosScreen extends ConsumerWidget {
   }
 
   Future<void> _openCashModal(
-    BuildContext context,
+    BuildContext parentContext,
     WidgetRef ref, {
-    bool closeSheetAfter = false,
+    VoidCallback? closeSheet,
   }) async {
-    if (!await _ensureActiveShift(context, ref) || !context.mounted) return;
+    if (!await _ensureActiveShift(parentContext, ref) ||
+        !parentContext.mounted) {
+      return;
+    }
     final total = ref.read(posControllerProvider).totalAmount;
     final tx = await showDialog<Transaction>(
-      context: context,
+      context: parentContext,
       barrierDismissible: false,
       builder: (_) => CashPaymentModal(totalAmount: total),
     );
-    if (tx != null && context.mounted) {
-      if (closeSheetAfter) Navigator.of(context).pop();
-      _handlePostCheckout(context, ref, tx);
+    if (tx != null && parentContext.mounted) {
+      closeSheet?.call();
+      _handlePostCheckout(parentContext, ref, tx);
     }
   }
 
   Future<void> _openQrisModal(
-    BuildContext context,
+    BuildContext parentContext,
     WidgetRef ref, {
-    bool closeSheetAfter = false,
+    VoidCallback? closeSheet,
   }) async {
-    if (!await _ensureActiveShift(context, ref) || !context.mounted) return;
+    if (!await _ensureActiveShift(parentContext, ref) ||
+        !parentContext.mounted) {
+      return;
+    }
     final total = ref.read(posControllerProvider).totalAmount;
     final tx = await showDialog<Transaction>(
-      context: context,
+      context: parentContext,
       barrierDismissible: false,
       builder: (_) => QrisPaymentModal(totalAmount: total),
     );
-    if (tx != null && context.mounted) {
-      if (closeSheetAfter) Navigator.of(context).pop();
-      _handlePostCheckout(context, ref, tx);
+    if (tx != null && parentContext.mounted) {
+      closeSheet?.call();
+      _handlePostCheckout(parentContext, ref, tx);
     }
   }
 
@@ -122,38 +128,52 @@ class PosScreen extends ConsumerWidget {
       );
   }
 
-  void _openCartBottomSheet(BuildContext context, WidgetRef ref) {
+  void _openCartBottomSheet(BuildContext parentContext, WidgetRef ref) {
     showModalBottomSheet<void>(
-      context: context,
+      context: parentContext,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) {
-        return SizedBox(
-          height: MediaQuery.sizeOf(sheetCtx).height * 0.88,
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.borderStrong,
-                  borderRadius: BorderRadius.circular(999),
+        final keyboardInset = MediaQuery.viewInsetsOf(sheetCtx).bottom;
+        return Padding(
+          padding: EdgeInsets.only(bottom: keyboardInset),
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetCtx).height * 0.88,
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderStrong,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: CartPanel(
-                  isBottomSheet: true,
-                  onPayCash: () =>
-                      _openCashModal(sheetCtx, ref, closeSheetAfter: true),
-                  onPayQris: () =>
-                      _openQrisModal(sheetCtx, ref, closeSheetAfter: true),
+                Expanded(
+                  child: CartPanel(
+                    isBottomSheet: true,
+                    onPayCash: () => _openCashModal(
+                      parentContext,
+                      ref,
+                      closeSheet: () {
+                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                      },
+                    ),
+                    onPayQris: () => _openQrisModal(
+                      parentContext,
+                      ref,
+                      closeSheet: () {
+                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                      },
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

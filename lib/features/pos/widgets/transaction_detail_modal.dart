@@ -539,12 +539,16 @@ class _VoidBillDialogState extends ConsumerState<_VoidBillDialog> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authControllerProvider).session?.isAdmin ?? false;
+    final compact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -730,27 +734,66 @@ class _VoidBillDialogState extends ConsumerState<_VoidBillDialog> {
 
               const SizedBox(height: 20),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed:
-                        _submitting ? null : () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: _lockSeconds > 0
-                        ? 'Terkunci (${_lockSeconds}d)'
-                        : 'Ya, Void Nota',
-                    icon: FontAwesomeIcons.xmark,
-                    variant: TouchButtonVariant.danger,
-                    loading: _submitting,
-                    onPressed: _lockSeconds > 0 ? null : _submitVoid,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        onPressed: _submitting
+                            ? null
+                            : () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TouchButton(
+                        label: _lockSeconds > 0
+                            ? 'Terkunci (${_lockSeconds}d)'
+                            : 'Ya, Void Nota',
+                        icon: FontAwesomeIcons.xmark,
+                        variant: TouchButtonVariant.danger,
+                        expanded: true,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        loading: _submitting,
+                        onPressed: _lockSeconds > 0 ? null : _submitVoid,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: _submitting
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: _lockSeconds > 0
+                          ? 'Terkunci (${_lockSeconds}d)'
+                          : 'Ya, Void Nota',
+                      icon: FontAwesomeIcons.xmark,
+                      variant: TouchButtonVariant.danger,
+                      loading: _submitting,
+                      onPressed: _lockSeconds > 0 ? null : _submitVoid,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

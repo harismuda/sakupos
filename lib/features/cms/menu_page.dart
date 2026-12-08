@@ -67,10 +67,15 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   ? MediaQuery.sizeOf(ctx).width
                   : 460,
               height: double.infinity,
-              child: _ProductFormDrawer(
-                categories: categories,
-                existing: existing,
-                onSaved: (msg) => _showSnack(msg),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(ctx).bottom,
+                ),
+                child: _ProductFormDrawer(
+                  categories: categories,
+                  existing: existing,
+                  onSaved: (msg) => _showSnack(msg),
+                ),
               ),
             ),
           ),
@@ -954,12 +959,16 @@ class _CategoryManagerDialogState
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(_allCategoriesProvider).value ?? const [];
+    final compact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520, maxHeight: 560),
         child: Padding(
-          padding: const EdgeInsets.all(22),
+          padding: EdgeInsets.all(compact ? 14 : 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -970,6 +979,7 @@ class _CategoryManagerDialogState
                     child: Text('Kelola Kategori', style: AppTextStyles.h2),
                   ),
                   IconButton(
+                    tooltip: 'Tutup',
                     icon: const FaIcon(
                       FontAwesomeIcons.xmark,
                       size: 16,
@@ -985,8 +995,10 @@ class _CategoryManagerDialogState
                   Expanded(
                     child: TextField(
                       controller: _newNameCtrl,
-                      decoration: const InputDecoration(
-                        hintText: 'Tambah kategori baru (mis. Snack)...',
+                      decoration: InputDecoration(
+                        hintText: compact
+                            ? 'Nama kategori baru...'
+                            : 'Tambah kategori baru (mis. Snack)...',
                       ),
                       onSubmitted: (_) => _addCategory(),
                     ),
@@ -996,6 +1008,15 @@ class _CategoryManagerDialogState
                     label: 'Tambah',
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
+                    padding: compact
+                        ? const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          )
+                        : const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
                     onPressed: _addCategory,
                   ),
                 ],
@@ -1026,7 +1047,12 @@ class _CategoryManagerDialogState
                     final cat = categories[idx];
                     return ListTile(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                      title: Text(cat.name, style: AppTextStyles.bodySemiBold),
+                      title: Text(
+                        cat.name,
+                        style: AppTextStyles.bodySemiBold,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       subtitle: Text(
                         cat.isActive ? 'Aktif di Kasir' : 'Nonaktif',
                         style: AppTextStyles.caption,
@@ -1034,20 +1060,30 @@ class _CategoryManagerDialogState
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Switch(
-                            value: cat.isActive,
-                            onChanged: (val) async {
-                              await ref
-                                  .read(catalogRepositoryProvider)
-                                  .updateCategory(
-                                    id: cat.id,
-                                    name: cat.name,
-                                    isActive: val,
-                                  );
-                            },
+                          Transform.scale(
+                            scale: compact ? 0.85 : 1.0,
+                            child: Switch(
+                              value: cat.isActive,
+                              onChanged: (val) async {
+                                await ref
+                                    .read(catalogRepositoryProvider)
+                                    .updateCategory(
+                                      id: cat.id,
+                                      name: cat.name,
+                                      isActive: val,
+                                    );
+                              },
+                            ),
                           ),
                           IconButton(
                             tooltip: 'Ubah nama',
+                            constraints: compact
+                                ? const BoxConstraints.tightFor(
+                                    width: 34,
+                                    height: 34,
+                                  )
+                                : null,
+                            padding: compact ? EdgeInsets.zero : null,
                             icon: const FaIcon(
                               FontAwesomeIcons.pen,
                               size: 14,
@@ -1057,6 +1093,13 @@ class _CategoryManagerDialogState
                           ),
                           IconButton(
                             tooltip: 'Hapus',
+                            constraints: compact
+                                ? const BoxConstraints.tightFor(
+                                    width: 34,
+                                    height: 34,
+                                  )
+                                : null,
+                            padding: compact ? EdgeInsets.zero : null,
                             icon: const FaIcon(
                               FontAwesomeIcons.trash,
                               size: 14,

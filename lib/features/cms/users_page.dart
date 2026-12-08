@@ -397,12 +397,16 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.existing != null;
+    final compact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -430,6 +434,15 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _role = 'staff'),
                     ),
                   ),
@@ -441,6 +454,15 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                           ? TouchButtonVariant.accent
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _role = 'admin'),
                     ),
                   ),
@@ -494,24 +516,49 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                 ),
               ],
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Simpan',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.accent,
-                    loading: _saving,
-                    onPressed: _save,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Simpan',
+                        icon: FontAwesomeIcons.check,
+                        variant: TouchButtonVariant.accent,
+                        expanded: true,
+                        loading: _saving,
+                        onPressed: _save,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: 'Simpan',
+                      icon: FontAwesomeIcons.check,
+                      variant: TouchButtonVariant.accent,
+                      loading: _saving,
+                      onPressed: _save,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
