@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -102,15 +103,17 @@ class _MenuPageState extends ConsumerState<MenuPage> {
           p.categoryName.toLowerCase().contains(q);
     }).toList();
 
+    final isCompact = isCompactMobileContext(context);
+
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isCompact ? 14 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header
           Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: 10,
+            runSpacing: 10,
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
@@ -124,20 +127,30 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   ),
                 ],
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   TouchButton(
                     label: 'Kelola Kategori',
                     icon: FontAwesomeIcons.sliders,
                     variant: TouchButtonVariant.outline,
+                    minHeight: isCompact ? 40 : 44,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 12 : 16,
+                      vertical: 8,
+                    ),
                     onPressed: _openCategoryManager,
                   ),
-                  const SizedBox(width: 10),
                   TouchButton(
                     label: 'Tambah Menu',
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
+                    minHeight: isCompact ? 40 : 44,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 12 : 16,
+                      vertical: 8,
+                    ),
                     onPressed: () => _openProductDrawer(categories),
                   ),
                 ],
@@ -145,81 +158,221 @@ class _MenuPageState extends ConsumerState<MenuPage> {
             ],
           ),
 
-          const SizedBox(height: 18),
+          SizedBox(height: isCompact ? 12 : 18),
 
           // Filter bar
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 280,
-                child: TextField(
-                  onChanged: (v) => setState(() => _search = v),
-                  decoration: const InputDecoration(
-                    hintText: 'Cari nama menu...',
-                    fillColor: AppColors.surface,
-                    prefixIcon: Padding(
-                      padding: EdgeInsets.only(left: 12, right: 8),
-                      child: FaIcon(
-                        FontAwesomeIcons.magnifyingGlass,
-                        size: 14,
-                        color: AppColors.textMuted,
-                      ),
+          if (isCompact) ...[
+            TextField(
+              onChanged: (v) => setState(() => _search = v),
+              decoration: const InputDecoration(
+                hintText: 'Cari nama menu...',
+                fillColor: AppColors.surface,
+                prefixIcon: Padding(
+                  padding: EdgeInsets.only(left: 12, right: 8),
+                  child: FaIcon(
+                    FontAwesomeIcons.magnifyingGlass,
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                prefixIconConstraints: BoxConstraints(
+                  minWidth: 36,
+                  minHeight: 36,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 38,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _FilterChipButton(
+                    label: 'Semua (${products.length})',
+                    selected: _selectedCategoryId == null,
+                    onTap: () => setState(() => _selectedCategoryId = null),
+                  ),
+                  for (final c in categories) ...[
+                    const SizedBox(width: 8),
+                    _FilterChipButton(
+                      label: c.isActive ? c.name : '${c.name} (Nonaktif)',
+                      selected: _selectedCategoryId == c.id,
+                      onTap: () => setState(() => _selectedCategoryId = c.id),
                     ),
-                    prefixIconConstraints: BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
+                  ],
+                ],
+              ),
+            ),
+          ] else
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SizedBox(
+                  width: 280,
+                  child: TextField(
+                    onChanged: (v) => setState(() => _search = v),
+                    decoration: const InputDecoration(
+                      hintText: 'Cari nama menu...',
+                      fillColor: AppColors.surface,
+                      prefixIcon: Padding(
+                        padding: EdgeInsets.only(left: 12, right: 8),
+                        child: FaIcon(
+                          FontAwesomeIcons.magnifyingGlass,
+                          size: 14,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      prefixIconConstraints: BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              _FilterChipButton(
-                label: 'Semua (${products.length})',
-                selected: _selectedCategoryId == null,
-                onTap: () => setState(() => _selectedCategoryId = null),
-              ),
-              for (final c in categories)
                 _FilterChipButton(
-                  label: c.isActive ? c.name : '${c.name} (Nonaktif)',
-                  selected: _selectedCategoryId == c.id,
-                  onTap: () => setState(() => _selectedCategoryId = c.id),
+                  label: 'Semua (${products.length})',
+                  selected: _selectedCategoryId == null,
+                  onTap: () => setState(() => _selectedCategoryId = null),
                 ),
-            ],
-          ),
+                for (final c in categories)
+                  _FilterChipButton(
+                    label: c.isActive ? c.name : '${c.name} (Nonaktif)',
+                    selected: _selectedCategoryId == c.id,
+                    onTap: () => setState(() => _selectedCategoryId = c.id),
+                  ),
+              ],
+            ),
 
-          const SizedBox(height: 16),
+          SizedBox(height: isCompact ? 12 : 16),
 
-          // Product Dual Pricing Table
+          // Product Dual Pricing Table / Mobile Cards
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: filtered.isEmpty
-                  ? Center(
+            child: filtered.isEmpty
+                ? Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Center(
                       child: Text(
                         'Belum ada menu pada filter ini.',
                         style: AppTextStyles.body.copyWith(
                           color: AppColors.textMuted,
                         ),
                       ),
-                    )
-                  : LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minWidth: constraints.maxWidth,
-                              ),
-                              child: DataTable(
-                                columnSpacing: 28,
-                                horizontalMargin: 20,
+                    ),
+                  )
+                : isCompact
+                    ? ListView.separated(
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, idx) {
+                          final item = filtered[idx];
+                          final p = item.product;
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            p.name,
+                                            style: AppTextStyles.bodySemiBold,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            item.categoryName,
+                                            style: AppTextStyles.caption,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    StatusPill(
+                                      label: p.stock <= 0
+                                          ? 'Habis'
+                                          : 'Stok ${p.stock}',
+                                      tone: p.stock <= 0
+                                          ? StatusTone.danger
+                                          : p.stock <= 3
+                                              ? StatusTone.warning
+                                              : StatusTone.success,
+                                      tabular: true,
+                                    ),
+                                  ],
+                                ),
+                                const Divider(height: 16),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Dine In ${formatRupiah(p.priceDineIn)} · Online ${formatRupiah(p.priceOnline)}',
+                                        style: AppTextStyles.numericCaption,
+                                      ),
+                                    ),
+                                    Switch(
+                                      value: p.isActive,
+                                      onChanged: (val) async {
+                                        await ref
+                                            .read(catalogRepositoryProvider)
+                                            .toggleProductActive(p.id, val);
+                                      },
+                                    ),
+                                    const SizedBox(width: 4),
+                                    TouchButton(
+                                      label: 'Edit',
+                                      icon: FontAwesomeIcons.pen,
+                                      variant: TouchButtonVariant.outline,
+                                      minHeight: 36,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      onPressed: () => _openProductDrawer(
+                                        categories,
+                                        existing: p,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    : Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minWidth: constraints.maxWidth,
+                                  ),
+                                  child: DataTable(
+                                    columnSpacing: 28,
+                                    horizontalMargin: 20,
                             headingRowColor: const WidgetStatePropertyAll(
                               AppColors.surfaceHover,
                             ),

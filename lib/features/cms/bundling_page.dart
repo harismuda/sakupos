@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -52,8 +53,10 @@ class BundlingPage extends ConsumerWidget {
     final bundles = ref.watch(_allBundlesProvider).value ?? const [];
     final products = ref.watch(_productsForBundleProvider).value ?? const [];
 
+    final isCompact = isCompactMobileContext(context);
+
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isCompact ? 14 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -106,7 +109,7 @@ class BundlingPage extends ConsumerWidget {
                       final stock = item.effectiveStock;
 
                       return Container(
-                        padding: const EdgeInsets.all(18),
+                        padding: EdgeInsets.all(isCompact ? 14 : 18),
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.circular(12),
@@ -117,14 +120,14 @@ class BundlingPage extends ConsumerWidget {
                           ),
                         ),
                         child: Wrap(
-                          spacing: 16,
+                          spacing: 14,
                           runSpacing: 12,
                           alignment: WrapAlignment.spaceBetween,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                minWidth: 240,
+                              constraints: BoxConstraints(
+                                minWidth: isCompact ? 0 : 240,
                                 maxWidth: 420,
                               ),
                               child: Column(
@@ -170,8 +173,9 @@ class BundlingPage extends ConsumerWidget {
                             ),
 
                             // Dual Pricing & Savings Comparison
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
                               children: [
                                 _PriceCompareBox(
                                   title: 'Dine In',
@@ -180,7 +184,6 @@ class BundlingPage extends ConsumerWidget {
                                   savings: saveDineIn,
                                   accentColor: AppColors.brandPrimary,
                                 ),
-                                const SizedBox(width: 12),
                                 _PriceCompareBox(
                                   title: 'Online',
                                   bundlePrice: item.bundle.priceOnline,

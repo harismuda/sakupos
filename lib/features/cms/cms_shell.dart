@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/seporsi_logo.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -151,6 +152,8 @@ class CmsShell extends ConsumerWidget {
         )
         .label;
 
+    final isCompactMobile = isCompactMobileContext(context);
+
     return Scaffold(
       backgroundColor: AppColors.bgCanvas,
       appBar: AppBar(
@@ -158,19 +161,30 @@ class CmsShell extends ConsumerWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: Text(activeTitle, style: AppTextStyles.h2),
+        title: Text(
+          activeTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.h2.copyWith(
+            fontSize: isCompactMobile ? 16 : null,
+          ),
+        ),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1),
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: EdgeInsets.only(right: isCompactMobile ? 10 : 12),
             child: TouchButton(
               label: 'Kasir',
               icon: FontAwesomeIcons.arrowLeft,
               variant: TouchButtonVariant.outline,
-              minHeight: 40,
+              minHeight: 38,
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompactMobile ? 10 : 14,
+                vertical: 6,
+              ),
               onPressed: () => context.go('/pos'),
             ),
           ),
@@ -178,7 +192,7 @@ class CmsShell extends ConsumerWidget {
       ),
       drawer: Drawer(
         backgroundColor: AppColors.surface,
-        width: 260,
+        width: isCompactMobile ? 280 : 260,
         child: SafeArea(child: sidebar),
       ),
       body: SafeArea(

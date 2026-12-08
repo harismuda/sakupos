@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/status_pill.dart';
@@ -68,14 +69,16 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
         ? expenses
         : expenses.where((e) => e.category == _filterCategory).toList();
 
+    final isCompact = isCompactMobileContext(context);
+
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isCompact ? 14 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
             spacing: 12,
-            runSpacing: 12,
+            runSpacing: 10,
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
@@ -93,26 +96,27 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
                 label: 'Catat Pengeluaran',
                 icon: FontAwesomeIcons.plus,
                 variant: TouchButtonVariant.accent,
+                minHeight: isCompact ? 40 : 44,
                 onPressed: () => _openEditor(),
               ),
             ],
           ),
 
-          const SizedBox(height: 18),
+          SizedBox(height: isCompact ? 12 : 18),
 
           // 2 KPI Summary Cards
           LayoutBuilder(
             builder: (context, constraints) {
-              final isStacked = constraints.maxWidth < 560;
+              final isStacked = constraints.maxWidth < 340;
               final todayCard = _ExpenseKpiCard(
-                label: 'Pengeluaran Hari Ini',
+                label: isCompact ? 'Hari Ini' : 'Pengeluaran Hari Ini',
                 amount: summary.todayTotal,
-                subtitle: '${summary.todayCount} catatan hari ini',
+                subtitle: '${summary.todayCount} catatan',
               );
               final monthCard = _ExpenseKpiCard(
-                label: 'Pengeluaran Bulan Ini',
+                label: isCompact ? 'Bulan Ini' : 'Pengeluaran Bulan Ini',
                 amount: summary.monthTotal,
-                subtitle: '${summary.monthCount} catatan bulan ini',
+                subtitle: '${summary.monthCount} catatan',
               );
 
               if (isStacked) {
@@ -127,65 +131,177 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
               return Row(
                 children: [
                   Expanded(child: todayCard),
-                  const SizedBox(width: 14),
+                  SizedBox(width: isCompact ? 10 : 14),
                   Expanded(child: monthCard),
                 ],
               );
             },
           ),
 
-          const SizedBox(height: 16),
+          SizedBox(height: isCompact ? 12 : 16),
 
           // Category filter pills
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _CatFilterPill(
-                label: 'Semua (${expenses.length})',
-                selected: _filterCategory == null,
-                onTap: () => setState(() => _filterCategory = null),
+          if (isCompact)
+            SizedBox(
+              height: 36,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _CatFilterPill(
+                    label: 'Semua (${expenses.length})',
+                    selected: _filterCategory == null,
+                    onTap: () => setState(() => _filterCategory = null),
+                  ),
+                  for (final cat in kExpenseCategories) ...[
+                    const SizedBox(width: 8),
+                    _CatFilterPill(
+                      label: cat,
+                      selected: _filterCategory == cat,
+                      onTap: () => setState(() => _filterCategory = cat),
+                    ),
+                  ],
+                ],
               ),
-              for (final cat in kExpenseCategories)
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 _CatFilterPill(
-                  label: cat,
-                  selected: _filterCategory == cat,
-                  onTap: () => setState(() => _filterCategory = cat),
+                  label: 'Semua (${expenses.length})',
+                  selected: _filterCategory == null,
+                  onTap: () => setState(() => _filterCategory = null),
                 ),
-            ],
-          ),
+                for (final cat in kExpenseCategories)
+                  _CatFilterPill(
+                    label: cat,
+                    selected: _filterCategory == cat,
+                    onTap: () => setState(() => _filterCategory = cat),
+                  ),
+              ],
+            ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Expenses Table
+          // Expenses Table / Mobile Cards
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: filtered.isEmpty
-                  ? Center(
+            child: filtered.isEmpty
+                ? Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Center(
                       child: Text(
                         'Belum ada catatan pengeluaran.',
                         style: AppTextStyles.body.copyWith(
                           color: AppColors.textMuted,
                         ),
                       ),
-                    )
-                  : LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minWidth: constraints.maxWidth,
-                              ),
-                              child: DataTable(
-                                columnSpacing: 28,
-                                horizontalMargin: 20,
+                    ),
+                  )
+                : isCompact
+                    ? ListView.separated(
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, idx) {
+                          final exp = filtered[idx];
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            exp.note.isEmpty
+                                                ? exp.category
+                                                : exp.note,
+                                            style: AppTextStyles.bodySemiBold,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${exp.category} · ${_formatIsoLabel(exp.expenseDate)}',
+                                            style: AppTextStyles.caption,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      '-${formatRupiah(exp.amount)}',
+                                      style: AppTextStyles.priceSmall.copyWith(
+                                        color: AppColors.danger,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Divider(height: 14),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    TouchButton(
+                                      label: 'Edit',
+                                      icon: FontAwesomeIcons.pen,
+                                      variant: TouchButtonVariant.outline,
+                                      minHeight: 36,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      onPressed: () =>
+                                          _openEditor(existing: exp),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    TouchButton(
+                                      label: 'Hapus',
+                                      icon: FontAwesomeIcons.trash,
+                                      variant: TouchButtonVariant.danger,
+                                      minHeight: 36,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      onPressed: () => _deleteExpense(exp),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    : Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minWidth: constraints.maxWidth,
+                                  ),
+                                  child: DataTable(
+                                    columnSpacing: 28,
+                                    horizontalMargin: 20,
                             headingRowColor: const WidgetStatePropertyAll(
                               AppColors.surfaceHover,
                             ),
