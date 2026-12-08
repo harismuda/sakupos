@@ -99,4 +99,84 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  testWidgets(
+    'Mobile portrait (360x800) renders Reports card-list, compact Settings, and 2-Tab Bill Template without overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await seedTestFixtures(db);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWith(() => _TestDatabaseController(db)),
+          ],
+          child: const SeporsiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _enterPin(tester, '123456');
+
+      // Open Shift & complete 1 transaction so Reports & Shift History have real data
+      await tester.tap(find.text('Buka Shift').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buka Shift').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choco Muffin'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lihat Keranjang'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cash'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Uang Pas'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Konfirmasi & Selesai'));
+      await tester.tap(find.text('Konfirmasi & Selesai'));
+      await tester.pumpAndSettle();
+
+      // Enter CMS Admin -> Laporan Keuangan
+      await tester.tap(find.byKey(const Key('mobile_pos_menu_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CMS Admin'));
+      await tester.pumpAndSettle();
+      await _openCmsDrawerAndGo(tester, 'Laporan Keuangan');
+
+      expect(find.text('Total Pemasukan'), findsOneWidget);
+      expect(find.text('Total Pengeluaran'), findsOneWidget);
+      expect(find.text('Selisih Bersih'), findsOneWidget);
+      expect(find.textContaining('INV-'), findsWidgets);
+      expect(find.text('Riwayat Shift Kasir (Opening & Closing)'), findsOneWidget);
+
+      // Navigate to Pengaturan -> verify 3 groups -> open Atur Bill -> verify 2-Tab switcher
+      await _openCmsDrawerAndGo(tester, 'Pengaturan');
+      expect(find.text('IDENTITAS & TAMPILAN'), findsOneWidget);
+      expect(find.text('PEMBAYARAN & DATA LOKAL'), findsOneWidget);
+      expect(find.text('APLIKASI & BANTUAN'), findsOneWidget);
+
+      await tester.tap(find.text('Atur Bill'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('bill_tab_settings')), findsOneWidget);
+      expect(find.byKey(const Key('bill_tab_preview')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('bill_tab_preview')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('LIVE PREVIEW BILL'), findsOneWidget);
+
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }
