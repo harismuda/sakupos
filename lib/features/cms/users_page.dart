@@ -5,6 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
 import '../../data/db/app_database.dart';
@@ -56,8 +57,10 @@ class _UsersPageState extends ConsumerState<UsersPage> {
   Widget build(BuildContext context) {
     final users = ref.watch(_allUsersProvider).value ?? const [];
 
+    final isCompact = isCompactMobileContext(context);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isCompact ? 14 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -86,23 +89,171 @@ class _UsersPageState extends ConsumerState<UsersPage> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
+          // Persistent PIN Lockout Security Banner
           Container(
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: AppColors.infoSoft,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(
+                color: AppColors.info.withValues(alpha: 0.25),
+              ),
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: constraints.maxWidth,
-                    ),
-                    child: DataTable(
+            child: Row(
+              children: [
+                const FaIcon(
+                  FontAwesomeIcons.shieldHalved,
+                  size: 15,
+                  color: AppColors.info,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Proteksi PIN 6 Digit Persisten',
+                        style: AppTextStyles.captionMedium.copyWith(
+                          color: AppColors.info,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '5x salah PIN otomatis terkunci 30 detik (Login & Void Admin).',
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.info,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          if (isCompact)
+            Column(
+              children: [
+                for (var i = 0; i < users.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  Builder(
+                    builder: (_) {
+                      final u = users[i];
+                      final isAdmin = u.role == 'admin';
+                      final initial = u.name.trim().isEmpty
+                          ? '?'
+                          : u.name.trim()[0].toUpperCase();
+                      return Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: isAdmin
+                                        ? AppColors.brandAccentSoft
+                                        : AppColors.surfaceSubtle,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    initial,
+                                    style: AppTextStyles.bodySemiBold.copyWith(
+                                      color: isAdmin
+                                          ? AppColors.brandAccent
+                                          : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        u.name,
+                                        style: AppTextStyles.bodySemiBold,
+                                      ),
+                                      Text(
+                                        isAdmin ? 'System Admin' : 'Staff',
+                                        style: AppTextStyles.caption.copyWith(
+                                          color: isAdmin
+                                              ? AppColors.brandAccent
+                                              : AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Switch(
+                                  value: u.isActive,
+                                  onChanged: (v) => _toggleUserActive(u, v),
+                                ),
+                              ],
+                            ),
+                            const Divider(height: 14),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                StatusPill(
+                                  label: u.isActive ? 'Aktif' : 'Nonaktif',
+                                  tone: u.isActive
+                                      ? StatusTone.success
+                                      : StatusTone.neutral,
+                                ),
+                                TouchButton(
+                                  label: 'Edit & PIN',
+                                  icon: FontAwesomeIcons.pen,
+                                  variant: TouchButtonVariant.outline,
+                                  minHeight: 36,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  onPressed: () => _openUserEditor(existing: u),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ],
+            )
+          else
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: constraints.maxWidth,
+                      ),
+                      child: DataTable(
                       columnSpacing: 28,
                       horizontalMargin: 20,
                       headingRowColor: const WidgetStatePropertyAll(
@@ -246,12 +397,16 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.existing != null;
+    final compact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -279,6 +434,15 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _role = 'staff'),
                     ),
                   ),
@@ -290,6 +454,15 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                           ? TouchButtonVariant.accent
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _role = 'admin'),
                     ),
                   ),
@@ -343,24 +516,49 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                 ),
               ],
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Simpan',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.accent,
-                    loading: _saving,
-                    onPressed: _save,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Simpan',
+                        icon: FontAwesomeIcons.check,
+                        variant: TouchButtonVariant.accent,
+                        expanded: true,
+                        loading: _saving,
+                        onPressed: _save,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: 'Simpan',
+                      icon: FontAwesomeIcons.check,
+                      variant: TouchButtonVariant.accent,
+                      loading: _saving,
+                      onPressed: _save,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

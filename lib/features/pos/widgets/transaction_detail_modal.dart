@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
@@ -82,12 +83,16 @@ class _TransactionDetailModalState
   @override
   Widget build(BuildContext context) {
     final isVoided = _tx.status == 'voided';
+    final isCompact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: isCompact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22),
+          padding: EdgeInsets.all(isCompact ? 16 : 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -289,22 +294,11 @@ class _TransactionDetailModalState
 
               const SizedBox(height: 18),
 
-              Row(
-                children: [
-                  if (!isVoided) ...[
-                    Expanded(
-                      child: TouchButton(
-                        label: 'Void Nota',
-                        icon: FontAwesomeIcons.xmark,
-                        variant: TouchButtonVariant.danger,
-                        expanded: true,
-                        onPressed: _openVoidDialog,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Expanded(
-                    child: TouchButton(
+              if (isCompact)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TouchButton(
                       label: 'Preview Bill',
                       icon: FontAwesomeIcons.receipt,
                       variant: TouchButtonVariant.primary,
@@ -314,22 +308,79 @@ class _TransactionDetailModalState
                         transaction: _tx,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TouchButton(
-                      label: 'Tutup',
-                      variant: TouchButtonVariant.outline,
-                      expanded: true,
-                      onPressed: () => Navigator.of(context).pop(
-                        isVoided && widget.initialTx.status != 'voided'
-                            ? _tx
-                            : null,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        if (!isVoided) ...[
+                          Expanded(
+                            child: TouchButton(
+                              label: 'Void Nota',
+                              icon: FontAwesomeIcons.xmark,
+                              variant: TouchButtonVariant.danger,
+                              expanded: true,
+                              onPressed: _openVoidDialog,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: TouchButton(
+                            label: 'Tutup',
+                            variant: TouchButtonVariant.outline,
+                            expanded: true,
+                            onPressed: () => Navigator.of(context).pop(
+                              isVoided && widget.initialTx.status != 'voided'
+                                  ? _tx
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  children: [
+                    if (!isVoided) ...[
+                      Expanded(
+                        child: TouchButton(
+                          label: 'Void Nota',
+                          icon: FontAwesomeIcons.xmark,
+                          variant: TouchButtonVariant.danger,
+                          expanded: true,
+                          onPressed: _openVoidDialog,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Preview Bill',
+                        icon: FontAwesomeIcons.receipt,
+                        variant: TouchButtonVariant.primary,
+                        expanded: true,
+                        onPressed: () => showBillPreviewModal(
+                          context,
+                          transaction: _tx,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Tutup',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: () => Navigator.of(context).pop(
+                          isVoided && widget.initialTx.status != 'voided'
+                              ? _tx
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -488,12 +539,16 @@ class _VoidBillDialogState extends ConsumerState<_VoidBillDialog> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authControllerProvider).session?.isAdmin ?? false;
+    final compact = isCompactMobileContext(context);
 
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -679,27 +734,66 @@ class _VoidBillDialogState extends ConsumerState<_VoidBillDialog> {
 
               const SizedBox(height: 20),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed:
-                        _submitting ? null : () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: _lockSeconds > 0
-                        ? 'Terkunci (${_lockSeconds}d)'
-                        : 'Ya, Void Nota',
-                    icon: FontAwesomeIcons.xmark,
-                    variant: TouchButtonVariant.danger,
-                    loading: _submitting,
-                    onPressed: _lockSeconds > 0 ? null : _submitVoid,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        onPressed: _submitting
+                            ? null
+                            : () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TouchButton(
+                        label: _lockSeconds > 0
+                            ? 'Terkunci (${_lockSeconds}d)'
+                            : 'Ya, Void Nota',
+                        icon: FontAwesomeIcons.xmark,
+                        variant: TouchButtonVariant.danger,
+                        expanded: true,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        loading: _submitting,
+                        onPressed: _lockSeconds > 0 ? null : _submitVoid,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: _submitting
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: _lockSeconds > 0
+                          ? 'Terkunci (${_lockSeconds}d)'
+                          : 'Ya, Void Nota',
+                      icon: FontAwesomeIcons.xmark,
+                      variant: TouchButtonVariant.danger,
+                      loading: _submitting,
+                      onPressed: _lockSeconds > 0 ? null : _submitVoid,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

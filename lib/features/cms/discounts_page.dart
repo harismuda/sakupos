@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -58,8 +59,10 @@ class DiscountsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final discounts = ref.watch(_allDiscountsProvider).value ?? const [];
 
+    final isCompact = isCompactMobileContext(context);
+
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isCompact ? 14 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -87,35 +90,147 @@ class DiscountsPage extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: isCompact ? 12 : 18),
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: discounts.isEmpty
-                  ? Center(
+            child: discounts.isEmpty
+                ? Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Center(
                       child: Text(
                         'Belum ada aturan diskon.',
                         style: AppTextStyles.body.copyWith(
                           color: AppColors.textMuted,
                         ),
                       ),
-                    )
-                  : LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minWidth: constraints.maxWidth,
-                              ),
-                              child: DataTable(
-                                columnSpacing: 28,
-                                horizontalMargin: 20,
+                    ),
+                  )
+                : isCompact
+                    ? ListView.separated(
+                        itemCount: discounts.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, idx) {
+                          final d = discounts[idx];
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            d.name,
+                                            style: AppTextStyles.bodySemiBold,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Potongan ${d.type == 'percent' ? '${d.value}%' : formatRupiah(d.value)}',
+                                            style: AppTextStyles.captionMedium
+                                                .copyWith(
+                                              color: AppColors.success,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Switch(
+                                      value: d.isActive,
+                                      onChanged: (val) async {
+                                        await ref
+                                            .read(discountRepositoryProvider)
+                                            .toggleDiscountActive(d.id, val);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                                const Divider(height: 14),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    StatusPill(
+                                      label: d.allowStaff
+                                          ? 'Staff & Admin'
+                                          : 'Admin Saja',
+                                      tone: d.allowStaff
+                                          ? StatusTone.success
+                                          : StatusTone.warning,
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TouchButton(
+                                          label: 'Edit',
+                                          icon: FontAwesomeIcons.pen,
+                                          variant: TouchButtonVariant.outline,
+                                          minHeight: 36,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 6,
+                                          ),
+                                          onPressed: () => _openEditor(
+                                            context,
+                                            existing: d,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        TouchButton(
+                                          label: 'Hapus',
+                                          icon: FontAwesomeIcons.trash,
+                                          variant: TouchButtonVariant.danger,
+                                          minHeight: 36,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 6,
+                                          ),
+                                          onPressed: () => _deleteDiscount(
+                                            context,
+                                            ref,
+                                            d,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    : Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minWidth: constraints.maxWidth,
+                                  ),
+                                  child: DataTable(
+                                    columnSpacing: 28,
+                                    horizontalMargin: 20,
                             headingRowColor: const WidgetStatePropertyAll(
                               AppColors.surfaceHover,
                             ),
@@ -306,11 +421,16 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = isCompactMobileContext(context);
+
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(compact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -337,12 +457,21 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                 children: [
                   Expanded(
                     child: TouchButton(
-                      label: 'Persentase (%)',
+                      label: compact ? 'Persen (%)' : 'Persentase (%)',
                       icon: FontAwesomeIcons.percent,
                       variant: _type == 'percent'
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _type = 'percent'),
                     ),
                   ),
@@ -355,6 +484,15 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _type = 'fixed'),
                     ),
                   ),
@@ -387,6 +525,15 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                           ? TouchButtonVariant.success
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _allowStaff = true),
                     ),
                   ),
@@ -398,6 +545,15 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                           ? TouchButtonVariant.primary
                           : TouchButtonVariant.outline,
                       expanded: true,
+                      padding: compact
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                       onPressed: () => setState(() => _allowStaff = false),
                     ),
                   ),
@@ -431,24 +587,49 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                 ),
               ],
               const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Simpan',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.accent,
-                    loading: _saving,
-                    onPressed: _save,
-                  ),
-                ],
-              ),
+              if (compact)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        expanded: true,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TouchButton(
+                        label: 'Simpan',
+                        icon: FontAwesomeIcons.check,
+                        variant: TouchButtonVariant.accent,
+                        expanded: true,
+                        loading: _saving,
+                        onPressed: _save,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TouchButton(
+                      label: 'Batal',
+                      variant: TouchButtonVariant.outline,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    TouchButton(
+                      label: 'Simpan',
+                      icon: FontAwesomeIcons.check,
+                      variant: TouchButtonVariant.accent,
+                      loading: _saving,
+                      onPressed: _save,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

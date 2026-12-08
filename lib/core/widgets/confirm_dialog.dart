@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/screen_layout.dart';
 import 'touch_button.dart';
 
 Future<bool> showConfirmDialog(
@@ -15,11 +16,15 @@ Future<bool> showConfirmDialog(
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) {
+      final isCompact = isCompactMobileContext(ctx);
       return Dialog(
+        insetPadding: isCompact
+            ? const EdgeInsets.all(12)
+            : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(isCompact ? 16 : 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,25 +37,51 @@ Future<bool> showConfirmDialog(
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TouchButton(
-                      label: cancelLabel,
-                      variant: TouchButtonVariant.outline,
-                      onPressed: () => Navigator.of(ctx).pop(false),
-                    ),
-                    const SizedBox(width: 10),
-                    TouchButton(
-                      label: confirmLabel,
-                      variant: destructive
-                          ? TouchButtonVariant.danger
-                          : TouchButtonVariant.primary,
-                      onPressed: () => Navigator.of(ctx).pop(true),
-                    ),
-                  ],
-                ),
+                const SizedBox(height: 22),
+                if (isCompact)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TouchButton(
+                          label: cancelLabel,
+                          variant: TouchButtonVariant.outline,
+                          expanded: true,
+                          onPressed: () => Navigator.of(ctx).pop(false),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: TouchButton(
+                          label: confirmLabel,
+                          variant: destructive
+                              ? TouchButtonVariant.danger
+                              : TouchButtonVariant.primary,
+                          expanded: true,
+                          onPressed: () => Navigator.of(ctx).pop(true),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TouchButton(
+                        label: cancelLabel,
+                        variant: TouchButtonVariant.outline,
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                      ),
+                      const SizedBox(width: 10),
+                      TouchButton(
+                        label: confirmLabel,
+                        variant: destructive
+                            ? TouchButtonVariant.danger
+                            : TouchButtonVariant.primary,
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

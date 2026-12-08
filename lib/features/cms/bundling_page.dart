@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -52,8 +53,10 @@ class BundlingPage extends ConsumerWidget {
     final bundles = ref.watch(_allBundlesProvider).value ?? const [];
     final products = ref.watch(_productsForBundleProvider).value ?? const [];
 
+    final isCompact = isCompactMobileContext(context);
+
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isCompact ? 14 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -106,7 +109,7 @@ class BundlingPage extends ConsumerWidget {
                       final stock = item.effectiveStock;
 
                       return Container(
-                        padding: const EdgeInsets.all(18),
+                        padding: EdgeInsets.all(isCompact ? 14 : 18),
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.circular(12),
@@ -117,14 +120,14 @@ class BundlingPage extends ConsumerWidget {
                           ),
                         ),
                         child: Wrap(
-                          spacing: 16,
+                          spacing: 14,
                           runSpacing: 12,
                           alignment: WrapAlignment.spaceBetween,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                minWidth: 240,
+                              constraints: BoxConstraints(
+                                minWidth: isCompact ? 0 : 240,
                                 maxWidth: 420,
                               ),
                               child: Column(
@@ -170,8 +173,9 @@ class BundlingPage extends ConsumerWidget {
                             ),
 
                             // Dual Pricing & Savings Comparison
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
                               children: [
                                 _PriceCompareBox(
                                   title: 'Dine In',
@@ -180,7 +184,6 @@ class BundlingPage extends ConsumerWidget {
                                   savings: saveDineIn,
                                   accentColor: AppColors.brandPrimary,
                                 ),
-                                const SizedBox(width: 12),
                                 _PriceCompareBox(
                                   title: 'Online',
                                   bundlePrice: item.bundle.priceOnline,
@@ -418,8 +421,47 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
     final inputOnline = parseRupiahInput(_onlineCtrl.text);
     final saveDineIn = normalDineIn - inputDineIn;
     final saveOnline = normalOnline - inputOnline;
+    final compact = isCompactMobileContext(context);
+
+    Widget buildDineInPriceField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Harga Paket Dine In (Rp)', style: AppTextStyles.captionMedium),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _dineInCtrl,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: (_) => setState(() {}),
+          style: AppTextStyles.numericBody,
+          decoration: const InputDecoration(hintText: '10000'),
+        ),
+      ],
+    );
+
+    Widget buildOnlinePriceField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Harga Paket Online (Rp)',
+          style: AppTextStyles.captionMedium.copyWith(color: AppColors.online),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _onlineCtrl,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: (_) => setState(() {}),
+          style: AppTextStyles.numericBody,
+          decoration: const InputDecoration(hintText: '13000'),
+        ),
+      ],
+    );
 
     return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620, maxHeight: 680),
         child: Column(
@@ -427,7 +469,9 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 14, 14),
+              padding: compact
+                  ? const EdgeInsets.fromLTRB(16, 14, 8, 10)
+                  : const EdgeInsets.fromLTRB(22, 18, 14, 14),
               child: Row(
                 children: [
                   Expanded(
@@ -452,7 +496,7 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
             const Divider(height: 1),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(22),
+                padding: EdgeInsets.all(compact ? 16 : 22),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -466,8 +510,11 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
                     ),
                     const SizedBox(height: 16),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         Text(
                           'Komponen Menu',
@@ -499,80 +546,200 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
                     const SizedBox(height: 10),
 
                     for (var i = 0; i < _components.length; i++) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<int>(
-                              initialValue: _components[i].productId,
-                              items: [
-                                for (final p in widget.allProducts)
-                                  DropdownMenuItem(
-                                    value: p.product.id,
-                                    child: Text(
-                                      '${p.product.name} (${formatRupiah(p.product.priceDineIn)})',
-                                      overflow: TextOverflow.ellipsis,
+                      if (compact)
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceHover,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              DropdownButtonFormField<int>(
+                                isExpanded: true,
+                                initialValue: _components[i].productId,
+                                items: [
+                                  for (final p in widget.allProducts)
+                                    DropdownMenuItem(
+                                      value: p.product.id,
+                                      child: Text(
+                                        '${p.product.name} (${formatRupiah(p.product.priceDineIn)})',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setState(
+                                      () => _components[i].productId = val,
+                                    );
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          constraints:
+                                              const BoxConstraints.tightFor(
+                                                width: 36,
+                                                height: 36,
+                                              ),
+                                          padding: EdgeInsets.zero,
+                                          icon: const FaIcon(
+                                            FontAwesomeIcons.minus,
+                                            size: 12,
+                                          ),
+                                          onPressed: _components[i].qty > 1
+                                              ? () => setState(
+                                                    () => _components[i].qty--,
+                                                  )
+                                              : null,
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                          ),
+                                          child: Text(
+                                            '${_components[i].qty}',
+                                            style: AppTextStyles.numericBody
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          constraints:
+                                              const BoxConstraints.tightFor(
+                                                width: 36,
+                                                height: 36,
+                                              ),
+                                          padding: EdgeInsets.zero,
+                                          icon: const FaIcon(
+                                            FontAwesomeIcons.plus,
+                                            size: 12,
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _components[i].qty++,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) {
-                                  setState(
-                                    () => _components[i].productId = val,
-                                  );
-                                }
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: const FaIcon(
-                                    FontAwesomeIcons.minus,
-                                    size: 12,
-                                  ),
-                                  onPressed: _components[i].qty > 1
-                                      ? () => setState(
-                                            () => _components[i].qty--,
-                                          )
-                                      : null,
-                                ),
-                                Text(
-                                  '${_components[i].qty}',
-                                  style: AppTextStyles.numericBody.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const FaIcon(
-                                    FontAwesomeIcons.plus,
-                                    size: 12,
-                                  ),
-                                  onPressed: () =>
-                                      setState(() => _components[i].qty++),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (_components.length > 1)
-                            IconButton(
-                              icon: const FaIcon(
-                                FontAwesomeIcons.trash,
-                                size: 14,
-                                color: AppColors.danger,
+                                  if (_components.length > 1) ...[
+                                    const SizedBox(width: 4),
+                                    IconButton(
+                                      constraints:
+                                          const BoxConstraints.tightFor(
+                                            width: 36,
+                                            height: 36,
+                                          ),
+                                      padding: EdgeInsets.zero,
+                                      icon: const FaIcon(
+                                        FontAwesomeIcons.trash,
+                                        size: 14,
+                                        color: AppColors.danger,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _components.removeAt(i),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                              onPressed: () =>
-                                  setState(() => _components.removeAt(i)),
+                            ],
+                          ),
+                        )
+                      else
+                        Row(
+                          children: [
+                            Expanded(
+                              child: DropdownButtonFormField<int>(
+                                isExpanded: true,
+                                initialValue: _components[i].productId,
+                                items: [
+                                  for (final p in widget.allProducts)
+                                    DropdownMenuItem(
+                                      value: p.product.id,
+                                      child: Text(
+                                        '${p.product.name} (${formatRupiah(p.product.priceDineIn)})',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setState(
+                                      () => _components[i].productId = val,
+                                    );
+                                  }
+                                },
+                              ),
                             ),
-                        ],
-                      ),
+                            const SizedBox(width: 8),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceSubtle,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const FaIcon(
+                                      FontAwesomeIcons.minus,
+                                      size: 12,
+                                    ),
+                                    onPressed: _components[i].qty > 1
+                                        ? () => setState(
+                                              () => _components[i].qty--,
+                                            )
+                                        : null,
+                                  ),
+                                  Text(
+                                    '${_components[i].qty}',
+                                    style: AppTextStyles.numericBody.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const FaIcon(
+                                      FontAwesomeIcons.plus,
+                                      size: 12,
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _components[i].qty++),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (_components.length > 1)
+                              IconButton(
+                                icon: const FaIcon(
+                                  FontAwesomeIcons.trash,
+                                  size: 14,
+                                  color: AppColors.danger,
+                                ),
+                                onPressed: () =>
+                                    setState(() => _components.removeAt(i)),
+                              ),
+                          ],
+                        ),
                       const SizedBox(height: 8),
                     ],
 
@@ -580,16 +747,14 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
 
                     // Auto-calculated normal prices & savings
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceHover,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
+                      child: compact
+                          ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
@@ -604,13 +769,7 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
                                       fontFeatures: AppTextStyles.tabular,
                                     ),
                                   ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                                const SizedBox(height: 6),
                                 Text(
                                   'Normal Online: ${formatRupiah(normalOnline)}',
                                   style: AppTextStyles.numericCaption,
@@ -624,67 +783,71 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
                                     ),
                                   ),
                               ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Normal Dine In: ${formatRupiah(normalDineIn)}',
+                                        style: AppTextStyles.numericCaption,
+                                      ),
+                                      if (inputDineIn > 0 && saveDineIn > 0)
+                                        Text(
+                                          'Hemat ${formatRupiah(saveDineIn)}',
+                                          style: AppTextStyles.captionMedium
+                                              .copyWith(
+                                                color: AppColors.success,
+                                                fontFeatures:
+                                                    AppTextStyles.tabular,
+                                              ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Normal Online: ${formatRupiah(normalOnline)}',
+                                        style: AppTextStyles.numericCaption,
+                                      ),
+                                      if (inputOnline > 0 && saveOnline > 0)
+                                        Text(
+                                          'Hemat ${formatRupiah(saveOnline)}',
+                                          style: AppTextStyles.captionMedium
+                                              .copyWith(
+                                                color: AppColors.success,
+                                                fontFeatures:
+                                                    AppTextStyles.tabular,
+                                              ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
                     ),
 
                     const SizedBox(height: 14),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Harga Paket Dine In (Rp)',
-                                style: AppTextStyles.captionMedium,
-                              ),
-                              const SizedBox(height: 6),
-                              TextField(
-                                controller: _dineInCtrl,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                onChanged: (_) => setState(() {}),
-                                style: AppTextStyles.numericBody,
-                                decoration:
-                                    const InputDecoration(hintText: '10000'),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Harga Paket Online (Rp)',
-                                style: AppTextStyles.captionMedium.copyWith(
-                                  color: AppColors.online,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              TextField(
-                                controller: _onlineCtrl,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                onChanged: (_) => setState(() {}),
-                                style: AppTextStyles.numericBody,
-                                decoration:
-                                    const InputDecoration(hintText: '13000'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                    if (compact) ...[
+                      buildDineInPriceField(),
+                      const SizedBox(height: 10),
+                      buildOnlinePriceField(),
+                    ] else
+                      Row(
+                        children: [
+                          Expanded(child: buildDineInPriceField()),
+                          const SizedBox(width: 12),
+                          Expanded(child: buildOnlinePriceField()),
+                        ],
+                      ),
 
                     const SizedBox(height: 14),
                     Row(
@@ -720,25 +883,58 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TouchButton(
-                    label: 'Batal',
-                    variant: TouchButtonVariant.outline,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 10),
-                  TouchButton(
-                    label: 'Simpan Paket',
-                    icon: FontAwesomeIcons.check,
-                    variant: TouchButtonVariant.accent,
-                    loading: _saving,
-                    onPressed: _save,
-                  ),
-                ],
-              ),
+              padding: EdgeInsets.all(compact ? 12 : 16),
+              child: compact
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: TouchButton(
+                            label: 'Batal',
+                            variant: TouchButtonVariant.outline,
+                            expanded: true,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 10,
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 2,
+                          child: TouchButton(
+                            label: 'Simpan Paket',
+                            icon: FontAwesomeIcons.check,
+                            variant: TouchButtonVariant.accent,
+                            expanded: true,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 10,
+                            ),
+                            loading: _saving,
+                            onPressed: _save,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TouchButton(
+                          label: 'Batal',
+                          variant: TouchButtonVariant.outline,
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                        const SizedBox(width: 10),
+                        TouchButton(
+                          label: 'Simpan Paket',
+                          icon: FontAwesomeIcons.check,
+                          variant: TouchButtonVariant.accent,
+                          loading: _saving,
+                          onPressed: _save,
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),

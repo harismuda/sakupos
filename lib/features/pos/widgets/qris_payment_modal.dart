@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -6,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/platform_file.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
@@ -93,12 +96,20 @@ class _QrisPaymentModalState extends ConsumerState<QrisPaymentModal> {
   @override
   Widget build(BuildContext context) {
     final hasCustomQr = hasValidQrisImage(_qrisPath);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isCompact = isCompactMobileWidth(screenWidth);
+    final qrBoxSize = isCompact
+        ? math.min(200.0, math.max(150.0, screenWidth - 110))
+        : (hasCustomQr ? 220.0 : 200.0);
 
     return Dialog(
+      insetPadding: isCompact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isCompact ? 16 : 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,8 +214,8 @@ class _QrisPaymentModalState extends ConsumerState<QrisPaymentModal> {
                       borderRadius: BorderRadius.circular(10),
                       child: buildQrisImageWidget(
                         _qrisPath,
-                        width: hasCustomQr ? 220 : 200,
-                        height: hasCustomQr ? 220 : 200,
+                        width: qrBoxSize,
+                        height: qrBoxSize,
                       ),
                     ),
                     if (!hasCustomQr) ...[

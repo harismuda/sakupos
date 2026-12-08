@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/confirm_dialog.dart';
-import '../../../core/widgets/order_type_toggle.dart';
+import '../../../core/widgets/donation_modal.dart';
 import '../../../core/widgets/seporsi_logo.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
@@ -45,12 +46,196 @@ class PosTopBar extends ConsumerWidget {
     final posState = ref.watch(posControllerProvider);
     final activeShift = ref.watch(activeShiftProvider).value;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final isWide = screenWidth >= 1024;
-    final isExtraWide = screenWidth >= 1240;
+    final isCompactMobile = isCompactMobileWidth(screenWidth);
+    final isWide = screenWidth >= 960;
+
+    if (isCompactMobile) {
+      return Container(
+        height: 58,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(
+            bottom: BorderSide(color: AppColors.border, width: 1),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 128),
+                    child: const SeporsiLogo(compact: true),
+                  ),
+                  if (session != null) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            session.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.captionMedium.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                              height: 1.1,
+                            ),
+                          ),
+                          Text(
+                            activeShift != null
+                                ? 'Shift #${activeShift.id}'
+                                : 'Shift tutup',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(
+                              fontSize: 10,
+                              color: activeShift != null
+                                  ? AppColors.success
+                                  : AppColors.warning,
+                              height: 1.15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            TouchButton(
+              label: activeShift == null ? 'Buka Shift' : 'Tutup Shift',
+              variant: activeShift == null
+                  ? TouchButtonVariant.accent
+                  : TouchButtonVariant.success,
+              minHeight: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              onPressed: () {
+                if (activeShift == null) {
+                  showOpenShiftModal(context);
+                } else {
+                  showCloseShiftModal(context, activeShift);
+                }
+              },
+            ),
+            const SizedBox(width: 6),
+            PopupMenuButton<String>(
+              key: const Key('mobile_pos_menu_btn'),
+              tooltip: 'Menu Kasir',
+              offset: const Offset(0, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: AppColors.border),
+              ),
+              onSelected: (value) {
+                if (value == 'history') {
+                  showTodayHistoryModal(context);
+                } else if (value == 'cms') {
+                  context.go('/cms/menu');
+                } else if (value == 'support') {
+                  showDonationModal(context);
+                } else if (value == 'switch_user') {
+                  _handleSwitchUser(context, ref, posState.items.isNotEmpty);
+                }
+              },
+              itemBuilder: (ctx) => [
+                PopupMenuItem<String>(
+                  value: 'history',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.receipt,
+                        size: 14,
+                        color: AppColors.textPrimary,
+                      ),
+                      const SizedBox(width: 10),
+                      Text('Riwayat Hari Ini', style: AppTextStyles.bodyMedium),
+                    ],
+                  ),
+                ),
+                if (session?.isAdmin == true)
+                  PopupMenuItem<String>(
+                    value: 'cms',
+                    child: Row(
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.sliders,
+                          size: 14,
+                          color: AppColors.brandPrimary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text('CMS Admin', style: AppTextStyles.bodyMedium),
+                      ],
+                    ),
+                  ),
+                PopupMenuItem<String>(
+                  value: 'support',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.heart,
+                        size: 14,
+                        color: AppColors.brandAccent,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Support',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.brandAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(
+                  value: 'switch_user',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.lock,
+                        size: 14,
+                        color: AppColors.danger,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Ganti User',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: AppColors.border),
+                ),
+                alignment: Alignment.center,
+                child: const FaIcon(
+                  FontAwesomeIcons.bars,
+                  size: 15,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Container(
-      height: 68,
-      padding: EdgeInsets.symmetric(horizontal: isWide ? 14 : 10),
+      height: 64,
+      padding: EdgeInsets.symmetric(horizontal: isWide ? 20 : 12),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
@@ -60,83 +245,44 @@ class PosTopBar extends ConsumerWidget {
       child: Row(
         children: [
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isWide ? 170 : 130),
+            constraints: BoxConstraints(maxWidth: isWide ? 180 : 136),
             child: SeporsiLogo(compact: !isWide),
           ),
-          if (isWide) ...[
-            const SizedBox(width: 12),
-            Container(width: 1, height: 28, color: AppColors.border),
-            const SizedBox(width: 12),
-          ] else
-            const SizedBox(width: 8),
 
-          Expanded(
-            child: session == null
-                ? const SizedBox.shrink()
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isExtraWide) ...[
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: session.isAdmin
-                                ? AppColors.brandAccentSoft
-                                : AppColors.surfaceSubtle,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          alignment: Alignment.center,
-                          child: FaIcon(
-                            FontAwesomeIcons.user,
-                            size: 13,
-                            color: session.isAdmin
-                                ? AppColors.brandAccent
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Flexible(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              session.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodySemiBold.copyWith(
-                                fontSize: 13,
-                                height: 1.15,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            StatusPill(
-                              label: isWide
-                                  ? session.roleLabel
-                                  : (session.isAdmin ? 'Admin' : 'Staff'),
-                              tone: session.isAdmin
-                                  ? StatusTone.accent
-                                  : StatusTone.neutral,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+          const Spacer(),
+
+          // Light borderless ghost navigation cluster
+          _NavbarGhostAction(
+            label: 'Riwayat',
+            icon: FontAwesomeIcons.receipt,
+            onPressed: () => showTodayHistoryModal(context),
           ),
 
-          const SizedBox(width: 8),
+          // FR-POS-01: CMS button ONLY rendered when role == admin
+          if (session?.isAdmin == true) ...[
+            const SizedBox(width: 4),
+            _NavbarGhostAction(
+              label: isWide ? 'CMS Admin' : 'CMS',
+              icon: FontAwesomeIcons.sliders,
+              onPressed: () => context.go('/cms/menu'),
+            ),
+          ],
 
-          OrderTypeToggle(
-            value: posState.orderType,
-            onChanged: (type) {
-              ref.read(posControllerProvider.notifier).setOrderType(type);
-            },
+          const SizedBox(width: 4),
+          _NavbarGhostAction(
+            label: isWide ? 'Support' : null,
+            icon: FontAwesomeIcons.heart,
+            color: AppColors.brandAccent,
+            hoverBg: AppColors.brandAccentSoft,
+            tooltip: 'Support SakuPOS (Sukarela)',
+            onPressed: () => showDonationModal(context),
           ),
 
-          SizedBox(width: isWide ? 8 : 6),
+          const SizedBox(width: 10),
+          Container(width: 1, height: 24, color: AppColors.border),
+          const SizedBox(width: 12),
+
+          // Primary operational CTA (Shift status)
           TouchButton(
             label: activeShift == null
                 ? (isWide ? 'Buka Shift' : 'Buka')
@@ -147,9 +293,9 @@ class PosTopBar extends ConsumerWidget {
             variant: activeShift == null
                 ? TouchButtonVariant.accent
                 : TouchButtonVariant.success,
-            minHeight: 42,
+            minHeight: 40,
             padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 11 : 8,
+              horizontal: isWide ? 13 : 10,
               vertical: 8,
             ),
             onPressed: () {
@@ -161,50 +307,195 @@ class PosTopBar extends ConsumerWidget {
             },
           ),
 
-          SizedBox(width: isWide ? 8 : 6),
-          TouchButton(
-            label: 'Riwayat',
-            icon: FontAwesomeIcons.receipt,
-            variant: TouchButtonVariant.outline,
-            minHeight: 42,
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 11 : 8,
-              vertical: 8,
-            ),
-            onPressed: () => showTodayHistoryModal(context),
-          ),
-
-          // FR-POS-01: CMS button ONLY rendered when role == admin
-          if (session?.isAdmin == true) ...[
-            SizedBox(width: isWide ? 8 : 6),
-            TouchButton(
-              label: isWide ? 'CMS Admin' : 'CMS',
-              icon: FontAwesomeIcons.sliders,
-              variant: TouchButtonVariant.outline,
-              minHeight: 42,
-              padding: EdgeInsets.symmetric(
-                horizontal: isWide ? 11 : 9,
-                vertical: 8,
+          if (session != null) ...[
+            const SizedBox(width: 10),
+            PopupMenuButton<String>(
+              key: const Key('pos_user_menu_btn'),
+              tooltip: 'Akun & Ganti User',
+              offset: const Offset(0, 46),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: AppColors.border),
               ),
-              onPressed: () => context.go('/cms/menu'),
+              onSelected: (value) {
+                if (value == 'switch_user') {
+                  _handleSwitchUser(context, ref, posState.items.isNotEmpty);
+                }
+              },
+              itemBuilder: (ctx) => [
+                PopupMenuItem<String>(
+                  enabled: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        session.name,
+                        style: AppTextStyles.bodySemiBold.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      StatusPill(
+                        label: session.roleLabel,
+                        tone: session.isAdmin
+                            ? StatusTone.accent
+                            : StatusTone.neutral,
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(
+                  value: 'switch_user',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.lock,
+                        size: 14,
+                        color: AppColors.danger,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Ganti User',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              child: Container(
+                height: 40,
+                padding: const EdgeInsets.fromLTRB(6, 0, 10, 0),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceHover,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: session.isAdmin
+                            ? AppColors.brandAccentSoft
+                            : AppColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      alignment: Alignment.center,
+                      child: FaIcon(
+                        FontAwesomeIcons.user,
+                        size: 12,
+                        color: session.isAdmin
+                            ? AppColors.brandAccent
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 110),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            session.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.captionMedium.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                              height: 1.1,
+                            ),
+                          ),
+                          Text(
+                            session.isAdmin ? 'Admin' : 'Staff',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(
+                              fontSize: 10.5,
+                              color: session.isAdmin
+                                  ? AppColors.brandAccent
+                                  : AppColors.textMuted,
+                              height: 1.15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const FaIcon(
+                      FontAwesomeIcons.chevronDown,
+                      size: 10,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
-
-          SizedBox(width: isWide ? 8 : 6),
-          TouchButton(
-            label: isExtraWide ? 'Ganti User' : 'Kunci',
-            icon: FontAwesomeIcons.lock,
-            variant: TouchButtonVariant.subtle,
-            minHeight: 42,
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 11 : 9,
-              vertical: 8,
-            ),
-            onPressed: () =>
-                _handleSwitchUser(context, ref, posState.items.isNotEmpty),
-          ),
         ],
       ),
     );
+  }
+}
+
+class _NavbarGhostAction extends StatelessWidget {
+  const _NavbarGhostAction({
+    required this.icon,
+    required this.onPressed,
+    this.label,
+    this.color = AppColors.textSecondary,
+    this.hoverBg = AppColors.surfaceHover,
+    this.tooltip,
+  });
+
+  final FaIconData icon;
+  final VoidCallback onPressed;
+  final String? label;
+  final Color color;
+  final Color hoverBg;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(9),
+      child: InkWell(
+        onTap: onPressed,
+        hoverColor: hoverBg,
+        splashColor: hoverBg,
+        borderRadius: BorderRadius.circular(9),
+        child: Container(
+          height: 38,
+          padding: EdgeInsets.symmetric(horizontal: label != null ? 10 : 9),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FaIcon(icon, size: 14, color: color),
+              if (label != null) ...[
+                const SizedBox(width: 7),
+                Text(
+                  label!,
+                  style: AppTextStyles.bodySemiBold.copyWith(
+                    color: color == AppColors.textSecondary
+                        ? AppColors.textPrimary
+                        : color,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return tooltip != null ? Tooltip(message: tooltip!, child: button) : button;
   }
 }

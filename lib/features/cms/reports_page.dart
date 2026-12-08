@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_formatter.dart';
+import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
 import '../../data/db/app_database.dart';
@@ -167,8 +168,10 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               expenses: [],
             );
 
+        final isCompact = isCompactMobileContext(context);
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isCompact ? 14 : 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -349,16 +352,30 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-                      child: Row(
+                      padding: EdgeInsets.fromLTRB(
+                        isCompact ? 14 : 18,
+                        14,
+                        isCompact ? 14 : 18,
+                        12,
+                      ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text('Riwayat Transaksi', style: AppTextStyles.h3),
-                          const SizedBox(width: 8),
-                          StatusPill(
-                            label: '${report.transactions.length} nota',
-                            tabular: true,
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text('Riwayat Transaksi', style: AppTextStyles.h3),
+                              StatusPill(
+                                label: '${report.transactions.length} nota',
+                                tabular: true,
+                              ),
+                            ],
                           ),
-                          const Spacer(),
                           Text(
                             'Ketuk baris untuk detail / Void Nota',
                             style: AppTextStyles.caption,
@@ -377,6 +394,116 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                               color: AppColors.textMuted,
                             ),
                           ),
+                        ),
+                      )
+                    else if (isCompact)
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          children: [
+                            for (var i = 0;
+                                i < report.transactions.length;
+                                i++) ...[
+                              if (i > 0) const SizedBox(height: 8),
+                              Builder(
+                                builder: (_) {
+                                  final tx = report.transactions[i];
+                                  final isVoid = tx.status == 'voided';
+                                  return Material(
+                                    color: isVoid
+                                        ? AppColors.dangerSoft
+                                            .withValues(alpha: 0.45)
+                                        : AppColors.surfaceHover,
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: InkWell(
+                                      onTap: () => _openTransactionDetail(tx),
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: Border.all(
+                                            color: AppColors.border,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    tx.invoiceNo,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: AppTextStyles
+                                                        .numericBody
+                                                        .copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  formatRupiah(tx.totalAmount),
+                                                  style: AppTextStyles
+                                                      .priceSmall
+                                                      .copyWith(
+                                                    decoration: isVoid
+                                                        ? TextDecoration
+                                                            .lineThrough
+                                                        : null,
+                                                    color: isVoid
+                                                        ? AppColors.textMuted
+                                                        : AppColors.textPrimary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Wrap(
+                                              spacing: 6,
+                                              runSpacing: 4,
+                                              crossAxisAlignment:
+                                                  WrapCrossAlignment.center,
+                                              children: [
+                                                Text(
+                                                  '${formatTanggalWaktuId(tx.createdAt)} · ${tx.cashierName}',
+                                                  style: AppTextStyles
+                                                      .numericCaption,
+                                                ),
+                                                StatusPill(
+                                                  label:
+                                                      isVoid ? 'VOID' : 'Lunas',
+                                                  tone: isVoid
+                                                      ? StatusTone.danger
+                                                      : StatusTone.success,
+                                                ),
+                                                StatusPill(
+                                                  label: tx.paymentMethod ==
+                                                          'cash'
+                                                      ? 'Cash'
+                                                      : 'QRIS',
+                                                  tone: tx.paymentMethod ==
+                                                          'cash'
+                                                      ? StatusTone.success
+                                                      : StatusTone.info,
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ],
                         ),
                       )
                     else
@@ -519,6 +646,8 @@ class _ShiftHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = isCompactMobileContext(context);
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -529,20 +658,34 @@ class _ShiftHistoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-            child: Row(
+            padding: EdgeInsets.fromLTRB(
+              isCompact ? 14 : 20,
+              14,
+              isCompact ? 14 : 20,
+              12,
+            ),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  'Riwayat Shift Kasir (Opening & Closing)',
-                  style: AppTextStyles.h3,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Riwayat Shift Kasir (Opening & Closing)',
+                      style: AppTextStyles.h3,
+                    ),
+                    StatusPill(
+                      label: '${shifts.length} shift',
+                      tone: StatusTone.neutral,
+                      tabular: true,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                StatusPill(
-                  label: '${shifts.length} shift',
-                  tone: StatusTone.neutral,
-                  tabular: true,
-                ),
-                const Spacer(),
                 Text(
                   'Ketuk baris untuk Z-Report lengkap',
                   style: AppTextStyles.caption,
@@ -558,6 +701,91 @@ class _ShiftHistoryCard extends StatelessWidget {
                   'Belum ada riwayat Opening / Closing shift.',
                   style: AppTextStyles.caption,
                 ),
+              ),
+            )
+          else if (isCompact)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(
+                children: [
+                  for (var i = 0; i < shifts.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    Builder(
+                      builder: (_) {
+                        final s = shifts[i];
+                        final isOpen = s.status == 'open';
+                        final diff = s.cashDifference ?? 0;
+                        return Material(
+                          color: AppColors.surfaceHover,
+                          borderRadius: BorderRadius.circular(10),
+                          child: InkWell(
+                            onTap: () => showShiftSummaryDialog(context, s),
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          '${s.openedByName} · ${formatTanggalWaktuId(s.openedAt)}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.bodySemiBold
+                                              .copyWith(fontSize: 12.5),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      StatusPill(
+                                        label: isOpen ? 'Aktif' : 'Selesai',
+                                        tone: isOpen
+                                            ? StatusTone.accent
+                                            : StatusTone.success,
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        'Modal: ${formatRupiah(s.openingCash)}',
+                                        style: AppTextStyles.numericCaption,
+                                      ),
+                                      if (!isOpen)
+                                        StatusPill(
+                                          label: diff == 0
+                                              ? 'Pas (Rp 0)'
+                                              : diff > 0
+                                                  ? '+${formatRupiah(diff)}'
+                                                  : '-${formatRupiah(diff.abs())}',
+                                          tone: diff == 0
+                                              ? StatusTone.success
+                                              : diff > 0
+                                                  ? StatusTone.info
+                                                  : StatusTone.danger,
+                                          tabular: true,
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ],
               ),
             )
           else
@@ -858,12 +1086,25 @@ class _BreakdownRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: AppTextStyles.bodyMedium),
-            Text(
-              '${formatRupiah(amount)} ($percent%)',
-              style: AppTextStyles.priceSmall.copyWith(color: color),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodyMedium,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${formatRupiah(amount)} ($percent%)',
+                  style: AppTextStyles.priceSmall.copyWith(color: color),
+                ),
+              ),
             ),
           ],
         ),

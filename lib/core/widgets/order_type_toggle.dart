@@ -23,15 +23,34 @@ class OrderTypeToggle extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
+    this.expand = false,
   });
 
   final OrderType value;
   final ValueChanged<OrderType> onChanged;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
+    final dineInItem = _SegmentItem(
+      label: 'Dine In',
+      icon: FontAwesomeIcons.store,
+      selected: value == OrderType.dineIn,
+      activeColor: AppColors.brandPrimary,
+      expand: expand,
+      onTap: () => onChanged(OrderType.dineIn),
+    );
+    final onlineItem = _SegmentItem(
+      label: 'Online',
+      icon: FontAwesomeIcons.bagShopping,
+      selected: value == OrderType.online,
+      activeColor: AppColors.online,
+      expand: expand,
+      onTap: () => onChanged(OrderType.online),
+    );
+
     return Container(
-      height: 44,
+      height: expand ? 40 : 44,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.surfaceSubtle,
@@ -39,23 +58,11 @@ class OrderTypeToggle extends StatelessWidget {
         border: Border.all(color: AppColors.border, width: 1),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          _SegmentItem(
-            label: 'Dine In',
-            icon: FontAwesomeIcons.store,
-            selected: value == OrderType.dineIn,
-            activeColor: AppColors.brandPrimary,
-            onTap: () => onChanged(OrderType.dineIn),
-          ),
+          if (expand) Expanded(child: dineInItem) else dineInItem,
           const SizedBox(width: 4),
-          _SegmentItem(
-            label: 'Online',
-            icon: FontAwesomeIcons.bagShopping,
-            selected: value == OrderType.online,
-            activeColor: AppColors.online,
-            onTap: () => onChanged(OrderType.online),
-          ),
+          if (expand) Expanded(child: onlineItem) else onlineItem,
         ],
       ),
     );
@@ -69,6 +76,7 @@ class _SegmentItem extends StatelessWidget {
     required this.selected,
     required this.activeColor,
     required this.onTap,
+    this.expand = false,
   });
 
   final String label;
@@ -76,6 +84,7 @@ class _SegmentItem extends StatelessWidget {
   final bool selected;
   final Color activeColor;
   final VoidCallback onTap;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -84,13 +93,18 @@ class _SegmentItem extends StatelessWidget {
       borderRadius: BorderRadius.circular(7),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: EdgeInsets.symmetric(
+          horizontal: expand ? 8 : 14,
+          vertical: expand ? 5 : 6,
+        ),
         decoration: BoxDecoration(
           color: selected ? activeColor : Colors.transparent,
           borderRadius: BorderRadius.circular(7),
         ),
+        alignment: Alignment.center,
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             FaIcon(
               icon,
