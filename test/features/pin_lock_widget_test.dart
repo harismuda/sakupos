@@ -73,14 +73,16 @@ void main() {
     expect(find.text('CMS Admin'), findsNothing);
     expect(find.text('Choco Muffin'), findsOneWidget);
 
-    // 4. Switch user back to Lock Screen
+    // 4. Switch user back to Lock Screen via consolidated profile dropdown
+    await tester.tap(find.byKey(const Key('pos_user_menu_btn')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ganti User'));
     await tester.pumpAndSettle();
     expect(find.text('Masukkan 6 Digit PIN'), findsOneWidget);
 
     // 5. Valid Admin PIN (Admin: 123456) opens POS WITH CMS button
     await enterPin(tester, '123456');
-    expect(find.text('Admin'), findsOneWidget);
+    expect(find.text('Admin'), findsAtLeastNWidgets(1));
     expect(find.text('CMS Admin'), findsOneWidget);
 
     await teardownApp(tester, db);

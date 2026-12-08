@@ -97,6 +97,44 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
 
     final isCompactMobile = isCompactMobileContext(context);
 
+    final searchField = TextField(
+      controller: _searchController,
+      onChanged: (value) {
+        setState(() => _currentPage = 0);
+        ref.read(posControllerProvider.notifier).setSearchQuery(value);
+      },
+      decoration: InputDecoration(
+        hintText: 'Cari menu, minuman, atau paket bundling...',
+        prefixIcon: const Padding(
+          padding: EdgeInsets.only(left: 14, right: 10),
+          child: FaIcon(
+            FontAwesomeIcons.magnifyingGlass,
+            size: 15,
+            color: AppColors.textMuted,
+          ),
+        ),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 40,
+          minHeight: 40,
+        ),
+        suffixIcon: posState.searchQuery.isNotEmpty
+            ? IconButton(
+                icon: const FaIcon(
+                  FontAwesomeIcons.xmark,
+                  size: 14,
+                  color: AppColors.textMuted,
+                ),
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _currentPage = 0);
+                  ref.read(posControllerProvider.notifier).setSearchQuery('');
+                },
+              )
+            : null,
+        fillColor: AppColors.surface,
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -149,47 +187,22 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                   },
                 ),
                 const SizedBox(height: 8),
-              ],
-              // Search input
-              TextField(
-                controller: _searchController,
-                onChanged: (value) {
-                  setState(() => _currentPage = 0);
-                  ref.read(posControllerProvider.notifier).setSearchQuery(value);
-                },
-                decoration: InputDecoration(
-                  hintText: 'Cari menu, minuman, atau paket bundling...',
-                  prefixIcon: const Padding(
-                    padding: EdgeInsets.only(left: 14, right: 10),
-                    child: FaIcon(
-                      FontAwesomeIcons.magnifyingGlass,
-                      size: 15,
-                      color: AppColors.textMuted,
+                searchField,
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: searchField),
+                    const SizedBox(width: 12),
+                    OrderTypeToggle(
+                      value: posState.orderType,
+                      onChanged: (type) {
+                        ref
+                            .read(posControllerProvider.notifier)
+                            .setOrderType(type);
+                      },
                     ),
-                  ),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 40,
-                    minHeight: 40,
-                  ),
-                  suffixIcon: posState.searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: const FaIcon(
-                            FontAwesomeIcons.xmark,
-                            size: 14,
-                            color: AppColors.textMuted,
-                          ),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _currentPage = 0);
-                            ref
-                                .read(posControllerProvider.notifier)
-                                .setSearchQuery('');
-                          },
-                        )
-                      : null,
-                  fillColor: AppColors.surface,
+                  ],
                 ),
-              ),
               const SizedBox(height: 10),
 
               // Filter Pills: Semua | Categories... | Bundling

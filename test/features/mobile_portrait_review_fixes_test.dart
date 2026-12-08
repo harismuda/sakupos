@@ -328,7 +328,7 @@ void main() {
       tester.view.physicalSize = const Size(893, 533);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.byTooltip('Support SakuPOS (Sukarela)'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
 
       // 3) Phone portrait (360x800) via overflow menu
       tester.view.physicalSize = const Size(360, 800);
