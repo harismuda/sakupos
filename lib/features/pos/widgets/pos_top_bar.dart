@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/order_type_toggle.dart';
 import '../../../core/widgets/seporsi_logo.dart';
@@ -45,8 +46,172 @@ class PosTopBar extends ConsumerWidget {
     final posState = ref.watch(posControllerProvider);
     final activeShift = ref.watch(activeShiftProvider).value;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final isCompactMobile = isCompactMobileWidth(screenWidth);
     final isWide = screenWidth >= 1024;
     final isExtraWide = screenWidth >= 1240;
+
+    if (isCompactMobile) {
+      return Container(
+        height: 58,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(
+            bottom: BorderSide(color: AppColors.border, width: 1),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 128),
+                    child: const SeporsiLogo(compact: true),
+                  ),
+                  if (session != null) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            session.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.captionMedium.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                              height: 1.1,
+                            ),
+                          ),
+                          Text(
+                            activeShift != null
+                                ? 'Shift #${activeShift.id}'
+                                : 'Shift tutup',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(
+                              fontSize: 10,
+                              color: activeShift != null
+                                  ? AppColors.success
+                                  : AppColors.warning,
+                              height: 1.15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            TouchButton(
+              label: activeShift == null ? 'Buka Shift' : 'Tutup Shift',
+              variant: activeShift == null
+                  ? TouchButtonVariant.accent
+                  : TouchButtonVariant.success,
+              minHeight: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              onPressed: () {
+                if (activeShift == null) {
+                  showOpenShiftModal(context);
+                } else {
+                  showCloseShiftModal(context, activeShift);
+                }
+              },
+            ),
+            const SizedBox(width: 6),
+            PopupMenuButton<String>(
+              key: const Key('mobile_pos_menu_btn'),
+              tooltip: 'Menu Kasir',
+              offset: const Offset(0, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: AppColors.border),
+              ),
+              onSelected: (value) {
+                if (value == 'history') {
+                  showTodayHistoryModal(context);
+                } else if (value == 'cms') {
+                  context.go('/cms/menu');
+                } else if (value == 'switch_user') {
+                  _handleSwitchUser(context, ref, posState.items.isNotEmpty);
+                }
+              },
+              itemBuilder: (ctx) => [
+                PopupMenuItem<String>(
+                  value: 'history',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.receipt,
+                        size: 14,
+                        color: AppColors.textPrimary,
+                      ),
+                      const SizedBox(width: 10),
+                      Text('Riwayat Hari Ini', style: AppTextStyles.bodyMedium),
+                    ],
+                  ),
+                ),
+                if (session?.isAdmin == true)
+                  PopupMenuItem<String>(
+                    value: 'cms',
+                    child: Row(
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.sliders,
+                          size: 14,
+                          color: AppColors.brandPrimary,
+                        ),
+                        const SizedBox(width: 10),
+                        Text('CMS Admin', style: AppTextStyles.bodyMedium),
+                      ],
+                    ),
+                  ),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(
+                  value: 'switch_user',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.lock,
+                        size: 14,
+                        color: AppColors.danger,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Ganti User',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: AppColors.border),
+                ),
+                alignment: Alignment.center,
+                child: const FaIcon(
+                  FontAwesomeIcons.bars,
+                  size: 15,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Container(
       height: 68,

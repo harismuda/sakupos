@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/order_type_toggle.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../pos_controller.dart';
@@ -94,13 +95,18 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
     final endIdx = math.min(startIdx + kCatalogPageSize, totalMatches);
     final pageItemCount = math.max(0, endIdx - startIdx);
 
+    final isCompactMobile = isCompactMobileContext(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // FR-POS-02: Thin banner when Online mode is active
         if (posState.orderType == OrderType.online)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompactMobile ? 14 : 20,
+              vertical: 8,
+            ),
             color: AppColors.onlineSoft,
             child: Row(
               children: [
@@ -125,10 +131,25 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
 
         // Search & Category filter header
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+          padding: EdgeInsets.fromLTRB(
+            isCompactMobile ? 12 : 20,
+            isCompactMobile ? 10 : 14,
+            isCompactMobile ? 12 : 20,
+            isCompactMobile ? 8 : 10,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (isCompactMobile) ...[
+                OrderTypeToggle(
+                  value: posState.orderType,
+                  expand: true,
+                  onChanged: (type) {
+                    ref.read(posControllerProvider.notifier).setOrderType(type);
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
               // Search input
               TextField(
                 controller: _searchController,
@@ -254,19 +275,21 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                     )
                   : LayoutBuilder(
                       builder: (context, constraints) {
-                        final cols = constraints.maxWidth >= 680
-                            ? 3
-                            : constraints.maxWidth >= 460
-                                ? 2
-                                : 1;
+                        final cols = constraints.maxWidth >= 680 ? 3 : 2;
+                        final compactCard = constraints.maxWidth < 600;
                         return GridView.builder(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                          padding: EdgeInsets.fromLTRB(
+                            compactCard ? 12 : 20,
+                            4,
+                            compactCard ? 12 : 20,
+                            12,
+                          ),
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: cols,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            mainAxisExtent: 196,
+                            crossAxisSpacing: compactCard ? 10 : 12,
+                            mainAxisSpacing: compactCard ? 10 : 12,
+                            mainAxisExtent: compactCard ? 168 : 196,
                           ),
                           itemCount: pageItemCount,
                           itemBuilder: (context, pageIndex) {
@@ -283,6 +306,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                                 inCartQty:
                                     posState.qtyInCart('bundle', b.bundle.id),
                                 isBundle: true,
+                                compact: compactCard,
                                 savingsAmount:
                                     b.savingsFor(posState.orderType),
                                 onTap: () {
@@ -305,6 +329,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                               orderType: posState.orderType,
                               inCartQty:
                                   posState.qtyInCart('product', p.product.id),
+                              compact: compactCard,
                               onTap: () {
                                 final err = ref
                                     .read(posControllerProvider.notifier)
@@ -362,8 +387,13 @@ class _CatalogPaginationBar extends StatelessWidget {
     );
     final int windowEnd = math.min(totalPages, windowStart + 5);
 
+    final isCompact = isCompactMobileContext(context);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompact ? 12 : 20,
+        vertical: isCompact ? 8 : 10,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
@@ -372,28 +402,45 @@ class _CatalogPaginationBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(
-            'Menampilkan $startItem–$endItem dari $totalItems item',
-            style: AppTextStyles.numericCaption,
+          Expanded(
+            child: Text(
+              isCompact
+                  ? '$startItem–$endItem dari $totalItems item'
+                  : 'Menampilkan $startItem–$endItem dari $totalItems item',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.numericCaption,
+            ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           _PaginationButton(
-            label: 'Sebelumnya',
+            label: isCompact ? '<' : 'Sebelumnya',
             enabled: hasPrev,
             onTap: hasPrev ? () => onPageSelected(currentPage - 1) : null,
           ),
           const SizedBox(width: 6),
-          for (var p = windowStart; p < windowEnd; p++) ...[
-            _PageNumberChip(
-              number: p + 1,
-              selected: p == currentPage,
-              onTap: () => onPageSelected(p),
-            ),
-            const SizedBox(width: 4),
-          ],
+          if (isCompact)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                '${currentPage + 1}/$totalPages',
+                style: AppTextStyles.captionMedium.copyWith(
+                  fontFeatures: AppTextStyles.tabular,
+                ),
+              ),
+            )
+          else
+            for (var p = windowStart; p < windowEnd; p++) ...[
+              _PageNumberChip(
+                number: p + 1,
+                selected: p == currentPage,
+                onTap: () => onPageSelected(p),
+              ),
+              const SizedBox(width: 4),
+            ],
           const SizedBox(width: 2),
           _PaginationButton(
-            label: 'Berikutnya',
+            label: isCompact ? '>' : 'Berikutnya',
             enabled: hasNext,
             onTap: hasNext ? () => onPageSelected(currentPage + 1) : null,
           ),

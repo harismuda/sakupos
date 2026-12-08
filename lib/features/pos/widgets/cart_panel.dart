@@ -106,7 +106,12 @@ class _CartPanelState extends ConsumerState<CartPanel> {
         children: [
           // Cart Header
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
+            padding: EdgeInsets.fromLTRB(
+              widget.isBottomSheet ? 16 : 20,
+              12,
+              widget.isBottomSheet ? 10 : 16,
+              12,
+            ),
             decoration: const BoxDecoration(
               border: Border(
                 bottom: BorderSide(color: AppColors.border, width: 1),
@@ -114,48 +119,66 @@ class _CartPanelState extends ConsumerState<CartPanel> {
             ),
             child: Row(
               children: [
-                Text('Keranjang', style: AppTextStyles.h2),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: StatusPill(
-                    label: '${posState.totalItemCount} item',
-                    tone: posState.items.isEmpty
-                        ? StatusTone.neutral
-                        : posState.orderType == OrderType.online
-                            ? StatusTone.online
-                            : StatusTone.accent,
-                    tabular: true,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Keranjang',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.h2.copyWith(
+                            fontSize: widget.isBottomSheet ? 16 : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      StatusPill(
+                        label: '${posState.totalItemCount} item',
+                        tone: posState.items.isEmpty
+                            ? StatusTone.neutral
+                            : posState.orderType == OrderType.online
+                                ? StatusTone.online
+                                : StatusTone.accent,
+                        tabular: true,
+                      ),
+                    ],
                   ),
                 ),
-                const Spacer(),
                 if (posState.items.isNotEmpty)
                   TextButton.icon(
                     onPressed: _confirmClearCart,
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
+                        horizontal: 6,
+                        vertical: 4,
                       ),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const FaIcon(
                       FontAwesomeIcons.trash,
-                      size: 12,
+                      size: 11,
                       color: AppColors.danger,
                     ),
                     label: Text(
                       'Kosongkan',
                       style: AppTextStyles.captionMedium.copyWith(
                         color: AppColors.danger,
+                        fontSize: widget.isBottomSheet ? 11.5 : null,
                       ),
                     ),
                   ),
                 if (widget.isBottomSheet)
                   IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 32,
+                      height: 32,
+                    ),
                     icon: const FaIcon(
                       FontAwesomeIcons.xmark,
-                      size: 16,
+                      size: 15,
                       color: AppColors.textSecondary,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
@@ -520,14 +543,18 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 if (posState.discountAmount > 0) ...[
                   const SizedBox(height: 6),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Diskon${posState.discount.presetName != null ? ' (${posState.discount.presetName})' : ''}',
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.success,
+                      Expanded(
+                        child: Text(
+                          'Diskon${posState.discount.presetName != null ? ' (${posState.discount.presetName})' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.success,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         '-${formatRupiah(posState.discountAmount)}',
                         style: AppTextStyles.numericBody.copyWith(
@@ -540,12 +567,25 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 ],
                 const SizedBox(height: 10),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Total Bayar', style: AppTextStyles.h3),
-                    Text(
-                      formatRupiah(posState.totalAmount),
-                      style: AppTextStyles.priceLarge,
+                    Expanded(
+                      child: Text(
+                        'Total Bayar',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.h3,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          formatRupiah(posState.totalAmount),
+                          style: AppTextStyles.priceLarge,
+                        ),
+                      ),
                     ),
                   ],
                 ),

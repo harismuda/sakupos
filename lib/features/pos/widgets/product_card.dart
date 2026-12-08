@@ -20,6 +20,7 @@ class ProductCard extends StatelessWidget {
     required this.onTap,
     this.isBundle = false,
     this.savingsAmount = 0,
+    this.compact = false,
   });
 
   final String name;
@@ -32,6 +33,7 @@ class ProductCard extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isBundle;
   final int savingsAmount;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +69,7 @@ class ProductCard extends StatelessWidget {
           onTap: isOutOfStock ? null : onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(compact ? 10 : 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
@@ -81,23 +83,24 @@ class ProductCard extends StatelessWidget {
                 // Top row: category / bundle tag + cart badge
                 Row(
                   children: [
-                    if (isBundle)
-                      const StatusPill(
-                        label: 'BUNDLING',
-                        tone: StatusTone.accent,
-                        icon: FontAwesomeIcons.layerGroup,
-                      )
-                    else
-                      StatusPill(
-                        label: categoryLabel,
-                        tone: StatusTone.neutral,
-                      ),
-                    const Spacer(),
+                    Flexible(
+                      child: isBundle
+                          ? const StatusPill(
+                              label: 'BUNDLING',
+                              tone: StatusTone.accent,
+                              icon: FontAwesomeIcons.layerGroup,
+                            )
+                          : StatusPill(
+                              label: categoryLabel,
+                              tone: StatusTone.neutral,
+                            ),
+                    ),
+                    const SizedBox(width: 4),
                     if (inCartQty > 0)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 6 : 8,
+                          vertical: 2,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.brandPrimary,
@@ -107,6 +110,7 @@ class ProductCard extends StatelessWidget {
                           '$inCartQty×',
                           style: AppTextStyles.label.copyWith(
                             color: Colors.white,
+                            fontSize: compact ? 10 : null,
                             fontFeatures: AppTextStyles.tabular,
                           ),
                         ),
@@ -114,7 +118,7 @@ class ProductCard extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 8),
+                SizedBox(height: compact ? 6 : 8),
 
                 // Name + Description (flexible so card never overflows vertically)
                 Expanded(
@@ -123,19 +127,21 @@ class ProductCard extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        maxLines: 2,
+                        maxLines: compact ? 1 : 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.h3.copyWith(fontSize: 14),
+                        style: AppTextStyles.h3.copyWith(
+                          fontSize: compact ? 13 : 14,
+                        ),
                       ),
                       if (subtitle.isNotEmpty) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
                           subtitle,
-                          maxLines: 2,
+                          maxLines: compact ? 1 : 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.caption.copyWith(
                             color: AppColors.textSecondary,
-                            fontSize: 11.5,
+                            fontSize: compact ? 10.5 : 11.5,
                           ),
                         ),
                       ],
