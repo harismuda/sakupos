@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/screen_layout.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -34,14 +35,11 @@ class _MenuPageState extends ConsumerState<MenuPage> {
   String _search = '';
 
   void _showSnack(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: isError ? AppColors.danger : AppColors.success,
-        ),
-      );
+    showAppToast(
+      context,
+      message: message,
+      tone: isError ? AppToastTone.error : AppToastTone.success,
+    );
   }
 
   Future<void> _openProductDrawer(
@@ -105,6 +103,28 @@ class _MenuPageState extends ConsumerState<MenuPage> {
     await ref.read(onboardingRepositoryProvider).clearSampleData();
     if (mounted) {
       _showSnack('Data contoh berhasil dihapus. Katalog siap diisi menu asli!');
+    }
+  }
+
+  Future<void> _deleteProduct(Product product) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Hapus Menu "${product.name}"?',
+      message:
+          'Menu akan dihapus permanen dari katalog. Riwayat transaksi lama tetap tersimpan aman.',
+      confirmLabel: 'Ya, Hapus Menu',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    try {
+      await ref.read(catalogRepositoryProvider).deleteProduct(product.id);
+      if (mounted) {
+        _showSnack('Menu "${product.name}" berhasil dihapus.');
+      }
+    } catch (e) {
+      if (mounted) {
+        _showSnack(e.toString(), isError: true);
+      }
     }
   }
 
@@ -426,6 +446,22 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                                         existing: p,
                                       ),
                                     ),
+                                    const SizedBox(width: 2),
+                                    IconButton(
+                                      tooltip: 'Hapus',
+                                      constraints:
+                                          const BoxConstraints.tightFor(
+                                        width: 34,
+                                        height: 34,
+                                      ),
+                                      padding: EdgeInsets.zero,
+                                      icon: const FaIcon(
+                                        FontAwesomeIcons.trash,
+                                        size: 14,
+                                        color: AppColors.danger,
+                                      ),
+                                      onPressed: () => _deleteProduct(p),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -548,19 +584,35 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                                       ),
                                     ),
                                     DataCell(
-                                      TouchButton(
-                                        label: 'Edit',
-                                        icon: FontAwesomeIcons.pen,
-                                        variant: TouchButtonVariant.outline,
-                                        minHeight: 38,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        onPressed: () => _openProductDrawer(
-                                          categories,
-                                          existing: item.product,
-                                        ),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          TouchButton(
+                                            label: 'Edit',
+                                            icon: FontAwesomeIcons.pen,
+                                            variant: TouchButtonVariant.outline,
+                                            minHeight: 38,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 6,
+                                            ),
+                                            onPressed: () => _openProductDrawer(
+                                              categories,
+                                              existing: item.product,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          IconButton(
+                                            tooltip: 'Hapus',
+                                            icon: const FaIcon(
+                                              FontAwesomeIcons.trash,
+                                              size: 14,
+                                              color: AppColors.danger,
+                                            ),
+                                            onPressed: () =>
+                                                _deleteProduct(item.product),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],

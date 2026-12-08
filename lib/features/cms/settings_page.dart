@@ -12,6 +12,7 @@ import '../../core/utils/issue_reporter.dart';
 import '../../core/utils/platform_file.dart';
 import '../../core/utils/screen_layout.dart';
 import '../../core/utils/update_checker.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/donation_modal.dart';
 import '../../core/widgets/issue_report_modal.dart';
@@ -40,14 +41,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   void _showSnack(String message, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: isError ? AppColors.danger : AppColors.success,
-        ),
-      );
+    showAppToast(
+      context,
+      message: message,
+      tone: isError ? AppToastTone.error : AppToastTone.success,
+    );
   }
 
   Future<void> _openBrandModal() async {

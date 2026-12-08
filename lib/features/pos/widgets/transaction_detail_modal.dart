@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/screen_layout.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
@@ -69,14 +70,11 @@ class _TransactionDetailModalState
     );
     if (voided != null && mounted) {
       setState(() => _tx = voided);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            backgroundColor: AppColors.danger,
-            content: Text('Nota ${voided.invoiceNo} berhasil dibatalkan (VOID).'),
-          ),
-        );
+      showAppToast(
+        context,
+        message: 'Nota ${voided.invoiceNo} berhasil dibatalkan (VOID).',
+        tone: AppToastTone.error,
+      );
     }
   }
 

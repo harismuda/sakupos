@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/order_type_toggle.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -42,15 +43,12 @@ class _CartPanelState extends ConsumerState<CartPanel> {
   }
 
   void _showStockWarning(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.warning,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    showAppToast(
+      context,
+      message: message,
+      tone: AppToastTone.warning,
+      duration: const Duration(seconds: 3),
+    );
   }
 
   Future<void> _confirmClearCart() async {

@@ -292,6 +292,31 @@ class CatalogRepository {
     );
   }
 
+  /// Permanently deletes a product unless it is still referenced by a bundle.
+  /// Past transaction items store snapshot text & prices, so reports remain intact.
+  Future<void> deleteProduct(int id) async {
+    final linkedBundleRows = await (_db.select(_db.bundleItems).join([
+      innerJoin(
+        _db.bundles,
+        _db.bundles.id.equalsExp(_db.bundleItems.bundleId),
+      ),
+    ])
+          ..where(_db.bundleItems.productId.equals(id)))
+        .get();
+
+    if (linkedBundleRows.isNotEmpty) {
+      final bundleNames = linkedBundleRows
+          .map((r) => r.readTable(_db.bundles).name)
+          .toSet()
+          .join(', ');
+      throw CatalogException(
+        'Menu ini masih dipakai oleh paket bundling: $bundleNames. Hapus atau ubah paket tersebut terlebih dahulu.',
+      );
+    }
+
+    await (_db.delete(_db.products)..where((p) => p.id.equals(id))).go();
+  }
+
   // --- Bundles ---
 
   /// Watches bundles along with their components and current product stock in real time.
@@ -486,6 +511,11 @@ class CatalogRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+  }
+
+  /// Permanently deletes a bundle (cascades its component links; past receipts stay intact).
+  Future<void> deleteBundle(int id) async {
+    await (_db.delete(_db.bundles)..where((b) => b.id.equals(id))).go();
   }
 }
 
