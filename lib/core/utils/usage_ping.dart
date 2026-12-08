@@ -13,7 +13,6 @@ import 'update_checker.dart';
 
 const String kSettingInstallId = 'analytics_install_id';
 const String kSettingLastPingDate = 'analytics_last_ping_date';
-const String kSettingAnalyticsEnabled = 'analytics_enabled';
 
 String get kUsagePingEndpoint =>
     '${kIssueRelayEndpoint.replaceFirst(RegExp(r'/+$'), '')}/ping';
@@ -70,7 +69,6 @@ String detectUsageDeviceType(
 ///
 /// Privacy guarantees:
 /// - Never sends store name, revenue, transactions, products, or user data.
-/// - Respects user opt-out via `analytics_enabled = 'false'` in Settings.
 /// - Silently returns `false` when offline or on any error (100% offline-safe).
 Future<bool> sendDailyUsagePingIfNeeded({
   required BackupRepository backupRepo,
@@ -85,14 +83,6 @@ Future<bool> sendDailyUsagePingIfNeeded({
   final ownClient = client == null;
   final httpClient = client ?? http.Client();
   try {
-    final enabledRaw = await backupRepo.getSetting(
-      kSettingAnalyticsEnabled,
-      fallback: 'true',
-    );
-    if (enabledRaw.trim().toLowerCase() == 'false') {
-      return false;
-    }
-
     final endpoint = (endpointOverride ?? kUsagePingEndpoint).trim();
     if (endpoint.isEmpty) return false;
 

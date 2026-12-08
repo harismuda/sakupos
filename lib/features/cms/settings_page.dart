@@ -12,7 +12,6 @@ import '../../core/utils/issue_reporter.dart';
 import '../../core/utils/platform_file.dart';
 import '../../core/utils/screen_layout.dart';
 import '../../core/utils/update_checker.dart';
-import '../../core/utils/usage_ping.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/donation_modal.dart';
 import '../../core/widgets/issue_report_modal.dart';
@@ -527,88 +526,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     actionVariant: TouchButtonVariant.subtle,
                     onPressed: _openDonation,
                   ),
-                  _SettingsToggleTile(
-                    icon: FontAwesomeIcons.chartSimple,
-                    iconBg: AppColors.surfaceSubtle,
-                    iconColor: AppColors.textSecondary,
-                    title: 'Statistik Penggunaan Anonim',
-                    subtitle:
-                        'Kirim ping anonim 1x/hari (versi & jenis perangkat, tanpa data toko/transaksi) saat online untuk membantu pengembangan.',
-                    value: (settings[kSettingAnalyticsEnabled] ?? 'true') !=
-                        'false',
-                    onChanged: (enabled) async {
-                      await ref
-                          .read(backupRepositoryProvider)
-                          .setSetting(
-                            kSettingAnalyticsEnabled,
-                            enabled ? 'true' : 'false',
-                          );
-                    },
-                  ),
                 ],
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SettingsToggleTile extends StatelessWidget {
-  const _SettingsToggleTile({
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final FaIconData icon;
-  final Color iconBg;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final compact = isCompactMobileContext(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 14 : 18,
-        vertical: compact ? 12 : 14,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            alignment: Alignment.center,
-            child: FaIcon(icon, size: 16, color: iconColor),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppTextStyles.bodySemiBold),
-                const SizedBox(height: 2),
-                Text(subtitle, style: AppTextStyles.caption),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Switch(value: value, onChanged: onChanged),
-        ],
       ),
     );
   }

@@ -131,7 +131,7 @@ void main() {
     expect(sentPayloads[1]['installId'], sentPayloads[0]['installId']);
   });
 
-  test('offline error fails silently and retries when back online; opt-out skips completely', () async {
+  test('offline error fails silently and retries cleanly when back online', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     final container = ProviderContainer(
       overrides: [appDatabaseProvider.overrideWith(() => _TestDbController(db))],
@@ -158,24 +158,24 @@ void main() {
     expect(offlineOk, isFalse);
     expect(await backupRepo.getSetting(kSettingLastPingDate), isEmpty);
 
-    // Opt-out -> sends zero HTTP requests
-    await backupRepo.setSetting(kSettingAnalyticsEnabled, 'false');
-    var requestsAfterOptOut = 0;
-    final countingClient = MockClient((_) async {
-      requestsAfterOptOut++;
-      return http.Response('{"ok":true}', 200);
+    // Back online same day -> retries and succeeds
+    var requestsWhenOnline = 0;
+    final onlineClient = MockClient((_) async {
+      requestsWhenOnline++;
+      return http.Response('{"ok":true,"stored":true}', 200);
     });
-    final optOutResult = await sendDailyUsagePingIfNeeded(
+    final onlineResult = await sendDailyUsagePingIfNeeded(
       backupRepo: backupRepo,
       viewportSize: const Size(893, 533),
-      client: countingClient,
+      client: onlineClient,
       nowOverride: DateTime(2026, 12, 8, 11, 0),
       appVersionOverride: '1.2.0',
       endpointOverride: 'https://example.workers.dev/ping',
       isWebOverride: false,
       platformOverride: TargetPlatform.android,
     );
-    expect(optOutResult, isFalse);
-    expect(requestsAfterOptOut, 0);
+    expect(onlineResult, isTrue);
+    expect(requestsWhenOnline, 1);
+    expect(await backupRepo.getSetting(kSettingLastPingDate), '2026-12-08');
   });
 }
