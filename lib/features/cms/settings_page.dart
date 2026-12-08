@@ -521,8 +521,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     iconColor: AppColors.brandAccent,
                     title: 'Dukung Pengembangan (Opsional)',
                     subtitle:
-                        'SakuPOS 100% gratis tanpa batasan fitur. Jika merasa terbantu, Anda dapat mendukung secara sukarela via Saweria atau SociaBuzz.',
-                    actionLabel: 'Traktir Kopi',
+                        'Kasir inti SakuPOS gratis tanpa batas transaksi & tanpa iklan. Jika terbantu, Anda bisa mendukung secara sukarela.',
+                    actionLabel: 'Support',
                     actionVariant: TouchButtonVariant.subtle,
                     onPressed: _openDonation,
                   ),

@@ -10,8 +10,10 @@ import 'core/theme/app_text_styles.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/platform_file.dart';
 import 'core/utils/screen_layout.dart';
+import 'core/utils/usage_ping.dart';
 import 'core/widgets/seporsi_logo.dart';
 import 'data/repositories/backup_repository.dart';
+import 'data/repositories/onboarding_repository.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/pin_lock_screen.dart';
 import 'features/cms/bundling_page.dart';
@@ -22,6 +24,7 @@ import 'features/cms/menu_page.dart';
 import 'features/cms/reports_page.dart';
 import 'features/cms/settings_page.dart';
 import 'features/cms/users_page.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'features/pos/pos_screen.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -33,14 +36,26 @@ final _routerProvider = Provider<GoRouter>((ref) {
   ref.listen<AuthState>(authControllerProvider, (_, _) {
     refreshNotifier.refresh();
   });
+  ref.listen<AsyncValue<bool>>(needsOnboardingProvider, (_, _) {
+    refreshNotifier.refresh();
+  });
   ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
     initialLocation: '/lock',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      final needsOnboarding =
+          ref.read(needsOnboardingProvider).value ?? false;
       final auth = ref.read(authControllerProvider);
       final loc = state.matchedLocation;
+
+      if (needsOnboarding) {
+        return loc == '/onboarding' ? null : '/onboarding';
+      }
+      if (loc == '/onboarding') {
+        return auth.isAuthenticated ? '/pos' : '/lock';
+      }
 
       if (!auth.isAuthenticated) {
         return loc == '/lock' ? null : '/lock';
@@ -58,6 +73,10 @@ final _routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: '/lock',
         builder: (context, state) => const PinLockScreen(),
@@ -161,11 +180,14 @@ class SeporsiApp extends ConsumerWidget {
 
         // Phones render natively in portrait without tablet 1180x700 viewport scaling.
         if (isPhone && isPortrait) {
-          return _OrientationSyncGate(
-            preferPortrait: true,
-            child: MediaQuery(
-              data: mq.copyWith(textScaler: clampedTextScaler),
-              child: child ?? const SizedBox.shrink(),
+          return _UsagePingGate(
+            viewportSize: size,
+            child: _OrientationSyncGate(
+              preferPortrait: true,
+              child: MediaQuery(
+                data: mq.copyWith(textScaler: clampedTextScaler),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           );
         }
@@ -181,11 +203,14 @@ class SeporsiApp extends ConsumerWidget {
             .clamp(0.68, 1.0);
 
         if (scale >= 0.999) {
-          return _OrientationSyncGate(
-            preferPortrait: false,
-            child: MediaQuery(
-              data: mq.copyWith(textScaler: clampedTextScaler),
-              child: child ?? const SizedBox.shrink(),
+          return _UsagePingGate(
+            viewportSize: size,
+            child: _OrientationSyncGate(
+              preferPortrait: false,
+              child: MediaQuery(
+                data: mq.copyWith(textScaler: clampedTextScaler),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           );
         }
@@ -198,23 +223,26 @@ class SeporsiApp extends ConsumerWidget {
               e.bottom / scale,
             );
 
-        return _OrientationSyncGate(
-          preferPortrait: false,
-          child: FittedBox(
-            fit: BoxFit.fill,
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: logicalSize.width,
-              height: logicalSize.height,
-              child: MediaQuery(
-                data: mq.copyWith(
-                  size: logicalSize,
-                  padding: scaleInsets(mq.padding),
-                  viewPadding: scaleInsets(mq.viewPadding),
-                  viewInsets: scaleInsets(mq.viewInsets),
-                  textScaler: clampedTextScaler,
+        return _UsagePingGate(
+          viewportSize: size,
+          child: _OrientationSyncGate(
+            preferPortrait: false,
+            child: FittedBox(
+              fit: BoxFit.fill,
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: logicalSize.width,
+                height: logicalSize.height,
+                child: MediaQuery(
+                  data: mq.copyWith(
+                    size: logicalSize,
+                    padding: scaleInsets(mq.padding),
+                    viewPadding: scaleInsets(mq.viewPadding),
+                    viewInsets: scaleInsets(mq.viewInsets),
+                    textScaler: clampedTextScaler,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
                 ),
-                child: child ?? const SizedBox.shrink(),
               ),
             ),
           ),
@@ -222,6 +250,40 @@ class SeporsiApp extends ConsumerWidget {
       },
     );
   }
+}
+
+class _UsagePingGate extends ConsumerStatefulWidget {
+  const _UsagePingGate({
+    required this.viewportSize,
+    required this.child,
+  });
+
+  final Size viewportSize;
+  final Widget child;
+
+  @override
+  ConsumerState<_UsagePingGate> createState() => _UsagePingGateState();
+}
+
+class _UsagePingGateState extends ConsumerState<_UsagePingGate> {
+  bool _triggered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _triggered) return;
+      _triggered = true;
+      final backupRepo = ref.read(backupRepositoryProvider);
+      sendDailyUsagePingIfNeeded(
+        backupRepo: backupRepo,
+        viewportSize: widget.viewportSize,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _OrientationSyncGate extends StatefulWidget {

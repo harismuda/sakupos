@@ -36,6 +36,10 @@ Future<void> seedInitialData(AppDatabase db) async {
           AppSettingsCompanion.insert(key: 'qris_nmid', value: ''),
           AppSettingsCompanion.insert(key: 'qris_image_path', value: ''),
           AppSettingsCompanion.insert(key: 'invoice_prefix', value: 'INV'),
+          AppSettingsCompanion.insert(
+            key: 'onboarding_completed',
+            value: 'false',
+          ),
         ],
         mode: InsertMode.insertOrIgnore,
       );

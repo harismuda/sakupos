@@ -154,6 +154,17 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Authenticates a verified session directly (used right after first-run onboarding).
+  void authenticateSession(ActiveSession session) {
+    _cooldownTimer?.cancel();
+    state = AuthState(
+      session: session,
+      failedAttempts: 0,
+      remainingLockSeconds: 0,
+      isVerifying: false,
+    );
+  }
+
   void logout() {
     _cooldownTimer?.cancel();
     state = const AuthState();

@@ -64,13 +64,17 @@ class PosTopBar extends ConsumerWidget {
             Expanded(
               child: Row(
                 children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 128),
-                    child: const SeporsiLogo(compact: true),
+                  Flexible(
+                    flex: 2,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 124),
+                      child: const SeporsiLogo(compact: true),
+                    ),
                   ),
                   if (session != null) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     Flexible(
+                      flex: 1,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
