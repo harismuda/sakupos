@@ -81,7 +81,7 @@ Future<void> showDonationModal(BuildContext context) async {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'SakuPOS 100% gratis & open-source tanpa batasan fitur. Dukungan sukarela Anda membantu pemeliharaan dan pengembangan fitur baru untuk UMKM.',
+                  'Kasir inti SakuPOS gratis tanpa batas transaksi & tanpa iklan. Dukungan sukarela Anda membantu pemeliharaan dan pengembangan fitur baru untuk UMKM.',
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.textPrimary,
                   ),
