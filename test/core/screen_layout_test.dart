@@ -17,6 +17,26 @@ class _TestDatabaseController extends DatabaseController {
 
 void main() {
   test(
+    'compact 16:10 / 5:3 tablets stay tablets even with high display density',
+    () {
+      // Realme Pad Mini 1340x800px at DPR 2.0 (or enlarged Display Size).
+      expect(isPhoneViewport(const Size(670, 400)), isFalse);
+      expect(isPhoneViewport(const Size(400, 670)), isFalse);
+      // Realme Pad Mini at DPR 1.75.
+      expect(isPhoneViewport(const Size(766, 457)), isFalse);
+      // 8" 1280x800 tablet at DPR 2.0.
+      expect(isPhoneViewport(const Size(640, 400)), isFalse);
+      // 4:3 tablet at high density.
+      expect(isPhoneViewport(const Size(512, 384)), isFalse);
+      // Real phones, including old 16:9 ones, remain phones.
+      expect(isPhoneViewport(const Size(360, 640)), isTrue);
+      expect(isPhoneViewport(const Size(412, 915)), isTrue);
+      expect(isPhoneViewport(const Size(393, 852)), isTrue);
+      expect(isPhoneViewport(const Size(852, 393)), isTrue);
+    },
+  );
+
+  test(
     'classifies phone, compact tablet, wide-short desktop, and tablet accurately',
     () {
       expect(isPhoneViewport(const Size(390, 844)), isTrue);
