@@ -72,6 +72,137 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
+  Future<void> _openDisplayModeModal(DisplayModeOverride currentMode) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final compact = isCompactMobileContext(ctx);
+        Widget optionTile({
+          required DisplayModeOverride mode,
+          required String title,
+          required String subtitle,
+        }) {
+          final isActive = currentMode == mode;
+          return InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () async {
+              Navigator.of(ctx).pop();
+              await ref.read(backupRepositoryProvider).saveDisplayMode(mode);
+              _showSnack('Mode tampilan diubah ke ${mode.label}.');
+            },
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isActive ? AppColors.brandPrimary : AppColors.border,
+                  width: isActive ? 1.5 : 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: AppTextStyles.bodySemiBold),
+                        const SizedBox(height: 2),
+                        Text(subtitle, style: AppTextStyles.caption),
+                      ],
+                    ),
+                  ),
+                  if (isActive) ...[
+                    const SizedBox(width: 8),
+                    const StatusPill(
+                      label: 'Aktif',
+                      tone: StatusTone.success,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+
+        return Dialog(
+          insetPadding: compact
+              ? const EdgeInsets.all(12)
+              : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(compact ? 16 : 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: AppColors.infoSoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        alignment: Alignment.center,
+                        child: const FaIcon(
+                          FontAwesomeIcons.tabletScreenButton,
+                          size: 16,
+                          color: AppColors.info,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Mode Tampilan', style: AppTextStyles.h2),
+                            Text(
+                              'Pilih orientasi layar untuk perangkat ini.',
+                              style: AppTextStyles.caption,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        icon: const FaIcon(
+                          FontAwesomeIcons.xmark,
+                          size: 16,
+                          color: AppColors.textSecondary,
+                        ),
+                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  optionTile(
+                    mode: DisplayModeOverride.auto,
+                    title: 'Otomatis (Disarankan)',
+                    subtitle: 'Menyesuaikan ukuran layar HP atau tablet secara otomatis.',
+                  ),
+                  const SizedBox(height: 10),
+                  optionTile(
+                    mode: DisplayModeOverride.phone,
+                    title: 'Mode HP (Portrait)',
+                    subtitle: 'Tampilan tegak khusus layar HP.',
+                  ),
+                  const SizedBox(height: 10),
+                  optionTile(
+                    mode: DisplayModeOverride.tablet,
+                    title: 'Mode Tablet (Landscape)',
+                    subtitle: 'Tampilan mendatar layar lebar untuk tablet (termasuk 8"-8.7").',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _openLanguageModal() async {
     await showDialog<void>(
       context: context,
@@ -319,6 +450,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget build(BuildContext context) {
     final settings = ref.watch(_appSettingsProvider).value ?? const {};
     final brand = BrandSettings.fromMap(settings);
+    final displayMode = parseDisplayModeOverride(
+      settings[kDisplayModeSettingKey],
+    );
     final updateState = ref.watch(updateControllerProvider);
     final hasQrisFile = hasValidQrisImage(brand.qrisImagePath);
     final errCount = AppErrorLog.count;
@@ -370,6 +504,28 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     actionLabel: 'Atur Bill',
                     actionIcon: FontAwesomeIcons.receipt,
                     onPressed: _openBillTemplateModal,
+                  ),
+                  _SettingsActionTile(
+                    icon: FontAwesomeIcons.tabletScreenButton,
+                    iconBg: AppColors.infoSoft,
+                    iconColor: AppColors.info,
+                    title: 'Mode Tampilan',
+                    subtitle: switch (displayMode) {
+                      DisplayModeOverride.auto =>
+                        'Otomatis menyesuaikan layar HP (Portrait) atau Tablet (Landscape).',
+                      DisplayModeOverride.phone =>
+                        'Dipaksa menggunakan Mode HP (Portrait).',
+                      DisplayModeOverride.tablet =>
+                        'Dipaksa menggunakan Mode Tablet (Landscape).',
+                    },
+                    badge: StatusPill(
+                      label: displayMode.shortBadge,
+                      tone: displayMode == DisplayModeOverride.auto
+                          ? StatusTone.neutral
+                          : StatusTone.success,
+                    ),
+                    actionLabel: 'Atur Tampilan',
+                    onPressed: () => _openDisplayModeModal(displayMode),
                   ),
                   _SettingsActionTile(
                     icon: FontAwesomeIcons.globe,

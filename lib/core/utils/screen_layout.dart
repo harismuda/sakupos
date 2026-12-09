@@ -103,3 +103,49 @@ bool isDesktopPlatformTarget(TargetPlatform platform, {required bool isWeb}) {
       platform == TargetPlatform.macOS ||
       platform == TargetPlatform.linux;
 }
+
+/// Persisted key in `app_settings` for manual display mode override.
+const String kDisplayModeSettingKey = 'display_mode';
+
+/// User-selectable display mode override for devices whose screen density or
+/// aspect ratio sits near the phone/tablet boundary (e.g. 8"-8.7" tablets).
+enum DisplayModeOverride {
+  auto('auto', 'Otomatis', 'Otomatis'),
+  phone('phone', 'HP (Portrait)', 'HP'),
+  tablet('tablet', 'Tablet (Landscape)', 'Tablet');
+
+  const DisplayModeOverride(this.storageValue, this.label, this.shortBadge);
+
+  final String storageValue;
+  final String label;
+  final String shortBadge;
+}
+
+DisplayModeOverride parseDisplayModeOverride(String? raw) {
+  switch ((raw ?? '').trim().toLowerCase()) {
+    case 'phone':
+      return DisplayModeOverride.phone;
+    case 'tablet':
+      return DisplayModeOverride.tablet;
+    default:
+      return DisplayModeOverride.auto;
+  }
+}
+
+/// Resolves whether the app should run in phone-portrait mode taking into
+/// account desktop target, manual user override, and viewport classification.
+bool resolveIsPhoneMode({
+  required DisplayModeOverride overrideMode,
+  required bool isDesktop,
+  required Size classificationSize,
+}) {
+  if (isDesktop) return false;
+  switch (overrideMode) {
+    case DisplayModeOverride.phone:
+      return true;
+    case DisplayModeOverride.tablet:
+      return false;
+    case DisplayModeOverride.auto:
+      return isPhoneViewport(classificationSize);
+  }
+}

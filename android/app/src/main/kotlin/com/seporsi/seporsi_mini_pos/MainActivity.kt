@@ -25,6 +25,8 @@ import kotlin.math.min
 class MainActivity : FlutterActivity() {
     companion object {
         private const val UPDATER_CHANNEL = "com.seporsi.seporsi_mini_pos/updater"
+        private const val PREFS_NAME = "sakupos_prefs"
+        private const val KEY_DISPLAY_MODE = "display_mode"
         private const val PHONE_MAX_SHORTEST_SIDE_DP = 500f
         private const val PHONE_MAX_LONGEST_SIDE_DP = 960f
         private const val PHONE_MIN_ASPECT_RATIO = 1.72f
@@ -65,15 +67,25 @@ class MainActivity : FlutterActivity() {
         return smallestWidthDp in 1 until PHONE_MAX_SHORTEST_SIDE_DP.toInt()
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // Lock cold-start orientation natively before Flutter paints using the
-        // full physical display metrics (ignoring system nav bars) and the same
-        // aspect-ratio rule as Flutter's isPhoneViewport().
-        requestedOrientation = if (isPhoneDevice()) {
+    private fun applyPreferredOrientation(mode: String?) {
+        val usePortrait = when (mode?.trim()?.lowercase()) {
+            "phone" -> true
+            "tablet" -> false
+            else -> isPhoneDevice()
+        }
+        requestedOrientation = if (usePortrait) {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         } else {
             ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Lock cold-start orientation natively before Flutter paints, honoring
+        // any manual display_mode override ("phone" / "tablet") saved by the user.
+        val savedMode = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .getString(KEY_DISPLAY_MODE, "auto")
+        applyPreferredOrientation(savedMode)
         super.onCreate(savedInstanceState)
     }
 
@@ -195,6 +207,19 @@ class MainActivity : FlutterActivity() {
                             null,
                         )
                     }
+                }
+                "setDisplayMode" -> {
+                    val rawMode = call.argument<String>("mode")?.trim()?.lowercase().orEmpty()
+                    val normalized = when (rawMode) {
+                        "phone", "tablet" -> rawMode
+                        else -> "auto"
+                    }
+                    getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putString(KEY_DISPLAY_MODE, normalized)
+                        .apply()
+                    applyPreferredOrientation(normalized)
+                    result.success(normalized)
                 }
                 else -> result.notImplemented()
             }

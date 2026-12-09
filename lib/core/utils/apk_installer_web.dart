@@ -35,3 +35,5 @@ Future<bool> pinBrandHomeShortcut({
 }) async {
   return false;
 }
+
+Future<void> syncNativeDisplayMode(String mode) async {}
