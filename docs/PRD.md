@@ -4,7 +4,7 @@
 | --- | --- |
 | **Nama Produk** | Kafe Seporsi — Mini POS & CMS |
 | **Versi Dokumen** | 1.0 (Locked Baseline) |
-| **Target Perangkat** | Tablet (`768px–1280px+`, utama *landscape* `1280×800`, responsif *portrait*) |
+| **Target Perangkat** | HP Android (`< 500dp` & rasio aspek >= 1.72, *portrait*), Tablet Android (*landscape*, termasuk 8"-8.7" seperti Realme Pad Mini), Windows Desktop (`1280x800+`), & Web (dilengkapi pengaturan manual **Mode Tampilan**: Otomatis / HP / Tablet) |
 | **Platform & Stack** | Flutter (`Dart`) — **Single Modular Monolith** |
 | **Mode Operasi** | **100% Offline** (Database SQLite lokal tersimpan di perangkat) |
 | **Dokumen Pendamping** | [`design.md`](./design.md) (Arsitektur Monolit, Design Tokens, Skema SQLite, & Blueprint UI) |

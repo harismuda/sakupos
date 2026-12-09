@@ -18,8 +18,9 @@ Aplikasi kasir (**Point of Sale**) & manajemen toko (**CMS**) yang dirancang **1
 
 ## Fitur Utama
 
-- **100% Offline-First (SQLite Lokal):** Semua data menu, stok, shift kasir, transaksi, pengeluaran, dan laporan tersimpan aman di perangkat (Android Tablet, Windows Desktop, & Web).
-- **Kasir Split-View Landscape:** Katalog menu dengan pencarian, filter kategori, paginasi cepat, keranjang real-time, dan tombol **Dine In / Online** (*Dual Pricing*).
+- **100% Offline-First (SQLite Lokal):** Semua data menu, stok, shift kasir, transaksi, pengeluaran, dan laporan tersimpan aman di perangkat (**HP Android Portrait**, **Tablet Android Landscape**, **Windows Desktop**, & **Web**).
+- **Adaptif HP & Tablet + Mode Tampilan Manual:** Otomatis menyesuaikan tampilan **HP Portrait** (katalog 2 kolom + bottom cart sheet) dan **Tablet Landscape** (split-view kasir), dilengkapi pengaturan **Mode Tampilan** (`Otomatis` / `HP (Portrait)` / `Tablet (Landscape)`) di Pengaturan serta tombol pindah cepat di layar orientasi.
+- **Wizard Onboarding 30 Detik:** Setup awal nama toko, PIN Admin 6 digit kustom, serta pilihan mulai dengan **Data Contoh UMKM** (bisa dihapus 1-klik kapan saja) atau katalog kosong.
 - **Opening & Blind Closing Shift Kasir:** Wajib buka shift dengan modal awal laci kasir sebelum transaksi, tutup shift secara *blind closing*, rekap otomatis **Z-Report** lengkap dengan perhitungan selisih kas (*pas/lebih/kurang*), dan riwayat shift tercatat di CMS.
 - **Pembayaran Cash & QRIS Offline:** Numpad layar sentuh + dukungan keyboard fisik desktop, pecahan cepat (`Uang Pas`, `Rp 10.000`, `Rp 20.000`, `Rp 50.000`, `Rp 100.000`), hitung kembalian otomatis, dan tampilan gambar QRIS merchant offline.
 - **Offline Preview Bill & Export PNG:** Pratinjau struk thermal (`58mm` / `80mm`) berlogo toko lengkap dengan alamat, nomor telepon, dan catatan footer, serta tombol **Simpan / Bagikan PNG** langsung dari perangkat tanpa butuh printer thermal.
@@ -27,18 +28,17 @@ Aplikasi kasir (**Point of Sale**) & manajemen toko (**CMS**) yang dirancang **1
 - **Multi-Brand / White-Label & Template Struk:** Ubah logo, nama toko/aplikasi, tagline, prefix nomor nota, kustomisasi **Template Struk dengan Live Preview**, hingga pembuatan **Shortcut Beranda Android** memakai logo & nama usaha sendiri langsung dari menu Pengaturan.
 - **Keamanan PIN Persisten & Lapor Masalah In-App:** Proteksi *lockout* 5x salah PIN secara persisten untuk Login & Void Admin, sanitasi formula pada ekspor CSV, serta form **Laporkan Bug / Usul Fitur** langsung dari dalam aplikasi.
 - **CMS Lengkap (Khusus Admin):**
-  - Kategori & Menu (harga Dine In & Online, stok)
-  - Paket Bundling
+  - Kategori & Menu (harga Dine In & Online, stok, hapus produk aman)
+  - Paket Bundling (hapus paket aman)
   - Diskon (persen / nominal + izin akses Staff)
   - Catatan Pengeluaran Harian
   - Laporan Keuangan (omzet, pengeluaran, laba bersih, breakdown Cash/QRIS & Dine In/Online, **Riwayat Shift Kasir**, export CSV)
   - Manajemen **User & PIN** 6 digit (Admin & Staff)
-  - **Pengaturan** modular (Identitas & Logo Brand, Template Struk, Gambar QRIS, Backup/Restore `.sqlite`, Cek Update, Lapor Bug/Usul Fitur)
+  - **Pengaturan** modular (Identitas & Logo Brand, Template Struk, **Mode Tampilan HP/Tablet**, Gambar QRIS, Backup/Restore `.sqlite`, Cek Update, Lapor Bug/Usul Fitur)
 
 ## Akses Awal (Install Baru)
 
-- **Role:** System Admin (`Admin`)
-- **PIN Default:** `123456` *(segera ubah PIN melalui menu `CMS Admin -> User & PIN`)*
+Saat pertama kali dibuka, **Wizard Onboarding 30 Detik** akan memandu Anda mengatur nama usaha, membuat **PIN Admin 6 digit** sendiri, dan memilih data awal (data contoh atau kosong). Untuk database lama tanpa onboarding, kredensial default adalah Role `Admin` dengan PIN `123456`.
 
 ## Unduh Rilis Siap Pakai
 
