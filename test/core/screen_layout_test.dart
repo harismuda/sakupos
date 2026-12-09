@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsi_mini_pos/app.dart';
@@ -33,6 +34,44 @@ void main() {
       expect(isPhoneViewport(const Size(412, 915)), isTrue);
       expect(isPhoneViewport(const Size(393, 852)), isTrue);
       expect(isPhoneViewport(const Size(852, 393)), isTrue);
+    },
+  );
+
+  test(
+    'resolveDeviceClassificationSize uses full display for system-bar crop and falls back on emulator/test views',
+    () {
+      // Android 11 nav-bar crop on Realme Pad Mini landscape (1.5x DPR)
+      expect(
+        resolveDeviceClassificationSize(
+          viewportSize: const Size(893.3, 485.3),
+          displayLogicalSize: const Size(893.3, 533.3),
+        ),
+        const Size(893.3, 533.3),
+      );
+      // Android 11 nav-bar crop on Realme Pad Mini landscape (2.0x DPR)
+      expect(
+        resolveDeviceClassificationSize(
+          viewportSize: const Size(670, 352),
+          displayLogicalSize: const Size(670, 400),
+        ),
+        const Size(670, 400),
+      );
+      // Web mobile emulation / widget test default display (1920x1080 or 2400x1800)
+      expect(
+        resolveDeviceClassificationSize(
+          viewportSize: const Size(390, 844),
+          displayLogicalSize: const Size(1920, 1080),
+        ),
+        const Size(390, 844),
+      );
+      // Cold-start Size.zero viewport still uses full display size
+      expect(
+        resolveDeviceClassificationSize(
+          viewportSize: Size.zero,
+          displayLogicalSize: const Size(670, 400),
+        ),
+        const Size(670, 400),
+      );
     },
   );
 
@@ -174,6 +213,146 @@ void main() {
 
       expect(find.text('Putar HP ke Mode Portrait'), findsNothing);
       expect(find.text('Masukkan 6 Digit PIN'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'Realme Pad Mini in landscape with Android 11 nav-bar crop stays in tablet landscape',
+    (tester) async {
+      final recordedOrientations = <List<String>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations') {
+            recordedOrientations.add(
+              (call.arguments as List<dynamic>).cast<String>(),
+            );
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.display.resetSize();
+      });
+
+      // Test both 1.5x DPR (893x485dp window on 893x533dp display) and
+      // 2.0x DPR (670x352dp window on 670x400dp display) with 48dp nav-bar crop.
+      for (final scenario in const [
+        (display: Size(1340, 800), window: Size(1340, 728), dpr: 1.5),
+        (display: Size(1340, 800), window: Size(1340, 704), dpr: 2.0),
+      ]) {
+        recordedOrientations.clear();
+        tester.view.display.size = scenario.display;
+        tester.view.physicalSize = scenario.window;
+        tester.view.devicePixelRatio = scenario.dpr;
+
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        await db.select(db.users).get();
+        await db.into(db.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'onboarding_completed',
+                value: 'true',
+              ),
+            );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider
+                  .overrideWith(() => _TestDatabaseController(db)),
+            ],
+            child: const SeporsiApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Putar HP ke Mode Portrait'), findsNothing);
+        expect(find.text('Putar Perangkat ke Mode Landscape'), findsNothing);
+        expect(find.text('Masukkan 6 Digit PIN'), findsOneWidget);
+        expect(
+          recordedOrientations.last,
+          containsAll(const [
+            'DeviceOrientation.landscapeLeft',
+            'DeviceOrientation.landscapeRight',
+          ]),
+        );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        await db.close();
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'Tablet starting in portrait requests landscape orientation immediately even on guard screen',
+    (tester) async {
+      final recordedOrientations = <List<String>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations') {
+            recordedOrientations.add(
+              (call.arguments as List<dynamic>).cast<String>(),
+            );
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.display.resetSize();
+      });
+
+      tester.view.display.size = const Size(800, 1340);
+      tester.view.physicalSize = const Size(800, 1244);
+      tester.view.devicePixelRatio = 2.0;
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await db.select(db.users).get();
+      await db.into(db.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_completed',
+              value: 'true',
+            ),
+          );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWith(() => _TestDatabaseController(db)),
+          ],
+          child: const SeporsiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Putar Perangkat ke Mode Landscape'), findsOneWidget);
+      expect(recordedOrientations, isNotEmpty);
+      expect(
+        recordedOrientations.last,
+        containsAll(const [
+          'DeviceOrientation.landscapeLeft',
+          'DeviceOrientation.landscapeRight',
+        ]),
+      );
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

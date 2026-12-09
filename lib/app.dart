@@ -164,88 +164,90 @@ class SeporsiApp extends ConsumerWidget {
           defaultTargetPlatform,
           isWeb: kIsWeb,
         );
-        final isPhone = !isDesktop && isPhoneViewport(size);
+        final view = View.maybeOf(context);
+        final displayLogicalSize =
+            (!kIsWeb && view != null) ? logicalDisplaySizeFromView(view) : null;
+        final classificationSize = resolveDeviceClassificationSize(
+          viewportSize: size,
+          displayLogicalSize: displayLogicalSize,
+        );
+        final isPhone = !isDesktop && isPhoneViewport(classificationSize);
         final isPortrait = size.height > size.width;
 
         final currentTextScale = mq.textScaler.scale(1.0);
         final clampedTextScaler =
             TextScaler.linear(currentTextScale.clamp(0.85, 1.05));
 
+        Widget content;
         if (!isPhone && isPortrait) {
-          return const _LandscapeRequiredGuard();
-        }
-        if (isPhone && !isPortrait) {
-          return const _PortraitRequiredGuard();
-        }
+          content = const _LandscapeRequiredGuard();
+        } else if (isPhone && !isPortrait) {
+          content = const _PortraitRequiredGuard();
+        } else if (isPhone && isPortrait) {
+          // Phones render natively in portrait without tablet 1180x700 viewport scaling.
+          content = _UsagePingGate(
+            viewportSize: classificationSize,
+            child: MediaQuery(
+              data: mq.copyWith(textScaler: clampedTextScaler),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          );
+        } else {
+          // Adaptive landscape viewport scaling for compact 8"-9" tablets
+          // (e.g. Realme Pad Mini: 1340x800px @ 1.5x DPR = 893x533dp, or
+          // ~670x352dp at 2.0x DPR with system nav bar) so the full split-view
+          // POS & CMS UI never looks zoomed-in while preserving exact aspect ratio.
+          const double targetMinWidth = 1180;
+          const double targetMinHeight = 700;
+          final double widthScale = size.width / targetMinWidth;
+          final double heightScale = size.height / targetMinHeight;
+          final double scale = (widthScale < heightScale ? widthScale : heightScale)
+              .clamp(0.50, 1.0);
 
-        // Phones render natively in portrait without tablet 1180x700 viewport scaling.
-        if (isPhone && isPortrait) {
-          return _UsagePingGate(
-            viewportSize: size,
-            child: _OrientationSyncGate(
-              preferPortrait: true,
+          if (scale >= 0.999) {
+            content = _UsagePingGate(
+              viewportSize: classificationSize,
               child: MediaQuery(
                 data: mq.copyWith(textScaler: clampedTextScaler),
                 child: child ?? const SizedBox.shrink(),
               ),
-            ),
-          );
-        }
-
-        // Adaptive landscape viewport scaling for compact 8"–9" tablets
-        // (e.g. Realme Pad Mini: 1340x800px @ 1.5x DPR = 893x533dp) so the full
-        // split-view POS & CMS UI never looks zoomed-in while preserving exact aspect ratio.
-        const double targetMinWidth = 1180;
-        const double targetMinHeight = 700;
-        final double widthScale = size.width / targetMinWidth;
-        final double heightScale = size.height / targetMinHeight;
-        final double scale = (widthScale < heightScale ? widthScale : heightScale)
-            .clamp(0.68, 1.0);
-
-        if (scale >= 0.999) {
-          return _UsagePingGate(
-            viewportSize: size,
-            child: _OrientationSyncGate(
-              preferPortrait: false,
-              child: MediaQuery(
-                data: mq.copyWith(textScaler: clampedTextScaler),
-                child: child ?? const SizedBox.shrink(),
-              ),
-            ),
-          );
-        }
-
-        final logicalSize = Size(size.width / scale, size.height / scale);
-        EdgeInsets scaleInsets(EdgeInsets e) => EdgeInsets.fromLTRB(
-              e.left / scale,
-              e.top / scale,
-              e.right / scale,
-              e.bottom / scale,
             );
+          } else {
+            final logicalSize = Size(size.width / scale, size.height / scale);
+            EdgeInsets scaleInsets(EdgeInsets e) => EdgeInsets.fromLTRB(
+                  e.left / scale,
+                  e.top / scale,
+                  e.right / scale,
+                  e.bottom / scale,
+                );
 
-        return _UsagePingGate(
-          viewportSize: size,
-          child: _OrientationSyncGate(
-            preferPortrait: false,
-            child: FittedBox(
-              fit: BoxFit.fill,
-              alignment: Alignment.topLeft,
-              child: SizedBox(
-                width: logicalSize.width,
-                height: logicalSize.height,
-                child: MediaQuery(
-                  data: mq.copyWith(
-                    size: logicalSize,
-                    padding: scaleInsets(mq.padding),
-                    viewPadding: scaleInsets(mq.viewPadding),
-                    viewInsets: scaleInsets(mq.viewInsets),
-                    textScaler: clampedTextScaler,
+            content = _UsagePingGate(
+              viewportSize: classificationSize,
+              child: FittedBox(
+                fit: BoxFit.fill,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: logicalSize.width,
+                  height: logicalSize.height,
+                  child: MediaQuery(
+                    data: mq.copyWith(
+                      size: logicalSize,
+                      padding: scaleInsets(mq.padding),
+                      viewPadding: scaleInsets(mq.viewPadding),
+                      viewInsets: scaleInsets(mq.viewInsets),
+                      textScaler: clampedTextScaler,
+                    ),
+                    child: child ?? const SizedBox.shrink(),
                   ),
-                  child: child ?? const SizedBox.shrink(),
                 ),
               ),
-            ),
-          ),
+            );
+          }
+        }
+
+        return _OrientationSyncGate(
+          preferPortrait: isPhone,
+          child: content,
         );
       },
     );
