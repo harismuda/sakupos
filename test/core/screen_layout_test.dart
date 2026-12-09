@@ -360,4 +360,181 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  test('DisplayModeOverride parsing and resolveIsPhoneMode work accurately', () {
+    expect(parseDisplayModeOverride(null), DisplayModeOverride.auto);
+    expect(parseDisplayModeOverride(''), DisplayModeOverride.auto);
+    expect(parseDisplayModeOverride('unknown'), DisplayModeOverride.auto);
+    expect(parseDisplayModeOverride('phone'), DisplayModeOverride.phone);
+    expect(parseDisplayModeOverride('tablet'), DisplayModeOverride.tablet);
+
+    expect(
+      resolveIsPhoneMode(
+        overrideMode: DisplayModeOverride.tablet,
+        isDesktop: false,
+        classificationSize: const Size(390, 844),
+      ),
+      isFalse,
+    );
+    expect(
+      resolveIsPhoneMode(
+        overrideMode: DisplayModeOverride.phone,
+        isDesktop: false,
+        classificationSize: const Size(893, 533),
+      ),
+      isTrue,
+    );
+    expect(
+      resolveIsPhoneMode(
+        overrideMode: DisplayModeOverride.phone,
+        isDesktop: true,
+        classificationSize: const Size(1280, 800),
+      ),
+      isFalse,
+    );
+  });
+
+  testWidgets(
+    'Portrait guard escape button switches device to Tablet mode immediately',
+    (tester) async {
+      final recordedOrientations = <List<String>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations') {
+            recordedOrientations.add(
+              (call.arguments as List<dynamic>).cast<String>(),
+            );
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      tester.view.physicalSize = const Size(844, 390);
+      tester.view.devicePixelRatio = 1.0;
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await db.select(db.users).get();
+      await db.into(db.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_completed',
+              value: 'true',
+            ),
+          );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWith(() => _TestDatabaseController(db)),
+          ],
+          child: const SeporsiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Putar HP ke Mode Portrait'), findsOneWidget);
+      await tester.tap(find.text('Ini Tablet? Gunakan Mode Tablet'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Putar HP ke Mode Portrait'), findsNothing);
+      expect(find.text('Masukkan 6 Digit PIN'), findsOneWidget);
+      expect(
+        recordedOrientations.last,
+        containsAll(const [
+          'DeviceOrientation.landscapeLeft',
+          'DeviceOrientation.landscapeRight',
+        ]),
+      );
+
+      final saved = await (db.select(db.appSettings)
+            ..where((t) => t.key.equals('display_mode')))
+          .getSingleOrNull();
+      expect(saved?.value, 'tablet');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'Landscape guard escape button switches device to Phone mode immediately',
+    (tester) async {
+      final recordedOrientations = <List<String>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations') {
+            recordedOrientations.add(
+              (call.arguments as List<dynamic>).cast<String>(),
+            );
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      tester.view.physicalSize = const Size(768, 1024);
+      tester.view.devicePixelRatio = 1.0;
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await db.select(db.users).get();
+      await db.into(db.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_completed',
+              value: 'true',
+            ),
+          );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWith(() => _TestDatabaseController(db)),
+          ],
+          child: const SeporsiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Putar Perangkat ke Mode Landscape'), findsOneWidget);
+      await tester.tap(find.text('Ini HP? Gunakan Mode HP'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Putar Perangkat ke Mode Landscape'), findsNothing);
+      expect(find.text('Masukkan 6 Digit PIN'), findsOneWidget);
+      expect(
+        recordedOrientations.last,
+        containsAll(const [
+          'DeviceOrientation.portraitUp',
+          'DeviceOrientation.portraitDown',
+        ]),
+      );
+
+      final saved = await (db.select(db.appSettings)
+            ..where((t) => t.key.equals('display_mode')))
+          .getSingleOrNull();
+      expect(saved?.value, 'phone');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }

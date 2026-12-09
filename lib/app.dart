@@ -132,6 +132,8 @@ class SeporsiApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(_routerProvider);
     final brandAsync = ref.watch(brandSettingsProvider);
+    final displayMode =
+        ref.watch(displayModeProvider).value ?? DisplayModeOverride.auto;
     final brand = brandAsync.value ?? const BrandSettings();
     final appTitle = '${brand.storeName} - ${brand.storeTagline}';
 
@@ -171,7 +173,11 @@ class SeporsiApp extends ConsumerWidget {
           viewportSize: size,
           displayLogicalSize: displayLogicalSize,
         );
-        final isPhone = !isDesktop && isPhoneViewport(classificationSize);
+        final isPhone = resolveIsPhoneMode(
+          overrideMode: displayMode,
+          isDesktop: isDesktop,
+          classificationSize: classificationSize,
+        );
         final isPortrait = size.height > size.width;
 
         final currentTextScale = mq.textScaler.scale(1.0);
@@ -390,6 +396,15 @@ class _PortraitRequiredGuard extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     style: AppTextStyles.caption,
                   ),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: () {
+                      ref
+                          .read(backupRepositoryProvider)
+                          .saveDisplayMode(DisplayModeOverride.tablet);
+                    },
+                    child: const Text('Ini Tablet? Gunakan Mode Tablet'),
+                  ),
                 ],
               ),
             ),
@@ -410,47 +425,58 @@ class _LandscapeRequiredGuard extends ConsumerWidget {
       backgroundColor: AppColors.bgCanvas,
       body: SafeArea(
         child: Center(
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 420),
-            margin: const EdgeInsets.all(24),
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SeporsiLogo(large: true),
-                const SizedBox(height: 20),
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: AppColors.brandAccentSoft,
-                    borderRadius: BorderRadius.circular(14),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 420),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SeporsiLogo(large: true),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandAccentSoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.screen_rotation_rounded,
+                      size: 28,
+                      color: AppColors.brandAccent,
+                    ),
                   ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.screen_rotation_rounded,
-                    size: 28,
-                    color: AppColors.brandAccent,
+                  const SizedBox(height: 16),
+                  Text(
+                    'Putar Perangkat ke Mode Landscape',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.h2,
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Putar Perangkat ke Mode Landscape',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.h2,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Aplikasi ${brand.storeName} hanya dapat digunakan dalam orientasi mendatar (landscape).',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.caption,
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    'Aplikasi ${brand.storeName} hanya dapat digunakan dalam orientasi mendatar (landscape).',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.caption,
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: () {
+                      ref
+                          .read(backupRepositoryProvider)
+                          .saveDisplayMode(DisplayModeOverride.phone);
+                    },
+                    child: const Text('Ini HP? Gunakan Mode HP'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

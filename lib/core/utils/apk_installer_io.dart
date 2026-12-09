@@ -148,3 +148,18 @@ Future<bool> pinBrandHomeShortcut({
   );
   return res == 'requested';
 }
+
+/// Persists the user's display mode preference (`auto`, `phone`, `tablet`) to
+/// Android SharedPreferences and updates Activity `requestedOrientation`
+/// immediately so cold starts also respect the chosen mode.
+Future<void> syncNativeDisplayMode(String mode) async {
+  if (!Platform.isAndroid) return;
+  try {
+    await _updaterChannel.invokeMethod<void>(
+      'setDisplayMode',
+      {'mode': mode},
+    );
+  } catch (_) {
+    // Safe no-op in unit/widget tests or non-Android runtimes.
+  }
+}

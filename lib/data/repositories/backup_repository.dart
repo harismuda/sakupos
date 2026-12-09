@@ -3,9 +3,11 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/apk_installer.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/image_validator.dart';
 import '../../core/utils/platform_file.dart';
+import '../../core/utils/screen_layout.dart';
 import '../db/app_database.dart';
 import 'finance_repository.dart';
 
@@ -176,6 +178,17 @@ class BackupRepository {
 
   Stream<BrandSettings> watchBrandSettings() {
     return watchSettings().map(BrandSettings.fromMap);
+  }
+
+  Stream<DisplayModeOverride> watchDisplayMode() {
+    return watchSettings().map(
+      (map) => parseDisplayModeOverride(map[kDisplayModeSettingKey]),
+    );
+  }
+
+  Future<void> saveDisplayMode(DisplayModeOverride mode) async {
+    await setSetting(kDisplayModeSettingKey, mode.storageValue);
+    await syncNativeDisplayMode(mode.storageValue);
   }
 
   Future<BrandSettings> getBrandSettings() async {
@@ -443,4 +456,8 @@ final backupRepositoryProvider = Provider<BackupRepository>((ref) {
 
 final brandSettingsProvider = StreamProvider<BrandSettings>((ref) {
   return ref.watch(backupRepositoryProvider).watchBrandSettings();
+});
+
+final displayModeProvider = StreamProvider<DisplayModeOverride>((ref) {
+  return ref.watch(backupRepositoryProvider).watchDisplayMode();
 });
