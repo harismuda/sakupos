@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.DisplayMetrics
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -18,24 +19,60 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import kotlin.math.max
 import kotlin.math.min
 
 class MainActivity : FlutterActivity() {
     companion object {
         private const val UPDATER_CHANNEL = "com.seporsi.seporsi_mini_pos/updater"
-        private const val PHONE_MAX_SMALLEST_WIDTH_DP = 500
+        private const val PHONE_MAX_SHORTEST_SIDE_DP = 500f
+        private const val PHONE_MAX_LONGEST_SIDE_DP = 960f
+        private const val PHONE_MIN_ASPECT_RATIO = 1.72f
+    }
+
+    private fun getFullDisplayMetrics(): Triple<Float, Float, Float>? {
+        val density = resources.displayMetrics.density.takeIf { it > 0f } ?: 1f
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bounds = windowManager.maximumWindowMetrics.bounds
+                Triple(bounds.width().toFloat(), bounds.height().toFloat(), density)
+            } else {
+                val dm = DisplayMetrics()
+                @Suppress("DEPRECATION")
+                windowManager.defaultDisplay.getRealMetrics(dm)
+                val realDensity = dm.density.takeIf { it > 0f } ?: density
+                Triple(dm.widthPixels.toFloat(), dm.heightPixels.toFloat(), realDensity)
+            }
+        }.getOrNull()
+    }
+
+    private fun isPhoneDevice(): Boolean {
+        val metrics = getFullDisplayMetrics()
+        if (metrics != null) {
+            val (widthPx, heightPx, density) = metrics
+            if (widthPx > 0f && heightPx > 0f && density > 0f) {
+                val widthDp = widthPx / density
+                val heightDp = heightPx / density
+                val shortestDp = min(widthDp, heightDp)
+                val longestDp = max(widthDp, heightDp)
+                val aspectRatio = longestDp / shortestDp
+                return shortestDp < PHONE_MAX_SHORTEST_SIDE_DP &&
+                    longestDp < PHONE_MAX_LONGEST_SIDE_DP &&
+                    aspectRatio >= PHONE_MIN_ASPECT_RATIO
+            }
+        }
+        val smallestWidthDp = resources.configuration.smallestScreenWidthDp
+        return smallestWidthDp in 1 until PHONE_MAX_SHORTEST_SIDE_DP.toInt()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Lock cold-start orientation natively before Flutter paints:
-        // Phones (< 500dp smallestWidth) -> portrait; Tablets (>= 500dp, incl. Realme Pad Mini 533dp) -> landscape.
-        val smallestWidthDp = resources.configuration.smallestScreenWidthDp
-        if (smallestWidthDp > 0) {
-            requestedOrientation = if (smallestWidthDp < PHONE_MAX_SMALLEST_WIDTH_DP) {
-                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            } else {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            }
+        // Lock cold-start orientation natively before Flutter paints using the
+        // full physical display metrics (ignoring system nav bars) and the same
+        // aspect-ratio rule as Flutter's isPhoneViewport().
+        requestedOrientation = if (isPhoneDevice()) {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         }
         super.onCreate(savedInstanceState)
     }

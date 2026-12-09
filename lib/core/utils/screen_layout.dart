@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 /// Threshold separating phones (typically 360-450dp shortestSide) from compact
@@ -17,6 +19,63 @@ const double kCompactMobileBreakpoint = 600.0;
 /// is 2.0 or the user enlarges Display Size (e.g. 670x400dp), so aspect ratio
 /// is required to keep it from being locked into phone portrait mode.
 const double kPhoneMinAspectRatio = 1.72;
+
+/// Maximum logical dp delta per axis attributable to system bars (status bar,
+/// navigation bar, display cutout) when comparing a fullscreen app window to
+/// the full physical display.
+const double kMaxSystemBarDeltaDp = 140.0;
+
+/// Converts [view]'s full physical display size into logical dp, or returns
+/// null if display metrics are unavailable.
+Size? logicalDisplaySizeFromView(ui.FlutterView view) {
+  final display = view.display;
+  final displayPhysical = display.size;
+  final dpr = display.devicePixelRatio > 0
+      ? display.devicePixelRatio
+      : view.devicePixelRatio;
+  if (displayPhysical.isEmpty || dpr <= 0) return null;
+  return Size(displayPhysical.width / dpr, displayPhysical.height / dpr);
+}
+
+/// Resolves the best logical [Size] to classify phone vs tablet.
+///
+/// On Android (especially non-edge-to-edge Android 11/12), persistent system
+/// navigation bars crop the Activity window (`viewportSize`). For example, a
+/// Realme Pad Mini (893x533dp full panel) in landscape shrinks to ~893x485dp
+/// (aspect ratio 1.84), making it look like a landscape phone unless we
+/// classify using the uncropped [displayLogicalSize].
+///
+/// When [displayLogicalSize] is absent or much larger than [viewportSize]
+/// (e.g. desktop web browser mobile emulation or widget tests that only set
+/// `tester.view.physicalSize`), this safely falls back to [viewportSize].
+Size resolveDeviceClassificationSize({
+  required Size viewportSize,
+  Size? displayLogicalSize,
+}) {
+  if (displayLogicalSize == null || displayLogicalSize.isEmpty) {
+    return viewportSize;
+  }
+  if (viewportSize.isEmpty) {
+    return displayLogicalSize;
+  }
+
+  final viewLong = viewportSize.longestSide;
+  final viewShort = viewportSize.shortestSide;
+  final dispLong = displayLogicalSize.longestSide;
+  final dispShort = displayLogicalSize.shortestSide;
+
+  final fitsInsideDisplay =
+      dispLong + 2.0 >= viewLong && dispShort + 2.0 >= viewShort;
+  final longDiff = (dispLong - viewLong).abs();
+  final shortDiff = (dispShort - viewShort).abs();
+
+  if (fitsInsideDisplay &&
+      longDiff <= kMaxSystemBarDeltaDp &&
+      shortDiff <= kMaxSystemBarDeltaDp) {
+    return displayLogicalSize;
+  }
+  return viewportSize;
+}
 
 /// Returns true when [size] represents a handheld phone viewport (in either
 /// portrait or landscape orientation).
