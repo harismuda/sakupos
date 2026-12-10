@@ -5,12 +5,15 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
+import '../../core/utils/esc_pos_builder.dart';
 import '../../core/utils/screen_layout.dart';
+import '../../core/utils/thermal_printer.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/touch_button.dart';
 import '../../core/widgets/update_banner.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/backup_repository.dart';
+import '../../data/repositories/finance_repository.dart';
 import '../../data/repositories/shift_repository.dart';
 import 'pos_controller.dart';
 import 'widgets/bill_preview_modal.dart';
@@ -77,13 +80,47 @@ class PosScreen extends ConsumerWidget {
 
   void _handlePostCheckout(BuildContext context, WidgetRef ref, Transaction tx) {
     final brand = ref.read(brandSettingsProvider).value ?? const BrandSettings();
+    final printer =
+        ref.read(printerSettingsProvider).value ?? const PrinterSettings();
     _showSuccessSnack(context, tx);
+    if (supportsBluetoothThermalPrinter &&
+        printer.hasPrinter &&
+        printer.autoPrint) {
+      _autoPrintReceipt(context, ref, brand, printer, tx);
+    }
     if (brand.billAutoPreview) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
           showBillPreviewModal(context, transaction: tx);
         }
       });
+    }
+  }
+
+  Future<void> _autoPrintReceipt(
+    BuildContext context,
+    WidgetRef ref,
+    BrandSettings brand,
+    PrinterSettings printer,
+    Transaction tx,
+  ) async {
+    try {
+      final items =
+          await ref.read(financeRepositoryProvider).getTransactionItems(tx.id);
+      final bytes = buildTransactionReceiptBytes(
+        brand: brand,
+        transaction: tx,
+        items: items,
+      );
+      await printEscPosBytes(address: printer.printerAddress, bytes: bytes);
+    } catch (e) {
+      if (context.mounted) {
+        showAppToast(
+          context,
+          message: 'Auto-print gagal: $e',
+          tone: AppToastTone.error,
+        );
+      }
     }
   }
 

@@ -8,9 +8,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/apk_installer.dart';
 import '../../core/utils/date_formatter.dart';
+import '../../core/utils/esc_pos_builder.dart';
 import '../../core/utils/issue_reporter.dart';
 import '../../core/utils/platform_file.dart';
 import '../../core/utils/screen_layout.dart';
+import '../../core/utils/thermal_printer.dart';
 import '../../core/utils/update_checker.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/confirm_dialog.dart';
@@ -61,6 +63,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       context: context,
       barrierDismissible: false,
       builder: (_) => const _BillTemplateSettingsDialog(),
+    );
+  }
+
+  Future<void> _openPrinterModal() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => const _PrinterSettingsDialog(),
     );
   }
 
@@ -450,6 +459,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget build(BuildContext context) {
     final settings = ref.watch(_appSettingsProvider).value ?? const {};
     final brand = BrandSettings.fromMap(settings);
+    final printer = PrinterSettings.fromMap(settings);
     final displayMode = parseDisplayModeOverride(
       settings[kDisplayModeSettingKey],
     );
@@ -504,6 +514,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     actionLabel: 'Atur Bill',
                     actionIcon: FontAwesomeIcons.receipt,
                     onPressed: _openBillTemplateModal,
+                  ),
+                  _SettingsActionTile(
+                    icon: FontAwesomeIcons.print,
+                    iconBg: AppColors.brandAccentSoft,
+                    iconColor: AppColors.brandAccent,
+                    title: 'Printer Thermal Bluetooth',
+                    subtitle: printer.hasPrinter
+                        ? '${printer.printerName} (${printer.printerAddress}) • Auto-print ${printer.autoPrint ? 'aktif' : 'nonaktif'}'
+                        : (supportsBluetoothThermalPrinter
+                            ? 'Belum ada printer Bluetooth dipilih (ESC/POS 58mm / 80mm).'
+                            : 'Cetak langsung tersedia di Android (fallback ke Preview Bill / PNG di platform ini).'),
+                    badge: StatusPill(
+                      label: printer.hasPrinter ? 'Terhubung' : 'Belum Atur',
+                      tone: printer.hasPrinter
+                          ? StatusTone.success
+                          : StatusTone.neutral,
+                    ),
+                    actionLabel: 'Atur Printer',
+                    actionIcon: FontAwesomeIcons.print,
+                    onPressed: _openPrinterModal,
                   ),
                   _SettingsActionTile(
                     icon: FontAwesomeIcons.tabletScreenButton,
@@ -2010,6 +2040,383 @@ class _BillTemplateSettingsDialogState
                     ),
                 ],
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrinterSettingsDialog extends ConsumerStatefulWidget {
+  const _PrinterSettingsDialog();
+
+  @override
+  ConsumerState<_PrinterSettingsDialog> createState() =>
+      _PrinterSettingsDialogState();
+}
+
+class _PrinterSettingsDialogState
+    extends ConsumerState<_PrinterSettingsDialog> {
+  List<BluetoothPrinterDevice> _devices = const [];
+  bool _loadingDevices = false;
+  bool _testingPrint = false;
+  String? _statusMessage;
+  bool _statusIsError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (supportsBluetoothThermalPrinter) {
+      _loadPairedDevices();
+    }
+  }
+
+  Future<void> _loadPairedDevices() async {
+    setState(() {
+      _loadingDevices = true;
+      _statusMessage = null;
+      _statusIsError = false;
+    });
+    try {
+      final list = await getPairedBluetoothPrinters();
+      if (!mounted) return;
+      setState(() {
+        _devices = list;
+        _loadingDevices = false;
+        if (list.isEmpty) {
+          _statusMessage =
+              'Belum ada perangkat Bluetooth ter-pair. Pasangkan printer di Pengaturan Bluetooth Android terlebih dahulu.';
+          _statusIsError = false;
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loadingDevices = false;
+        _statusMessage = e.toString();
+        _statusIsError = true;
+      });
+    }
+  }
+
+  Future<void> _selectDevice(
+    BluetoothPrinterDevice device,
+    PrinterSettings current,
+  ) async {
+    await ref.read(backupRepositoryProvider).savePrinterSettings(
+          name: device.name,
+          address: device.address,
+          autoPrint: current.autoPrint,
+        );
+    if (!mounted) return;
+    setState(() {
+      _statusMessage = 'Printer "${device.name}" dipilih.';
+      _statusIsError = false;
+    });
+  }
+
+  Future<void> _toggleAutoPrint(PrinterSettings current, bool value) async {
+    await ref.read(backupRepositoryProvider).savePrinterSettings(
+          name: current.printerName,
+          address: current.printerAddress,
+          autoPrint: value,
+        );
+  }
+
+  Future<void> _clearPrinter() async {
+    await ref.read(backupRepositoryProvider).clearPrinterSettings();
+    if (!mounted) return;
+    setState(() {
+      _statusMessage = 'Pengaturan printer dihapus.';
+      _statusIsError = false;
+    });
+  }
+
+  Future<void> _runTestPrint(
+    BrandSettings brand,
+    PrinterSettings printer,
+  ) async {
+    if (_testingPrint) return;
+    setState(() {
+      _testingPrint = true;
+      _statusMessage = null;
+      _statusIsError = false;
+    });
+    try {
+      final bytes = buildTestPrintBytes(
+        brand: brand,
+        printerName: printer.printerName,
+      );
+      await printEscPosBytes(address: printer.printerAddress, bytes: bytes);
+      if (!mounted) return;
+      setState(() {
+        _testingPrint = false;
+        _statusMessage = 'Test print berhasil dikirim ke ${printer.printerName}.';
+        _statusIsError = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _testingPrint = false;
+        _statusMessage = e.toString();
+        _statusIsError = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = ref.watch(_appSettingsProvider).value ?? const {};
+    final brand = BrandSettings.fromMap(settings);
+    final printer = PrinterSettings.fromMap(settings);
+    final compact = isCompactMobileContext(context);
+
+    return Dialog(
+      insetPadding: compact
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 680),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(compact ? 16 : 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandAccentSoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: const FaIcon(
+                      FontAwesomeIcons.print,
+                      size: 16,
+                      color: AppColors.brandAccent,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Printer Thermal Bluetooth',
+                            style: AppTextStyles.h2),
+                        Text(
+                          'ESC/POS ${brand.billPaperWidth} - mengikuti lebar kertas Template Struk.',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const FaIcon(
+                      FontAwesomeIcons.xmark,
+                      size: 16,
+                      color: AppColors.textSecondary,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              if (!supportsBluetoothThermalPrinter)
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.infoSoft,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.info.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Text(
+                    'Cetak langsung via Bluetooth thermal tersedia di aplikasi Android. Pada Web & Windows Desktop, gunakan tombol Preview Bill / Simpan PNG.',
+                    style: AppTextStyles.caption.copyWith(color: AppColors.info),
+                  ),
+                )
+              else ...[
+                // Selected printer card
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgCanvas,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  printer.hasPrinter
+                                      ? printer.printerName
+                                      : 'Belum Ada Printer Dipilih',
+                                  style: AppTextStyles.bodySemiBold,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  printer.hasPrinter
+                                      ? printer.printerAddress
+                                      : 'Pilih printer dari daftar Bluetooth ter-pair di bawah.',
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          StatusPill(
+                            label: printer.hasPrinter ? 'Aktif' : 'Kosong',
+                            tone: printer.hasPrinter
+                                ? StatusTone.success
+                                : StatusTone.neutral,
+                          ),
+                        ],
+                      ),
+                      if (printer.hasPrinter) ...[
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            TouchButton(
+                              label: 'Test Print',
+                              icon: FontAwesomeIcons.print,
+                              variant: TouchButtonVariant.primary,
+                              loading: _testingPrint,
+                              onPressed: () => _runTestPrint(brand, printer),
+                            ),
+                            TouchButton(
+                              label: 'Hapus Printer',
+                              icon: FontAwesomeIcons.trashCan,
+                              variant: TouchButtonVariant.outline,
+                              onPressed: _clearPrinter,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    'Auto-Print setelah Bayar',
+                    style: AppTextStyles.bodySemiBold,
+                  ),
+                  subtitle: Text(
+                    'Otomatis mencetak struk ke printer Bluetooth begitu transaksi selesai.',
+                    style: AppTextStyles.caption,
+                  ),
+                  value: printer.autoPrint,
+                  onChanged: printer.hasPrinter
+                      ? (v) => _toggleAutoPrint(printer, v)
+                      : null,
+                ),
+
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Perangkat Bluetooth Ter-pair',
+                        style: AppTextStyles.bodySemiBold,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _loadingDevices ? null : _loadPairedDevices,
+                      icon: const FaIcon(FontAwesomeIcons.arrowsRotate, size: 12),
+                      label: const Text('Muat Ulang'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+
+                if (_loadingDevices)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_devices.isNotEmpty)
+                  ..._devices.map((device) {
+                    final selected = printer.printerAddress == device.address;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => _selectDevice(device, printer),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: selected
+                                  ? AppColors.brandPrimary
+                                  : AppColors.border,
+                              width: selected ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(device.name,
+                                        style: AppTextStyles.bodySemiBold),
+                                    Text(device.address,
+                                        style: AppTextStyles.numericCaption),
+                                  ],
+                                ),
+                              ),
+                              if (selected)
+                                const StatusPill(
+                                  label: 'Dipilih',
+                                  tone: StatusTone.success,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+              ],
+
+              if (_statusMessage != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: _statusIsError
+                        ? AppColors.dangerSoft
+                        : AppColors.successSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _statusMessage!,
+                    style: AppTextStyles.caption.copyWith(
+                      color:
+                          _statusIsError ? AppColors.danger : AppColors.success,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

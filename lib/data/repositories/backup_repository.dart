@@ -17,6 +17,28 @@ const String kDefaultInvoicePrefix = 'INV';
 const String kDefaultReceiptFooter = 'Terima kasih atas kunjungan Anda!';
 const String kDefaultBillPaperWidth = '58mm';
 
+class PrinterSettings {
+  const PrinterSettings({
+    this.printerName = '',
+    this.printerAddress = '',
+    this.autoPrint = false,
+  });
+
+  final String printerName;
+  final String printerAddress;
+  final bool autoPrint;
+
+  bool get hasPrinter => printerAddress.trim().isNotEmpty;
+
+  factory PrinterSettings.fromMap(Map<String, String> map) {
+    return PrinterSettings(
+      printerName: (map['printer_bt_name'] ?? '').trim(),
+      printerAddress: (map['printer_bt_address'] ?? '').trim(),
+      autoPrint: (map['printer_auto_print'] ?? 'false') == 'true',
+    );
+  }
+}
+
 class BrandSettings {
   const BrandSettings({
     this.storeName = kDefaultStoreName,
@@ -189,6 +211,30 @@ class BackupRepository {
   Future<void> saveDisplayMode(DisplayModeOverride mode) async {
     await setSetting(kDisplayModeSettingKey, mode.storageValue);
     await syncNativeDisplayMode(mode.storageValue);
+  }
+
+  Stream<PrinterSettings> watchPrinterSettings() {
+    return watchSettings().map(PrinterSettings.fromMap);
+  }
+
+  Future<void> savePrinterSettings({
+    required String name,
+    required String address,
+    required bool autoPrint,
+  }) async {
+    await _db.transaction(() async {
+      await setSetting('printer_bt_name', name.trim());
+      await setSetting('printer_bt_address', address.trim());
+      await setSetting('printer_auto_print', autoPrint ? 'true' : 'false');
+    });
+  }
+
+  Future<void> clearPrinterSettings() async {
+    await _db.transaction(() async {
+      await setSetting('printer_bt_name', '');
+      await setSetting('printer_bt_address', '');
+      await setSetting('printer_auto_print', 'false');
+    });
   }
 
   Future<BrandSettings> getBrandSettings() async {
@@ -460,4 +506,8 @@ final brandSettingsProvider = StreamProvider<BrandSettings>((ref) {
 
 final displayModeProvider = StreamProvider<DisplayModeOverride>((ref) {
   return ref.watch(backupRepositoryProvider).watchDisplayMode();
+});
+
+final printerSettingsProvider = StreamProvider<PrinterSettings>((ref) {
+  return ref.watch(backupRepositoryProvider).watchPrinterSettings();
 });

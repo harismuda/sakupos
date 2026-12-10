@@ -7,8 +7,10 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/esc_pos_builder.dart';
 import '../../../core/utils/platform_file.dart';
 import '../../../core/utils/screen_layout.dart';
+import '../../../core/utils/thermal_printer.dart';
 import '../../../core/widgets/receipt_bill_view.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
@@ -47,6 +49,7 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
   final GlobalKey _receiptBoundaryKey = GlobalKey();
   late Future<List<TransactionItem>> _itemsFuture;
   bool _exporting = false;
+  bool _printing = false;
   String? _statusMessage;
   bool _statusIsError = false;
 
@@ -111,10 +114,56 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
     }
   }
 
+  Future<void> _printThermal(
+    BrandSettings brand,
+    PrinterSettings printer,
+  ) async {
+    if (_printing) return;
+    if (!printer.hasPrinter) {
+      setState(() {
+        _statusMessage =
+            'Belum ada printer Bluetooth dipilih. Atur di CMS -> Pengaturan -> Printer Thermal.';
+        _statusIsError = true;
+      });
+      return;
+    }
+    setState(() {
+      _printing = true;
+      _statusMessage = null;
+      _statusIsError = false;
+    });
+    try {
+      final items = await _itemsFuture;
+      final bytes = buildTransactionReceiptBytes(
+        brand: brand,
+        transaction: widget.transaction,
+        items: items,
+      );
+      await printEscPosBytes(address: printer.printerAddress, bytes: bytes);
+      if (mounted) {
+        setState(() {
+          _printing = false;
+          _statusMessage = 'Struk berhasil dicetak ke ${printer.printerName}.';
+          _statusIsError = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _printing = false;
+          _statusMessage = e.toString();
+          _statusIsError = true;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final brand =
         ref.watch(brandSettingsProvider).value ?? const BrandSettings();
+    final printer =
+        ref.watch(printerSettingsProvider).value ?? const PrinterSettings();
     final tx = widget.transaction;
     final isCompact = isCompactMobileContext(context);
 
@@ -247,6 +296,19 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
                 ),
               ],
               const SizedBox(height: 16),
+              if (supportsBluetoothThermalPrinter) ...[
+                TouchButton(
+                  label: printer.hasPrinter
+                      ? 'Cetak Struk (${printer.printerName})'
+                      : 'Cetak Struk (Bluetooth)',
+                  icon: FontAwesomeIcons.print,
+                  variant: TouchButtonVariant.primary,
+                  expanded: true,
+                  loading: _printing,
+                  onPressed: () => _printThermal(brand, printer),
+                ),
+                const SizedBox(height: 8),
+              ],
               Row(
                 children: [
                   Expanded(
@@ -263,7 +325,9 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
                     child: TouchButton(
                       label: 'Simpan / Bagikan PNG',
                       icon: FontAwesomeIcons.floppyDisk,
-                      variant: TouchButtonVariant.primary,
+                      variant: supportsBluetoothThermalPrinter
+                          ? TouchButtonVariant.outline
+                          : TouchButtonVariant.primary,
                       expanded: true,
                       loading: _exporting,
                       onPressed: _exportPng,

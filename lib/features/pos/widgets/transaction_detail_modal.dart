@@ -9,12 +9,15 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/esc_pos_builder.dart';
 import '../../../core/utils/screen_layout.dart';
+import '../../../core/utils/thermal_printer.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/auth_repository.dart';
+import '../../../data/repositories/backup_repository.dart';
 import '../../../data/repositories/finance_repository.dart';
 import '../../../data/repositories/pos_repository.dart';
 import '../../auth/auth_controller.dart';
@@ -53,6 +56,7 @@ class _TransactionDetailModalState
     extends ConsumerState<_TransactionDetailModal> {
   late Transaction _tx;
   late Future<List<TransactionItem>> _itemsFuture;
+  bool _printing = false;
 
   @override
   void initState() {
@@ -78,10 +82,49 @@ class _TransactionDetailModalState
     }
   }
 
+  Future<void> _reprintThermal(
+    BrandSettings brand,
+    PrinterSettings printer,
+  ) async {
+    if (_printing) return;
+    setState(() => _printing = true);
+    try {
+      final items = await _itemsFuture;
+      final bytes = buildTransactionReceiptBytes(
+        brand: brand,
+        transaction: _tx,
+        items: items,
+      );
+      await printEscPosBytes(address: printer.printerAddress, bytes: bytes);
+      if (mounted) {
+        showAppToast(
+          context,
+          message: 'Struk ${_tx.invoiceNo} dicetak ke ${printer.printerName}.',
+          tone: AppToastTone.success,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        showAppToast(
+          context,
+          message: 'Gagal mencetak struk: $e',
+          tone: AppToastTone.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _printing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isVoided = _tx.status == 'voided';
     final isCompact = isCompactMobileContext(context);
+    final brand =
+        ref.watch(brandSettingsProvider).value ?? const BrandSettings();
+    final printer =
+        ref.watch(printerSettingsProvider).value ?? const PrinterSettings();
+    final canQuickPrint = supportsBluetoothThermalPrinter && printer.hasPrinter;
 
     return Dialog(
       insetPadding: isCompact
@@ -296,10 +339,23 @@ class _TransactionDetailModalState
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (canQuickPrint) ...[
+                      TouchButton(
+                        label: 'Cetak Struk',
+                        icon: FontAwesomeIcons.print,
+                        variant: TouchButtonVariant.primary,
+                        expanded: true,
+                        loading: _printing,
+                        onPressed: () => _reprintThermal(brand, printer),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     TouchButton(
                       label: 'Preview Bill',
                       icon: FontAwesomeIcons.receipt,
-                      variant: TouchButtonVariant.primary,
+                      variant: canQuickPrint
+                          ? TouchButtonVariant.outline
+                          : TouchButtonVariant.primary,
                       expanded: true,
                       onPressed: () => showBillPreviewModal(
                         context,
@@ -352,11 +408,26 @@ class _TransactionDetailModalState
                       ),
                       const SizedBox(width: 8),
                     ],
+                    if (canQuickPrint) ...[
+                      Expanded(
+                        child: TouchButton(
+                          label: 'Cetak Struk',
+                          icon: FontAwesomeIcons.print,
+                          variant: TouchButtonVariant.primary,
+                          expanded: true,
+                          loading: _printing,
+                          onPressed: () => _reprintThermal(brand, printer),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     Expanded(
                       child: TouchButton(
                         label: 'Preview Bill',
                         icon: FontAwesomeIcons.receipt,
-                        variant: TouchButtonVariant.primary,
+                        variant: canQuickPrint
+                            ? TouchButtonVariant.outline
+                            : TouchButtonVariant.primary,
                         expanded: true,
                         onPressed: () => showBillPreviewModal(
                           context,
