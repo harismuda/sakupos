@@ -18,8 +18,36 @@ void updateBrowserBranding({
   required String logoDataUrl,
 }) {}
 
+/// Resolves the app's primary local storage directory.
+///
+/// On Windows Desktop, uses a self-contained portable `data\` folder next to
+/// the `.exe` so extracting/deleting a portable ZIP stays 100% isolated (falls
+/// back to `Documents` automatically if the `.exe` folder is read-only, e.g.
+/// under `Program Files`). On Android/iOS/macOS/Linux, uses the standard
+/// application documents directory.
+Future<Directory> _resolveAppStorageDir() async {
+  if (Platform.isWindows) {
+    try {
+      final exeDir = File(Platform.resolvedExecutable).parent;
+      final portableDir = Directory(p.join(exeDir.path, 'data'));
+      if (!await portableDir.exists()) {
+        await portableDir.create(recursive: true);
+      }
+      final probe = File(p.join(portableDir.path, '.write_probe'));
+      await probe.writeAsBytes(const <int>[], flush: true);
+      if (await probe.exists()) {
+        await probe.delete();
+      }
+      return portableDir;
+    } catch (_) {
+      // Fall back to Documents if exe directory is read-only.
+    }
+  }
+  return getApplicationDocumentsDirectory();
+}
+
 Future<String> getNativeDatabasePath(String fileName) async {
-  final dir = await getApplicationDocumentsDirectory();
+  final dir = await _resolveAppStorageDir();
   return p.join(dir.path, fileName);
 }
 
@@ -30,7 +58,7 @@ Future<String> saveLocalImageBytes({
   required String filePrefix,
   String? previousValue,
 }) async {
-  final appDir = await getApplicationDocumentsDirectory();
+  final appDir = await _resolveAppStorageDir();
   final mediaDir = Directory(p.join(appDir.path, folderName));
   if (!await mediaDir.exists()) {
     await mediaDir.create(recursive: true);
@@ -56,7 +84,7 @@ Future<String> saveLocalImageBytes({
 Future<void> deleteLocalImage(String savedValue) async {
   if (savedValue.isEmpty || savedValue.startsWith('data:')) return;
   try {
-    final appDir = await getApplicationDocumentsDirectory();
+    final appDir = await _resolveAppStorageDir();
     final canonicalRoot = p.canonicalize(appDir.path);
     final canonicalTarget = p.canonicalize(savedValue);
     if (!p.isWithin(canonicalRoot, canonicalTarget)) {
