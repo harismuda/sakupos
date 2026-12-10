@@ -76,6 +76,7 @@ void main() {
     expect(text58, contains('TOTAL'));
     expect(text58, contains('Kembalian'));
     expect(text58, contains('Terima kasih sudah mampir!'));
+    expect(text58, contains('Powered by SakuPOS'));
     // 58mm divider is 32 chars wide
     expect(text58, contains('=' * 32));
 

@@ -251,6 +251,31 @@ class ReceiptBillView extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          Opacity(
+            opacity: 0.65,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  'assets/images/sakupos_icon.png',
+                  height: 14,
+                  width: 14,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Powered by SakuPOS',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

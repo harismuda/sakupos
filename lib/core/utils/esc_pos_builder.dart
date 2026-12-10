@@ -218,6 +218,7 @@ Uint8List buildTransactionReceiptBytes({
   } else {
     b.line('Terima kasih!');
   }
+  b.line('Powered by SakuPOS');
   b.feed(4);
   b.cut();
   return b.build();
