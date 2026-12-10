@@ -138,7 +138,8 @@ class EscPosBuilder {
   }
 
   /// Encodes RGBA8888 pixels into an ESC/POS `GS v 0` monochrome raster image.
-  /// Transparent pixels are composited onto white so PNG logos print cleanly.
+  /// Transparent pixels are composited onto white and empty top/bottom rows
+  /// are trimmed automatically so logos never waste thermal paper.
   static Uint8List encodeRgbaToRaster({
     required Uint8List rgba,
     required int width,
@@ -146,18 +147,13 @@ class EscPosBuilder {
     int threshold = 160,
   }) {
     final widthBytes = (width + 7) ~/ 8;
-    final out = BytesBuilder(copy: false);
-    out.add([
-      _gs,
-      0x76,
-      0x30,
-      0x00,
-      widthBytes & 0xFF,
-      (widthBytes >> 8) & 0xFF,
-      height & 0xFF,
-      (height >> 8) & 0xFF,
-    ]);
+    final rows = <Uint8List>[];
+    var firstNonEmpty = -1;
+    var lastNonEmpty = -1;
+
     for (var y = 0; y < height; y++) {
+      final row = Uint8List(widthBytes);
+      var rowHasInk = false;
       for (var bx = 0; bx < widthBytes; bx++) {
         var byteVal = 0;
         for (var bit = 0; bit < 8; bit++) {
@@ -169,7 +165,6 @@ class EscPosBuilder {
           final g = rgba[idx + 1];
           final b = rgba[idx + 2];
           final a = rgba[idx + 3];
-          // Alpha-composite onto white (255)
           final alpha = a / 255.0;
           final cr = (r * alpha + 255.0 * (1.0 - alpha));
           final cg = (g * alpha + 255.0 * (1.0 - alpha));
@@ -177,10 +172,33 @@ class EscPosBuilder {
           final lum = (0.299 * cr + 0.587 * cg + 0.114 * cb);
           if (lum < threshold) {
             byteVal |= (0x80 >> bit);
+            rowHasInk = true;
           }
         }
-        out.addByte(byteVal);
+        row[bx] = byteVal;
       }
+      rows.add(row);
+      if (rowHasInk) {
+        if (firstNonEmpty == -1) firstNonEmpty = y;
+        lastNonEmpty = y;
+      }
+    }
+
+    if (firstNonEmpty == -1) return Uint8List(0);
+    final trimmedHeight = lastNonEmpty - firstNonEmpty + 1;
+    final out = BytesBuilder(copy: false);
+    out.add([
+      _gs,
+      0x76,
+      0x30,
+      0x00,
+      widthBytes & 0xFF,
+      (widthBytes >> 8) & 0xFF,
+      trimmedHeight & 0xFF,
+      (trimmedHeight >> 8) & 0xFF,
+    ]);
+    for (var y = firstNonEmpty; y <= lastNonEmpty; y++) {
+      out.add(rows[y]);
     }
     return out.toBytes();
   }
@@ -224,7 +242,6 @@ Future<Uint8List> buildTransactionReceiptBytesWithLogos({
   required List<TransactionItem> items,
 }) async {
   Uint8List? brandRaster;
-  Uint8List? watermarkRaster;
 
   if (brand.billShowLogo) {
     final logoWidth = brand.billPaperWidth == '80mm' ? 200 : 144;
@@ -247,20 +264,11 @@ Future<Uint8List> buildTransactionReceiptBytesWithLogos({
     }
   }
 
-  try {
-    final wmData = await rootBundle.load('assets/images/sakupos_icon.png');
-    watermarkRaster = await decodeImageBytesToEscPosRaster(
-      wmData.buffer.asUint8List(),
-      targetWidth: 48,
-    );
-  } catch (_) {}
-
   return buildTransactionReceiptBytes(
     brand: brand,
     transaction: transaction,
     items: items,
     brandLogoRaster: brandRaster,
-    watermarkLogoRaster: watermarkRaster,
   );
 }
 
@@ -362,7 +370,7 @@ Uint8List buildTransactionReceiptBytes({
     b.rawBytes(watermarkLogoRaster);
   }
   b.line('Powered by SakuPOS');
-  b.feed(2);
+  b.feed(1);
   b.cut();
   return b.build();
 }
