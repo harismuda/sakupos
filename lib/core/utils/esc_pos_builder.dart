@@ -224,7 +224,6 @@ Future<Uint8List> buildTransactionReceiptBytesWithLogos({
   required List<TransactionItem> items,
 }) async {
   Uint8List? brandRaster;
-  Uint8List? watermarkRaster;
 
   if (brand.billShowLogo) {
     final logoWidth = brand.billPaperWidth == '80mm' ? 200 : 144;
@@ -247,20 +246,11 @@ Future<Uint8List> buildTransactionReceiptBytesWithLogos({
     }
   }
 
-  try {
-    final wmData = await rootBundle.load('assets/images/sakupos_icon.png');
-    watermarkRaster = await decodeImageBytesToEscPosRaster(
-      wmData.buffer.asUint8List(),
-      targetWidth: 48,
-    );
-  } catch (_) {}
-
   return buildTransactionReceiptBytes(
     brand: brand,
     transaction: transaction,
     items: items,
     brandLogoRaster: brandRaster,
-    watermarkLogoRaster: watermarkRaster,
   );
 }
 
