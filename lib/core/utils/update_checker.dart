@@ -90,9 +90,15 @@ AppUpdateInfo? _parseManifestJson(
   String currentVersion, {
   TargetPlatform? platformOverride,
 }) {
-  final tagName = (data['tag'] as String?)?.trim() ??
-      (data['version'] as String?)?.trim() ??
-      '';
+  final isWindows = _isWindowsPlatform(platformOverride);
+  final platformVersion = isWindows
+      ? (data['windows_version'] as String?)?.trim()
+      : (data['android_version'] as String?)?.trim();
+  final tagName = (platformVersion != null && platformVersion.isNotEmpty)
+      ? platformVersion
+      : ((data['tag'] as String?)?.trim() ??
+          (data['version'] as String?)?.trim() ??
+          '');
   if (tagName.isEmpty || !isNewerVersion(currentVersion, tagName)) {
     return null;
   }
@@ -101,7 +107,7 @@ AppUpdateInfo? _parseManifestJson(
       'https://github.com/$kReleaseRepository/releases/latest';
   final apkUrl = (data['apk_url'] as String?)?.trim() ?? '';
   final windowsUrl = (data['windows_url'] as String?)?.trim() ?? '';
-  final preferredUrl = _isWindowsPlatform(platformOverride)
+  final preferredUrl = isWindows
       ? (windowsUrl.isNotEmpty ? windowsUrl : releasePageUrl)
       : (apkUrl.isNotEmpty ? apkUrl : releasePageUrl);
   final releaseNotes = (data['notes'] as String?)?.trim() ?? '';

@@ -247,6 +247,8 @@ jobs:
               manifest = {
                   "version": ver,
                   "tag": tag,
+                  "android_version": ver,
+                  "windows_version": prev.get("windows_version") or prev.get("version", ""),
                   "apk_name": apk,
                   "apk_url": f"https://github.com/{repo}/releases/download/{tag}/{apk}",
                   "windows_name": prev.get("windows_name", ""),
