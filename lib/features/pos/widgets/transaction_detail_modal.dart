@@ -90,7 +90,7 @@ class _TransactionDetailModalState
     setState(() => _printing = true);
     try {
       final items = await _itemsFuture;
-      final bytes = buildTransactionReceiptBytes(
+      final bytes = await buildTransactionReceiptBytesWithLogos(
         brand: brand,
         transaction: _tx,
         items: items,

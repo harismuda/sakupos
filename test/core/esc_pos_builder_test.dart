@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsi_mini_pos/core/utils/esc_pos_builder.dart';
@@ -102,5 +103,26 @@ void main() {
     expect(text, contains('TEST PRINT BERHASIL'));
     expect(text, contains('RPP02N'));
     expect(text, contains('58mm (32 kolom)'));
+  });
+
+  test('encodeRgbaToRaster emits valid GS v 0 header and monochrome bits', () {
+    // 8x1 row: 4 black opaque pixels, 2 white opaque pixels, 2 transparent pixels
+    final rgba = Uint8List.fromList([
+      0, 0, 0, 255,
+      0, 0, 0, 255,
+      0, 0, 0, 255,
+      0, 0, 0, 255,
+      255, 255, 255, 255,
+      255, 255, 255, 255,
+      0, 0, 0, 0,
+      0, 0, 0, 0,
+    ]);
+    final raster = EscPosBuilder.encodeRgbaToRaster(
+      rgba: rgba,
+      width: 8,
+      height: 1,
+    );
+    // GS v 0 m=0 xL=1 xH=0 yL=1 yH=0 + 1 data byte (0b11110000 = 0xF0)
+    expect(raster, [0x1D, 0x76, 0x30, 0x00, 1, 0, 1, 0, 0xF0]);
   });
 }

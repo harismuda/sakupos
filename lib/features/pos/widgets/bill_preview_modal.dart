@@ -134,7 +134,7 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
     });
     try {
       final items = await _itemsFuture;
-      final bytes = buildTransactionReceiptBytes(
+      final bytes = await buildTransactionReceiptBytesWithLogos(
         brand: brand,
         transaction: widget.transaction,
         items: items,

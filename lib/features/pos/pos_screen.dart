@@ -107,7 +107,7 @@ class PosScreen extends ConsumerWidget {
     try {
       final items =
           await ref.read(financeRepositoryProvider).getTransactionItems(tx.id);
-      final bytes = buildTransactionReceiptBytes(
+      final bytes = await buildTransactionReceiptBytesWithLogos(
         brand: brand,
         transaction: tx,
         items: items,
