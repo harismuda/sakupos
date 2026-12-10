@@ -23,7 +23,7 @@ Aplikasi kasir (**Point of Sale**) & manajemen toko (**CMS**) yang dirancang **1
 - **Wizard Onboarding 30 Detik:** Setup awal nama toko, PIN Admin 6 digit kustom, serta pilihan mulai dengan **Data Contoh UMKM** (bisa dihapus 1-klik kapan saja) atau katalog kosong.
 - **Opening & Blind Closing Shift Kasir:** Wajib buka shift dengan modal awal laci kasir sebelum transaksi, tutup shift secara *blind closing*, rekap otomatis **Z-Report** lengkap dengan perhitungan selisih kas (*pas/lebih/kurang*), dan riwayat shift tercatat di CMS.
 - **Pembayaran Cash & QRIS Offline:** Numpad layar sentuh + dukungan keyboard fisik desktop, pecahan cepat (`Uang Pas`, `Rp 10.000`, `Rp 20.000`, `Rp 50.000`, `Rp 100.000`), hitung kembalian otomatis, dan tampilan gambar QRIS merchant offline.
-- **Offline Preview Bill & Export PNG:** Pratinjau struk thermal (`58mm` / `80mm`) berlogo toko lengkap dengan alamat, nomor telepon, dan catatan footer, serta tombol **Simpan / Bagikan PNG** langsung dari perangkat tanpa butuh printer thermal.
+- **Cetak Struk Thermal ESC/POS (58mm/80mm) & Preview Bill PNG:** Cetak struk langsung **100% offline** ke printer thermal Bluetooth di **Android** maupun printer USB/Bluetooth/LAN di **Windows Desktop** (lengkap dengan **Test Print**, **Auto-Print setelah Bayar**, dan cetak ulang dari Riwayat), atau gunakan **Offline Preview Bill & Export PNG** (berlogo toko + watermark SakuPOS) jika tanpa printer.
 - **Manajemen Stok Atomik & Bundling:** Pemotongan stok produk satuan maupun komponen paket bundling secara atomik (*ACID transaction*) serta dukungan **Void Bill** (otorisasi PIN Admin + opsi kembalikan stok otomatis).
 - **Multi-Brand / White-Label & Template Struk:** Ubah logo, nama toko/aplikasi, tagline, prefix nomor nota, kustomisasi **Template Struk dengan Live Preview**, hingga pembuatan **Shortcut Beranda Android** memakai logo & nama usaha sendiri langsung dari menu Pengaturan.
 - **Keamanan PIN Persisten & Lapor Masalah In-App:** Proteksi *lockout* 5x salah PIN secara persisten untuk Login & Void Admin, sanitasi formula pada ekspor CSV, serta form **Laporkan Bug / Usul Fitur** langsung dari dalam aplikasi.
@@ -34,11 +34,26 @@ Aplikasi kasir (**Point of Sale**) & manajemen toko (**CMS**) yang dirancang **1
   - Catatan Pengeluaran Harian
   - Laporan Keuangan (omzet, pengeluaran, laba bersih, breakdown Cash/QRIS & Dine In/Online, **Riwayat Shift Kasir**, export CSV)
   - Manajemen **User & PIN** 6 digit (Admin & Staff)
-  - **Pengaturan** modular (Identitas & Logo Brand, Template Struk, **Mode Tampilan HP/Tablet**, Gambar QRIS, Backup/Restore `.sqlite`, Cek Update, Lapor Bug/Usul Fitur)
+  - **Pengaturan** modular (Identitas & Logo Brand, Template Struk, **Printer Thermal ESC/POS**, **Mode Tampilan HP/Tablet**, Gambar QRIS, Backup/Restore `.sqlite`, Cek Update, Lapor Bug/Usul Fitur)
 
 ## Akses Awal (Install Baru)
 
 Saat pertama kali dibuka, **Wizard Onboarding 30 Detik** akan memandu Anda mengatur nama usaha, membuat **PIN Admin 6 digit** sendiri, dan memilih data awal (data contoh atau kosong). Untuk database lama tanpa onboarding, kredensial default adalah Role `Admin` dengan PIN `123456`.
+
+## Cara Menghubungkan Printer Thermal (58mm / 80mm)
+
+### Android (HP / Tablet - Bluetooth)
+1. Nyalakan printer thermal Bluetooth lalu lakukan **pairing sekali** melalui **Pengaturan Bluetooth Android** (PIN bawaan printer umumnya `0000` atau `1234`).
+2. Buka **SakuPOS -> CMS Admin -> Pengaturan -> Printer Thermal (ESC/POS)** -> izinkan akses Bluetooth jika diminta, lalu daftar perangkat yang sudah ter-pair akan muncul otomatis.
+3. Ketuk nama printer untuk memilihnya, lalu tekan **Test Print** untuk memastikan hasil cetak rapi.
+4. *(Opsional)* Aktifkan **Auto-Print setelah Bayar** agar struk langsung tercetak otomatis setiap transaksi selesai.
+
+### Windows Desktop (Laptop / PC - USB, Bluetooth, atau LAN)
+1. Pastikan printer thermal sudah terpasang dan terbaca di **Windows Settings -> Bluetooth & devices -> Printers & scanners**.
+2. Buka **SakuPOS -> CMS Admin -> Pengaturan -> Printer Thermal (ESC/POS)** -> daftar printer Windows akan muncul otomatis.
+3. Pilih printer thermal Anda -> tekan **Test Print** -> siap digunakan untuk cetak struk langsung.
+
+> **Tips:** Lebar kertas cetak (`58mm` atau `80mm`) otomatis mengikuti pilihan di **Pengaturan -> Template Struk & Preview Bill**. Jika tidak memakai printer thermal (atau di versi Web), gunakan tombol **Preview Bill -> Simpan / Bagikan PNG**.
 
 ## Unduh Rilis Siap Pakai
 
