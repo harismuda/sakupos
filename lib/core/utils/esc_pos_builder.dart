@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
 
 import '../../data/db/app_database.dart';
 import '../../data/repositories/backup_repository.dart';
 import 'currency_formatter.dart';
+import 'platform_file.dart';
 
 String _formatReceiptDateTime(DateTime dt) {
   final d = dt.day.toString().padLeft(2, '0');
@@ -123,12 +127,141 @@ class EscPosBuilder {
     }
   }
 
-  /// Partial cut (`GS V 66 3`). Printers without an auto-cutter safely ignore it.
+  /// Partial cut (`GS V 66 0`). Printers without an auto-cutter safely ignore it.
   void cut() {
-    _buffer.add(const [_gs, 0x56, 0x42, 0x03]);
+    _buffer.add(const [_gs, 0x56, 0x42, 0x00]);
+  }
+
+  /// Appends pre-encoded `GS v 0` raster bitmap bytes.
+  void rawBytes(Uint8List bytes) {
+    _buffer.add(bytes);
+  }
+
+  /// Encodes RGBA8888 pixels into an ESC/POS `GS v 0` monochrome raster image.
+  /// Transparent pixels are composited onto white so PNG logos print cleanly.
+  static Uint8List encodeRgbaToRaster({
+    required Uint8List rgba,
+    required int width,
+    required int height,
+    int threshold = 160,
+  }) {
+    final widthBytes = (width + 7) ~/ 8;
+    final out = BytesBuilder(copy: false);
+    out.add([
+      _gs,
+      0x76,
+      0x30,
+      0x00,
+      widthBytes & 0xFF,
+      (widthBytes >> 8) & 0xFF,
+      height & 0xFF,
+      (height >> 8) & 0xFF,
+    ]);
+    for (var y = 0; y < height; y++) {
+      for (var bx = 0; bx < widthBytes; bx++) {
+        var byteVal = 0;
+        for (var bit = 0; bit < 8; bit++) {
+          final x = bx * 8 + bit;
+          if (x >= width) continue;
+          final idx = (y * width + x) * 4;
+          if (idx + 3 >= rgba.length) continue;
+          final r = rgba[idx];
+          final g = rgba[idx + 1];
+          final b = rgba[idx + 2];
+          final a = rgba[idx + 3];
+          // Alpha-composite onto white (255)
+          final alpha = a / 255.0;
+          final cr = (r * alpha + 255.0 * (1.0 - alpha));
+          final cg = (g * alpha + 255.0 * (1.0 - alpha));
+          final cb = (b * alpha + 255.0 * (1.0 - alpha));
+          final lum = (0.299 * cr + 0.587 * cg + 0.114 * cb);
+          if (lum < threshold) {
+            byteVal |= (0x80 >> bit);
+          }
+        }
+        out.addByte(byteVal);
+      }
+    }
+    return out.toBytes();
   }
 
   Uint8List build() => _buffer.toBytes();
+}
+
+/// Decodes a PNG/JPEG/WebP image into ESC/POS `GS v 0` monochrome raster bytes.
+Future<Uint8List?> decodeImageBytesToEscPosRaster(
+  Uint8List imageBytes, {
+  required int targetWidth,
+}) async {
+  try {
+    final codec = await ui.instantiateImageCodec(
+      imageBytes,
+      targetWidth: targetWidth,
+    );
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final w = image.width;
+    final h = image.height;
+    image.dispose();
+    codec.dispose();
+    if (byteData == null || w <= 0 || h <= 0) return null;
+    return EscPosBuilder.encodeRgbaToRaster(
+      rgba: byteData.buffer.asUint8List(),
+      width: w,
+      height: h,
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Loads brand logo (if enabled) and SakuPOS watermark icon, then builds
+/// complete ESC/POS receipt bytes including monochrome raster logos.
+Future<Uint8List> buildTransactionReceiptBytesWithLogos({
+  required BrandSettings brand,
+  required Transaction transaction,
+  required List<TransactionItem> items,
+}) async {
+  Uint8List? brandRaster;
+  Uint8List? watermarkRaster;
+
+  if (brand.billShowLogo) {
+    final logoWidth = brand.billPaperWidth == '80mm' ? 200 : 144;
+    Uint8List? rawLogoBytes;
+    if (brand.hasCustomLogo) {
+      try {
+        rawLogoBytes = await readFileBytesFromPath(brand.logoPath);
+      } catch (_) {}
+    } else if (brand.usesDefaultSeporsiLogo) {
+      try {
+        final data = await rootBundle.load('assets/images/sakupos_icon.png');
+        rawLogoBytes = data.buffer.asUint8List();
+      } catch (_) {}
+    }
+    if (rawLogoBytes != null && rawLogoBytes.isNotEmpty) {
+      brandRaster = await decodeImageBytesToEscPosRaster(
+        rawLogoBytes,
+        targetWidth: logoWidth,
+      );
+    }
+  }
+
+  try {
+    final wmData = await rootBundle.load('assets/images/sakupos_icon.png');
+    watermarkRaster = await decodeImageBytesToEscPosRaster(
+      wmData.buffer.asUint8List(),
+      targetWidth: 48,
+    );
+  } catch (_) {}
+
+  return buildTransactionReceiptBytes(
+    brand: brand,
+    transaction: transaction,
+    items: items,
+    brandLogoRaster: brandRaster,
+    watermarkLogoRaster: watermarkRaster,
+  );
 }
 
 /// Builds ESC/POS bytes for a full customer receipt using [brand] settings.
@@ -136,12 +269,18 @@ Uint8List buildTransactionReceiptBytes({
   required BrandSettings brand,
   required Transaction transaction,
   required List<TransactionItem> items,
+  Uint8List? brandLogoRaster,
+  Uint8List? watermarkLogoRaster,
 }) {
   final b = EscPosBuilder(paperWidth: brand.billPaperWidth);
   b.init();
 
   // Header
   b.align(1);
+  if (brandLogoRaster != null && brandLogoRaster.isNotEmpty) {
+    b.rawBytes(brandLogoRaster);
+    b.feed(1);
+  }
   b.bold(true);
   b.doubleSize(true);
   b.line(brand.storeName.toUpperCase(), wrapWidth: b.maxCols ~/ 2);
@@ -218,8 +357,12 @@ Uint8List buildTransactionReceiptBytes({
   } else {
     b.line('Terima kasih!');
   }
+  b.feed(1);
+  if (watermarkLogoRaster != null && watermarkLogoRaster.isNotEmpty) {
+    b.rawBytes(watermarkLogoRaster);
+  }
   b.line('Powered by SakuPOS');
-  b.feed(4);
+  b.feed(2);
   b.cut();
   return b.build();
 }
@@ -246,7 +389,7 @@ Uint8List buildTestPrintBytes({
   b.divider('=');
   b.align(1);
   b.line('SakuPOS siap mencetak struk.');
-  b.feed(4);
+  b.feed(2);
   b.cut();
   return b.build();
 }
