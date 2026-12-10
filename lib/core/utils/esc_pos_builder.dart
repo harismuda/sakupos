@@ -123,9 +123,9 @@ class EscPosBuilder {
     }
   }
 
-  /// Partial cut (`GS V 66 3`). Printers without an auto-cutter safely ignore it.
+  /// Partial cut (`GS V 66 0`). Printers without an auto-cutter safely ignore it.
   void cut() {
-    _buffer.add(const [_gs, 0x56, 0x42, 0x03]);
+    _buffer.add(const [_gs, 0x56, 0x42, 0x00]);
   }
 
   Uint8List build() => _buffer.toBytes();
@@ -218,8 +218,9 @@ Uint8List buildTransactionReceiptBytes({
   } else {
     b.line('Terima kasih!');
   }
+  b.feed(1);
   b.line('Powered by SakuPOS');
-  b.feed(4);
+  b.feed(2);
   b.cut();
   return b.build();
 }
@@ -246,7 +247,7 @@ Uint8List buildTestPrintBytes({
   b.divider('=');
   b.align(1);
   b.line('SakuPOS siap mencetak struk.');
-  b.feed(4);
+  b.feed(2);
   b.cut();
   return b.build();
 }

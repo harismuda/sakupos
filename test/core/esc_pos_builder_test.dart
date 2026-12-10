@@ -63,9 +63,9 @@ void main() {
       items: items,
     );
 
-    // Starts with ESC @ (init) and ends with GS V B 3 (partial cut)
+    // Starts with ESC @ (init) and ends with GS V B 0 (partial cut)
     expect(bytes58.sublist(0, 2), [0x1B, 0x40]);
-    expect(bytes58.sublist(bytes58.length - 4), [0x1D, 0x56, 0x42, 0x03]);
+    expect(bytes58.sublist(bytes58.length - 4), [0x1D, 0x56, 0x42, 0x00]);
 
     final text58 = ascii.decode(bytes58, allowInvalid: true);
     expect(text58, contains('KEDAI SAKU'));
