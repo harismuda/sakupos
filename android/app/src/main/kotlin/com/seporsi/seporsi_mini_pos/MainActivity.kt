@@ -1,7 +1,11 @@
 package com.seporsi.seporsi_mini_pos
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -9,8 +13,12 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.DisplayMetrics
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -19,17 +27,21 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
 
 class MainActivity : FlutterActivity() {
     companion object {
         private const val UPDATER_CHANNEL = "com.seporsi.seporsi_mini_pos/updater"
+        private const val PRINTER_CHANNEL = "com.seporsi.seporsi_mini_pos/printer"
         private const val PREFS_NAME = "sakupos_prefs"
         private const val KEY_DISPLAY_MODE = "display_mode"
         private const val PHONE_MAX_SHORTEST_SIDE_DP = 500f
         private const val PHONE_MAX_LONGEST_SIDE_DP = 960f
         private const val PHONE_MIN_ASPECT_RATIO = 1.72f
+        private const val REQ_BT_CONNECT = 4102
+        private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     }
 
     private fun getFullDisplayMetrics(): Triple<Float, Float, Float>? {
@@ -224,5 +236,140 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            PRINTER_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getBondedDevices" -> handleGetBondedDevices(result)
+                "printBytes" -> {
+                    val address = call.argument<String>("address")?.trim().orEmpty()
+                    val bytes = call.argument<ByteArray>("bytes")
+                    if (address.isEmpty() || bytes == null || bytes.isEmpty()) {
+                        result.error(
+                            "INVALID_ARGS",
+                            "Alamat printer atau data struk tidak valid.",
+                            null,
+                        )
+                        return@setMethodCallHandler
+                    }
+                    handlePrintBytes(address, bytes, result)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun ensureBluetoothConnectPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        val granted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.BLUETOOTH_CONNECT,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.BLUETOOTH_CONNECT),
+                REQ_BT_CONNECT,
+            )
+            return false
+        }
+        return true
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun handleGetBondedDevices(result: MethodChannel.Result) {
+        if (!ensureBluetoothConnectPermission()) {
+            result.error(
+                "PERMISSION_REQUIRED",
+                "Izin Bluetooth diperlukan. Silakan izinkan lalu tekan Muat Ulang.",
+                null,
+            )
+            return
+        }
+        val btManager = getSystemService(BluetoothManager::class.java)
+        val adapter = btManager?.adapter
+        if (adapter == null) {
+            result.error("NO_BLUETOOTH", "Perangkat ini tidak mendukung Bluetooth.", null)
+            return
+        }
+        if (!adapter.isEnabled) {
+            result.error(
+                "BLUETOOTH_OFF",
+                "Bluetooth nonaktif. Aktifkan Bluetooth terlebih dahulu.",
+                null,
+            )
+            return
+        }
+        val devices = adapter.bondedDevices.orEmpty()
+            .sortedBy { it.name ?: it.address }
+            .map { device ->
+                mapOf(
+                    "name" to (device.name ?: "Printer Bluetooth"),
+                    "address" to device.address,
+                )
+            }
+        result.success(devices)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun handlePrintBytes(
+        address: String,
+        bytes: ByteArray,
+        result: MethodChannel.Result,
+    ) {
+        if (!ensureBluetoothConnectPermission()) {
+            result.error(
+                "PERMISSION_REQUIRED",
+                "Izin Bluetooth diperlukan untuk mencetak struk.",
+                null,
+            )
+            return
+        }
+        val btManager = getSystemService(BluetoothManager::class.java)
+        val adapter = btManager?.adapter
+        if (adapter == null) {
+            result.error("NO_BLUETOOTH", "Perangkat ini tidak mendukung Bluetooth.", null)
+            return
+        }
+        if (!adapter.isEnabled) {
+            result.error(
+                "BLUETOOTH_OFF",
+                "Bluetooth nonaktif. Aktifkan Bluetooth lalu coba cetak lagi.",
+                null,
+            )
+            return
+        }
+
+        val mainHandler = Handler(Looper.getMainLooper())
+        Thread {
+            var socket: android.bluetooth.BluetoothSocket? = null
+            try {
+                val device = adapter.getRemoteDevice(address)
+                socket = device.createRfcommSocketToServiceRecord(SPP_UUID)
+                adapter.cancelDiscovery()
+                socket.connect()
+                val out = socket.outputStream
+                out.write(bytes)
+                out.flush()
+                // Allow thermal printer buffer to drain before closing RFCOMM socket.
+                Thread.sleep(250)
+                mainHandler.post { result.success("ok") }
+            } catch (e: Exception) {
+                mainHandler.post {
+                    result.error(
+                        "PRINT_ERROR",
+                        "Gagal terhubung ke printer ($address). Pastikan printer menyala dan dalam jangkauan.",
+                        e.message,
+                    )
+                }
+            } finally {
+                try {
+                    socket?.close()
+                } catch (_: Exception) {
+                }
+            }
+        }.start()
     }
 }
