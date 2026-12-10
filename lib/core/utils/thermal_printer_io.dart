@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 const MethodChannel _printerChannel =
     MethodChannel('com.seporsi.seporsi_mini_pos/printer');
 
-/// True on Android devices where Bluetooth Classic SPP printing is available.
-bool get supportsBluetoothThermalPrinter => Platform.isAndroid;
+/// True on Android (Bluetooth Classic SPP) and Windows Desktop (Win32 RAW
+/// Spooler for USB, Bluetooth, or LAN thermal printers).
+bool get supportsBluetoothThermalPrinter =>
+    Platform.isAndroid || Platform.isWindows;
 
 class BluetoothPrinterDevice {
   const BluetoothPrinterDevice({
@@ -26,11 +28,11 @@ class ThermalPrinterException implements Exception {
   String toString() => message;
 }
 
-/// Lists paired (bonded) Bluetooth devices from Android Bluetooth settings.
+/// Lists paired Bluetooth printers (Android) or installed Windows printers.
 Future<List<BluetoothPrinterDevice>> getPairedBluetoothPrinters() async {
-  if (!Platform.isAndroid) {
+  if (!supportsBluetoothThermalPrinter) {
     throw const ThermalPrinterException(
-      'Cetak printer thermal Bluetooth hanya tersedia di perangkat Android.',
+      'Cetak printer thermal langsung hanya tersedia di Android & Windows.',
     );
   }
   try {
@@ -52,14 +54,14 @@ Future<List<BluetoothPrinterDevice>> getPairedBluetoothPrinters() async {
   }
 }
 
-/// Sends raw ESC/POS [bytes] to the paired Bluetooth printer at [address].
+/// Sends raw ESC/POS [bytes] to the selected printer at [address].
 Future<void> printEscPosBytes({
   required String address,
   required Uint8List bytes,
 }) async {
-  if (!Platform.isAndroid) {
+  if (!supportsBluetoothThermalPrinter) {
     throw const ThermalPrinterException(
-      'Cetak printer thermal Bluetooth hanya tersedia di perangkat Android.',
+      'Cetak printer thermal langsung hanya tersedia di Android & Windows.',
     );
   }
   if (address.trim().isEmpty) {

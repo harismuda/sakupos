@@ -519,12 +519,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.print,
                     iconBg: AppColors.brandAccentSoft,
                     iconColor: AppColors.brandAccent,
-                    title: 'Printer Thermal Bluetooth',
+                    title: 'Printer Thermal (ESC/POS)',
                     subtitle: printer.hasPrinter
-                        ? '${printer.printerName} (${printer.printerAddress}) • Auto-print ${printer.autoPrint ? 'aktif' : 'nonaktif'}'
+                        ? '${printer.printerName} • Auto-print ${printer.autoPrint ? 'aktif' : 'nonaktif'}'
                         : (supportsBluetoothThermalPrinter
-                            ? 'Belum ada printer Bluetooth dipilih (ESC/POS 58mm / 80mm).'
-                            : 'Cetak langsung tersedia di Android (fallback ke Preview Bill / PNG di platform ini).'),
+                            ? 'Belum ada printer dipilih (Bluetooth Android / USB & Bluetooth Windows, 58mm / 80mm).'
+                            : 'Cetak langsung tersedia di Android & Windows (fallback ke Preview Bill / PNG di Web).'),
                     badge: StatusPill(
                       label: printer.hasPrinter ? 'Terhubung' : 'Belum Atur',
                       tone: printer.hasPrinter
@@ -2205,7 +2205,7 @@ class _PrinterSettingsDialogState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Printer Thermal Bluetooth',
+                        Text('Printer Thermal (ESC/POS)',
                             style: AppTextStyles.h2),
                         Text(
                           'ESC/POS ${brand.billPaperWidth} - mengikuti lebar kertas Template Struk.',
@@ -2237,7 +2237,7 @@ class _PrinterSettingsDialogState
                     ),
                   ),
                   child: Text(
-                    'Cetak langsung via Bluetooth thermal tersedia di aplikasi Android. Pada Web & Windows Desktop, gunakan tombol Preview Bill / Simpan PNG.',
+                    'Cetak langsung ESC/POS tersedia di aplikasi Android & Windows Desktop. Pada Web, gunakan tombol Preview Bill / Simpan PNG.',
                     style: AppTextStyles.caption.copyWith(color: AppColors.info),
                   ),
                 )
@@ -2331,7 +2331,7 @@ class _PrinterSettingsDialogState
                   children: [
                     Expanded(
                       child: Text(
-                        'Perangkat Bluetooth Ter-pair',
+                        'Daftar Printer Tersedia',
                         style: AppTextStyles.bodySemiBold,
                       ),
                     ),
