@@ -40,6 +40,21 @@ Aplikasi kasir (**Point of Sale**) & manajemen toko (**CMS**) yang dirancang **1
 
 Saat pertama kali dibuka, **Wizard Onboarding 30 Detik** akan memandu Anda mengatur nama usaha, membuat **PIN Admin 6 digit** sendiri, dan memilih data awal (data contoh atau kosong). Untuk database lama tanpa onboarding, kredensial default adalah Role `Admin` dengan PIN `123456`.
 
+## Cara Menghubungkan Printer Thermal (58mm / 80mm)
+
+### Android (HP / Tablet - Bluetooth)
+1. Nyalakan printer thermal Bluetooth lalu lakukan **pairing sekali** melalui **Pengaturan Bluetooth Android** (PIN bawaan printer umumnya `0000` atau `1234`).
+2. Buka **SakuPOS -> CMS Admin -> Pengaturan -> Printer Thermal (ESC/POS)** -> izinkan akses Bluetooth jika diminta, lalu daftar perangkat yang sudah ter-pair akan muncul otomatis.
+3. Ketuk nama printer untuk memilihnya, lalu tekan **Test Print** untuk memastikan hasil cetak rapi.
+4. *(Opsional)* Aktifkan **Auto-Print setelah Bayar** agar struk langsung tercetak otomatis setiap transaksi selesai.
+
+### Windows Desktop (Laptop / PC - USB, Bluetooth, atau LAN)
+1. Pastikan printer thermal sudah terpasang dan terbaca di **Windows Settings -> Bluetooth & devices -> Printers & scanners**.
+2. Buka **SakuPOS -> CMS Admin -> Pengaturan -> Printer Thermal (ESC/POS)** -> daftar printer Windows akan muncul otomatis.
+3. Pilih printer thermal Anda -> tekan **Test Print** -> siap digunakan untuk cetak struk langsung.
+
+> **Tips:** Lebar kertas cetak (`58mm` atau `80mm`) otomatis mengikuti pilihan di **Pengaturan -> Template Struk & Preview Bill**. Jika tidak memakai printer thermal (atau di versi Web), gunakan tombol **Preview Bill -> Simpan / Bagikan PNG**.
+
 ## Unduh Rilis Siap Pakai
 
 Rilis resmi **Android APK** & **Windows Desktop (.zip)** tersedia di:
