@@ -12,6 +12,7 @@ import '../../../core/widgets/order_type_toggle.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/repositories/catalog_repository.dart';
+import '../../../data/repositories/saved_order_repository.dart';
 import '../../auth/auth_controller.dart';
 import '../pos_controller.dart';
 import 'saved_orders_modal.dart';
@@ -120,6 +121,10 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     final discounts = ref.watch(roleDiscountsProvider).value ?? const [];
     final products =
         ref.watch(activeProductsProvider).value ?? const <ProductWithCategory>[];
+    final bundles =
+        ref.watch(activeBundlesProvider).value ?? const <BundleWithComponents>[];
+    final savedOrders =
+        ref.watch(savedOrdersProvider).value ?? const <SavedOrderWithItems>[];
     final liveStockMap = {
       for (final p in products) p.product.id: p.product.stock,
     };
@@ -228,35 +233,164 @@ class _CartPanelState extends ConsumerState<CartPanel> {
           Expanded(
             child: posState.items.isEmpty
                 ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(28),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(14),
+                          if (savedOrders.isNotEmpty) ...[
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.brandAccentSoft,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: AppColors.brandAccent
+                                      .withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const FaIcon(
+                                        FontAwesomeIcons.bookmark,
+                                        size: 14,
+                                        color: AppColors.brandAccent,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Pesanan Tersimpan (${savedOrders.length})',
+                                          style: AppTextStyles.bodySemiBold
+                                              .copyWith(
+                                            color: AppColors.brandAccent,
+                                          ),
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            showSavedOrdersModal(context),
+                                        style: TextButton.styleFrom(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: const Text('Lihat Semua'),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ...savedOrders.take(3).map((saved) {
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 6),
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(10),
+                                        onTap: () {
+                                          ref
+                                              .read(posControllerProvider
+                                                  .notifier)
+                                              .loadSavedOrder(
+                                                saved,
+                                                catalogProducts: products,
+                                                catalogBundles: bundles,
+                                              );
+                                          showAppToast(
+                                            context,
+                                            message:
+                                                'Pesanan "${saved.order.label}" dimuat ke keranjang.',
+                                            tone: AppToastTone.success,
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surface,
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: AppColors.border,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      saved.order.label,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: AppTextStyles
+                                                          .bodySemiBold,
+                                                    ),
+                                                    Text(
+                                                      '${saved.totalQty} item • ${saved.order.orderType == 'online' ? 'Online' : 'Dine In'}',
+                                                      style:
+                                                          AppTextStyles.caption,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                formatRupiah(saved.totalAmount),
+                                                style: AppTextStyles
+                                                    .bodySemiBold
+                                                    .copyWith(
+                                                  color: AppColors.brandPrimary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ],
+                              ),
                             ),
-                            alignment: Alignment.center,
-                            child: const FaIcon(
-                              FontAwesomeIcons.receipt,
-                              size: 22,
-                              color: AppColors.textMuted,
+                            const SizedBox(height: 18),
+                          ],
+                          Center(
+                            child: Container(
+                              width: 52,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceSubtle,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              alignment: Alignment.center,
+                              child: const FaIcon(
+                                FontAwesomeIcons.receipt,
+                                size: 22,
+                                color: AppColors.textMuted,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
                           Text(
                             'Keranjang masih kosong',
+                            textAlign: TextAlign.center,
                             style: AppTextStyles.h3.copyWith(
                               color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Ketuk menu atau paket bundling di sebelah kiri untuk mulai transaksi.',
+                            'Ketuk menu atau paket bundling untuk mulai transaksi.',
                             textAlign: TextAlign.center,
                             style: AppTextStyles.caption,
                           ),
