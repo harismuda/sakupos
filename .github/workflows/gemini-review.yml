@@ -1,0 +1,145 @@
+name: Gemini PR Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: gemini-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  gemini-review:
+    name: AI Code Review (Gemini Free API)
+    if: >
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       contains(github.event.comment.body, '/gemini review'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check GEMINI_API_KEY availability
+        id: check_key
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GEMINI_API_KEY belum diset di Actions Secrets (atau PR berasal dari fork). Melewati Gemini PR Review."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch PR diff and post Gemini review
+        if: steps.check_key.outputs.available == 'true'
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import urllib.request
+          import urllib.error
+
+          repo = os.environ["REPO"]
+          pr_number = os.environ["PR_NUMBER"]
+          gh_token = os.environ["GH_TOKEN"]
+          gemini_key = os.environ["GEMINI_API_KEY"]
+
+          def gh_request(url, accept="application/vnd.github+json", data=None):
+              req = urllib.request.Request(url, data=data)
+              req.add_header("Authorization", f"Bearer {gh_token}")
+              req.add_header("Accept", accept)
+              req.add_header("X-GitHub-Api-Version", "2022-11-28")
+              if data is not None:
+                  req.add_header("Content-Type", "application/json")
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return resp.read().decode("utf-8", errors="replace")
+
+          pr_meta = json.loads(gh_request(f"https://api.github.com/repos/{repo}/pulls/{pr_number}"))
+          pr_title = pr_meta.get("title", "")
+          pr_body = pr_meta.get("body") or ""
+          diff_text = gh_request(
+              f"https://api.github.com/repos/{repo}/pulls/{pr_number}",
+              accept="application/vnd.github.v3.diff",
+          )
+
+          # Trim very large generated diffs (e.g. *.g.dart) to stay well within free-tier limits
+          max_chars = 55000
+          if len(diff_text) > max_chars:
+              diff_text = diff_text[:max_chars] + "\n\n... [diff dipotong karena terlalu panjang] ..."
+
+          prompt = f"""Kamu adalah Senior Flutter & SQLite Code Reviewer untuk proyek SakuPOS (Mini POS & CMS 100% offline-first).
+          Review Pull Request berikut dalam Bahasa Indonesia yang ringkas, teknis, dan langsung ke inti.
+
+          Aturan penting SakuPOS yang wajib dicek:
+          1. Nominal uang wajib `int` (Rupiah), jangan `double`.
+          2. Aplikasi wajib 100% offline-first (tidak boleh gagal saat offline).
+          3. UI wajib responsif tanpa RenderFlex overflow di HP Portrait (360x800) maupun Tablet Landscape (893x533 & 1280x800).
+          4. Migrasi Drift SQLite wajib backward-compatible tanpa merusak database UMKM lama.
+          5. Operasi stok/transaksi wajib atomik (ACID).
+
+          Format jawaban:
+          ### Ringkasan PR
+          (2-3 kalimat)
+
+          ### Temuan & Saran
+          - Sebutkan bug potensial, edge case, atau masalah keamanan/UI (sertakan nama file). Jika sudah bersih, tulis "Tidak ada temuan kritis."
+
+          ### Status
+          (LGTM / Perlu Perbaikan Kecil / Perlu Revisi)
+
+          Judul PR: {pr_title}
+          Deskripsi PR: {pr_body}
+
+          Diff:
+          ```diff
+          {diff_text}
+          ```
+          """
+
+          gemini_url = (
+              "https://generativelanguage.googleapis.com/v1beta/models/"
+              f"gemini-2.5-flash:generateContent?key={gemini_key}"
+          )
+          payload = json.dumps({
+              "contents": [{"parts": [{"text": prompt}]}],
+              "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1500},
+          }).encode("utf-8")
+
+          req = urllib.request.Request(gemini_url, data=payload)
+          req.add_header("Content-Type", "application/json")
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              result = json.loads(resp.read().decode("utf-8"))
+
+          candidates = result.get("candidates") or []
+          review_text = ""
+          if candidates:
+              parts = candidates[0].get("content", {}).get("parts", [])
+              review_text = "".join(p.get("text", "") for p in parts).strip()
+
+          if not review_text:
+              review_text = "Gemini tidak mengembalikan komentar review untuk PR ini."
+
+          comment_body = json.dumps({
+              "body": f"## 🤖 Gemini Code Review (`gemini-2.5-flash`)\n\n{review_text}"
+          }).encode("utf-8")
+
+          gh_request(
+              f"https://api.github.com/repos/{repo}/issues/{pr_number}/comments",
+              data=comment_body,
+          )
+          print("Posted Gemini PR review comment successfully.")
+          EOF
