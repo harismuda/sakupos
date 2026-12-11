@@ -765,8 +765,16 @@ class _CartPanelState extends ConsumerState<CartPanel> {
 
                 // Save Order (Open Bill) button - saves without deducting stock
                 if (posState.isEditingSavedOrder) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.brandAccentSoft,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: Row(
                       children: [
                         const FaIcon(
@@ -782,6 +790,33 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.captionMedium.copyWith(
                               color: AppColors.brandAccent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(6),
+                          onTap: () {
+                            _customValueController.clear();
+                            setState(() => _showCustomDiscount = false);
+                            ref.read(posControllerProvider.notifier).clearCart();
+                            showAppToast(
+                              context,
+                              message: 'Keluar dari pesanan tersimpan.',
+                              tone: AppToastTone.info,
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              'Keluar',
+                              style: AppTextStyles.captionMedium.copyWith(
+                                color: AppColors.danger,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
