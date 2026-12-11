@@ -142,3 +142,27 @@ class CashierShifts extends Table {
   IntColumn get cashDifference => integer().nullable()();
   TextColumn get closingNote => text().withDefault(const Constant(''))();
 }
+
+class SavedOrders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get label => text()();
+  TextColumn get orderType => text()(); // 'dine_in' | 'online'
+  TextColumn get discountType => text().withDefault(const Constant('none'))();
+  IntColumn get discountValue => integer().withDefault(const Constant(0))();
+  TextColumn get discountPresetName => text().withDefault(const Constant(''))();
+  IntColumn get userId => integer()();
+  TextColumn get cashierName => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+class SavedOrderItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get savedOrderId =>
+      integer().references(SavedOrders, #id, onDelete: KeyAction.cascade)();
+  TextColumn get itemType => text()(); // 'product' | 'bundle'
+  IntColumn get refId => integer()();
+  TextColumn get itemName => text()();
+  IntColumn get unitPrice => integer()();
+  IntColumn get qty => integer()();
+}

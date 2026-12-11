@@ -14,17 +14,20 @@ import '../../../core/widgets/touch_button.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../../auth/auth_controller.dart';
 import '../pos_controller.dart';
+import 'saved_orders_modal.dart';
 
 class CartPanel extends ConsumerStatefulWidget {
   const CartPanel({
     super.key,
     required this.onPayCash,
     required this.onPayQris,
+    this.onSaved,
     this.isBottomSheet = false,
   });
 
   final VoidCallback onPayCash;
   final VoidCallback onPayQris;
+  final VoidCallback? onSaved;
   final bool isBottomSheet;
 
   @override
@@ -49,6 +52,42 @@ class _CartPanelState extends ConsumerState<CartPanel> {
       tone: AppToastTone.warning,
       duration: const Duration(seconds: 3),
     );
+  }
+
+  Future<void> _handleSaveOrder() async {
+    final posState = ref.read(posControllerProvider);
+    final session = ref.read(authControllerProvider).session;
+    if (posState.items.isEmpty || session == null) return;
+
+    final label = await showSaveOrderLabelDialog(
+      context,
+      initialLabel: posState.activeSavedOrderLabel ?? '',
+      isUpdating: posState.isEditingSavedOrder,
+    );
+    if (label == null || !mounted) return;
+
+    try {
+      final saved = await ref.read(posControllerProvider.notifier).saveCurrentOrder(
+            session: session,
+            label: label,
+          );
+      if (!mounted) return;
+      _customValueController.clear();
+      setState(() => _showCustomDiscount = false);
+      widget.onSaved?.call();
+      showAppToast(
+        context,
+        message: 'Pesanan "${saved.label}" disimpan.',
+        tone: AppToastTone.success,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      showAppToast(
+        context,
+        message: 'Gagal menyimpan pesanan: $e',
+        tone: AppToastTone.error,
+      );
+    }
   }
 
   Future<void> _confirmClearCart() async {
@@ -588,9 +627,47 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                   ],
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
-                // Checkout Buttons (Cash & QRIS) — disabled when cart empty or discount invalid
+                // Save Order (Open Bill) button - saves without deducting stock
+                if (posState.isEditingSavedOrder) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.bookmark,
+                          size: 12,
+                          color: AppColors.brandAccent,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Mengedit: ${posState.activeSavedOrderLabel}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.captionMedium.copyWith(
+                              color: AppColors.brandAccent,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                TouchButton(
+                  label: posState.isEditingSavedOrder
+                      ? 'Update Pesanan'
+                      : 'Simpan Pesanan',
+                  icon: FontAwesomeIcons.bookmark,
+                  variant: TouchButtonVariant.outline,
+                  minHeight: 42,
+                  expanded: true,
+                  onPressed: posState.canCheckout ? _handleSaveOrder : null,
+                ),
+                const SizedBox(height: 10),
+
+                // Checkout Buttons (Cash & QRIS) - disabled when cart empty or discount invalid
                 Row(
                   children: [
                     Expanded(

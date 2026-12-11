@@ -185,6 +185,9 @@ class PosScreen extends ConsumerWidget {
                         if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
                       },
                     ),
+                    onSaved: () {
+                      if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                    },
                   ),
                 ),
               ],

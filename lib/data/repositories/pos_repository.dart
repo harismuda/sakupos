@@ -96,6 +96,7 @@ class PosRepository {
     String discountType = 'none', // 'none' | 'percent' | 'fixed'
     int discountValue = 0,
     required int cashReceived,
+    int? savedOrderId,
     DateTime? timestamp,
   }) async {
     if (items.isEmpty) {
@@ -250,6 +251,13 @@ class PosRepository {
             updatedAt: Value(now),
           ),
         );
+      }
+
+      // 7. If paying a previously saved order, remove it atomically.
+      if (savedOrderId != null) {
+        await (_db.delete(_db.savedOrders)
+              ..where((o) => o.id.equals(savedOrderId)))
+            .go();
       }
 
       return (_db.select(_db.transactions)..where((t) => t.id.equals(txId)))
