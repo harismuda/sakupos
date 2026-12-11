@@ -110,9 +110,37 @@ jobs:
           ```
           """
 
+          # Auto-select an available Gemini Flash model supporting generateContent
+          models_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={gemini_key}"
+          selected_model = "models/gemini-2.5-flash"
+          try:
+              with urllib.request.urlopen(models_url, timeout=20) as resp:
+                  models_data = json.loads(resp.read().decode("utf-8"))
+              available = [
+                  m["name"]
+                  for m in models_data.get("models", [])
+                  if "generateContent" in m.get("supportedGenerationMethods", [])
+              ]
+              preferred = [
+                  "models/gemini-2.5-flash",
+                  "models/gemini-2.5-flash-lite",
+                  "models/gemini-2.0-flash",
+                  "models/gemini-1.5-flash",
+              ]
+              picked = next((p for p in preferred if p in available), None)
+              if not picked:
+                  picked = next((m for m in available if "flash" in m.lower()), None)
+              if not picked and available:
+                  picked = available[0]
+              if picked:
+                  selected_model = picked
+          except Exception as e:
+              print(f"Warning: could not list models ({e}), falling back to {selected_model}")
+
+          print(f"Using Gemini model: {selected_model}")
           gemini_url = (
-              "https://generativelanguage.googleapis.com/v1beta/models/"
-              f"gemini-2.5-flash:generateContent?key={gemini_key}"
+              f"https://generativelanguage.googleapis.com/v1beta/{selected_model}"
+              f":generateContent?key={gemini_key}"
           )
           payload = json.dumps({
               "contents": [{"parts": [{"text": prompt}]}],
@@ -121,8 +149,13 @@ jobs:
 
           req = urllib.request.Request(gemini_url, data=payload)
           req.add_header("Content-Type", "application/json")
-          with urllib.request.urlopen(req, timeout=60) as resp:
-              result = json.loads(resp.read().decode("utf-8"))
+          try:
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  result = json.loads(resp.read().decode("utf-8"))
+          except urllib.error.HTTPError as e:
+              err_body = e.read().decode("utf-8", errors="replace")
+              print(f"Gemini API HTTP {e.code}: {err_body}")
+              raise
 
           candidates = result.get("candidates") or []
           review_text = ""
@@ -133,8 +166,9 @@ jobs:
           if not review_text:
               review_text = "Gemini tidak mengembalikan komentar review untuk PR ini."
 
+          model_label = selected_model.replace("models/", "")
           comment_body = json.dumps({
-              "body": f"## 🤖 Gemini Code Review (`gemini-2.5-flash`)\n\n{review_text}"
+              "body": f"## 🤖 Gemini Code Review (`{model_label}`)\n\n{review_text}"
           }).encode("utf-8")
 
           gh_request(
