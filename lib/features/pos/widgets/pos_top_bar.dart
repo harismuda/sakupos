@@ -12,9 +12,11 @@ import '../../../core/widgets/donation_modal.dart';
 import '../../../core/widgets/seporsi_logo.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
+import '../../../data/repositories/saved_order_repository.dart';
 import '../../../data/repositories/shift_repository.dart';
 import '../../auth/auth_controller.dart';
 import '../pos_controller.dart';
+import 'saved_orders_modal.dart';
 import 'shift_modals.dart';
 import 'today_history_modal.dart';
 
@@ -46,6 +48,7 @@ class PosTopBar extends ConsumerWidget {
     final session = ref.watch(authControllerProvider).session;
     final posState = ref.watch(posControllerProvider);
     final activeShift = ref.watch(activeShiftProvider).value;
+    final savedCount = ref.watch(savedOrdersProvider).value?.length ?? 0;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isCompactMobile = isCompactMobileWidth(screenWidth);
     final isWide = screenWidth >= 960;
@@ -138,7 +141,9 @@ class PosTopBar extends ConsumerWidget {
                 side: const BorderSide(color: AppColors.border),
               ),
               onSelected: (value) {
-                if (value == 'history') {
+                if (value == 'saved_orders') {
+                  showSavedOrdersModal(context);
+                } else if (value == 'history') {
                   showTodayHistoryModal(context);
                 } else if (value == 'cms') {
                   context.go('/cms/menu');
@@ -149,6 +154,29 @@ class PosTopBar extends ConsumerWidget {
                 }
               },
               itemBuilder: (ctx) => [
+                PopupMenuItem<String>(
+                  value: 'saved_orders',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.bookmark,
+                        size: 14,
+                        color: AppColors.brandAccent,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          savedCount > 0
+                              ? 'Tersimpan ($savedCount)'
+                              : 'Pesanan Tersimpan',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 PopupMenuItem<String>(
                   value: 'history',
                   child: Row(
@@ -258,6 +286,19 @@ class PosTopBar extends ConsumerWidget {
           const Spacer(),
 
           // Light borderless ghost navigation cluster
+          _NavbarGhostAction(
+            label: savedCount > 0 ? '$savedCount' : null,
+            icon: FontAwesomeIcons.bookmark,
+            color: savedCount > 0
+                ? AppColors.brandAccent
+                : AppColors.textPrimary,
+            hoverBg: savedCount > 0
+                ? AppColors.brandAccentSoft
+                : AppColors.surfaceSubtle,
+            tooltip: 'Pesanan Tersimpan (Open Bill)',
+            onPressed: () => showSavedOrdersModal(context),
+          ),
+          const SizedBox(width: 4),
           _NavbarGhostAction(
             label: 'Riwayat',
             icon: FontAwesomeIcons.receipt,

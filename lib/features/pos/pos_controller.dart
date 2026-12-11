@@ -5,6 +5,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/catalog_repository.dart';
 import '../../data/repositories/discount_repository.dart';
 import '../../data/repositories/pos_repository.dart';
+import '../../data/repositories/saved_order_repository.dart';
 import '../auth/auth_controller.dart';
 
 const int kCategoryFilterBundling = -1;
@@ -94,6 +95,8 @@ class PosState {
     this.items = const [],
     this.discount = CartDiscountState.none,
     this.isCheckingOut = false,
+    this.activeSavedOrderId,
+    this.activeSavedOrderLabel,
   });
 
   final OrderType orderType;
@@ -104,6 +107,10 @@ class PosState {
   final List<CartItem> items;
   final CartDiscountState discount;
   final bool isCheckingOut;
+  final int? activeSavedOrderId;
+  final String? activeSavedOrderLabel;
+
+  bool get isEditingSavedOrder => activeSavedOrderId != null;
 
   int get totalItemCount => items.fold<int>(0, (sum, i) => sum + i.qty);
 
@@ -166,6 +173,9 @@ class PosState {
     List<CartItem>? items,
     CartDiscountState? discount,
     bool? isCheckingOut,
+    int? activeSavedOrderId,
+    String? activeSavedOrderLabel,
+    bool clearActiveSavedOrder = false,
   }) {
     return PosState(
       orderType: orderType ?? this.orderType,
@@ -176,6 +186,12 @@ class PosState {
       items: items ?? this.items,
       discount: discount ?? this.discount,
       isCheckingOut: isCheckingOut ?? this.isCheckingOut,
+      activeSavedOrderId: clearActiveSavedOrder
+          ? null
+          : (activeSavedOrderId ?? this.activeSavedOrderId),
+      activeSavedOrderLabel: clearActiveSavedOrder
+          ? null
+          : (activeSavedOrderLabel ?? this.activeSavedOrderLabel),
     );
   }
 }
@@ -355,6 +371,7 @@ class PosController extends Notifier<PosState> {
     state = state.copyWith(
       items: const [],
       discount: CartDiscountState.none,
+      clearActiveSavedOrder: true,
     );
   }
 
@@ -430,18 +447,133 @@ class PosController extends Notifier<PosState> {
         discountType: state.discount.isActive ? state.discount.type : 'none',
         discountValue: state.discount.isActive ? state.discount.value : 0,
         cashReceived: cashReceived,
+        savedOrderId: state.activeSavedOrderId,
       );
 
       state = state.copyWith(
         items: const [],
         discount: CartDiscountState.none,
         isCheckingOut: false,
+        clearActiveSavedOrder: true,
       );
       return tx;
     } catch (_) {
       state = state.copyWith(isCheckingOut: false);
       rethrow;
     }
+  }
+
+  /// Saves current cart to `saved_orders` (or updates active saved order) without
+  /// deducting stock, then clears the active cart.
+  Future<SavedOrder> saveCurrentOrder({
+    required ActiveSession session,
+    String? label,
+  }) async {
+    final repo = ref.read(savedOrderRepositoryProvider);
+    final lines = state.items
+        .map(
+          (i) => SavedOrderLineInput(
+            itemType: i.itemType,
+            refId: i.refId,
+            itemName: i.name,
+            unitPrice: i.unitPrice(state.orderType),
+            qty: i.qty,
+          ),
+        )
+        .toList();
+
+    final saved = await repo.saveOrUpdateOrder(
+      savedOrderId: state.activeSavedOrderId,
+      label: label,
+      orderType: state.orderType,
+      discountType: state.discount.isActive ? state.discount.type : 'none',
+      discountValue: state.discount.isActive ? state.discount.value : 0,
+      discountPresetName: state.discount.presetName ?? '',
+      userId: session.userId,
+      cashierName: session.name,
+      items: lines,
+    );
+
+    clearCart();
+    return saved;
+  }
+
+  /// Loads a previously saved order back into the active cart for editing or checkout.
+  void loadSavedOrder(
+    SavedOrderWithItems saved, {
+    required List<ProductWithCategory> catalogProducts,
+    required List<BundleWithComponents> catalogBundles,
+  }) {
+    final productById = {for (final p in catalogProducts) p.product.id: p.product};
+    final bundleById = {for (final b in catalogBundles) b.bundle.id: b};
+
+    final restoredItems = <CartItem>[];
+    for (final line in saved.items) {
+      if (line.itemType == 'bundle') {
+        final b = bundleById[line.refId];
+        restoredItems.add(
+          CartItem(
+            itemType: 'bundle',
+            refId: line.refId,
+            name: b?.bundle.name ?? line.itemName,
+            priceDineIn: b?.bundle.priceDineIn ?? line.unitPrice,
+            priceOnline: b?.bundle.priceOnline ?? line.unitPrice,
+            qty: line.qty,
+            components: b != null
+                ? b.components
+                    .map(
+                      (c) => CartComponentUsage(
+                        productId: c.product.id,
+                        productName: c.product.name,
+                        qtyPerUnit: c.bundleItem.qty,
+                      ),
+                    )
+                    .toList()
+                : const [],
+          ),
+        );
+      } else {
+        final p = productById[line.refId];
+        restoredItems.add(
+          CartItem(
+            itemType: 'product',
+            refId: line.refId,
+            name: p?.name ?? line.itemName,
+            priceDineIn: p?.priceDineIn ?? line.unitPrice,
+            priceOnline: p?.priceOnline ?? line.unitPrice,
+            qty: line.qty,
+            components: [
+              CartComponentUsage(
+                productId: line.refId,
+                productName: p?.name ?? line.itemName,
+                qtyPerUnit: 1,
+              ),
+            ],
+          ),
+        );
+      }
+    }
+
+    final restoredDiscount = (saved.order.discountType != 'none' &&
+            saved.order.discountValue > 0)
+        ? CartDiscountState(
+            presetName: saved.order.discountPresetName.isNotEmpty
+                ? saved.order.discountPresetName
+                : null,
+            type: saved.order.discountType,
+            value: saved.order.discountValue,
+            isCustom: saved.order.discountPresetName.isEmpty ||
+                saved.order.discountPresetName == 'Custom',
+          )
+        : CartDiscountState.none;
+
+    state = state.copyWith(
+      orderType: saved.orderTypeEnum,
+      items: restoredItems,
+      discount: restoredDiscount,
+      activeSavedOrderId: saved.order.id,
+      activeSavedOrderLabel: saved.order.label,
+    );
   }
 }
 

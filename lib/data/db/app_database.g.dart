@@ -5768,6 +5768,1068 @@ class CashierShiftsCompanion extends UpdateCompanion<CashierShift> {
   }
 }
 
+class $SavedOrdersTable extends SavedOrders
+    with TableInfo<$SavedOrdersTable, SavedOrder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedOrdersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderTypeMeta = const VerificationMeta(
+    'orderType',
+  );
+  @override
+  late final GeneratedColumn<String> orderType = GeneratedColumn<String>(
+    'order_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _discountTypeMeta = const VerificationMeta(
+    'discountType',
+  );
+  @override
+  late final GeneratedColumn<String> discountType = GeneratedColumn<String>(
+    'discount_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('none'),
+  );
+  static const VerificationMeta _discountValueMeta = const VerificationMeta(
+    'discountValue',
+  );
+  @override
+  late final GeneratedColumn<int> discountValue = GeneratedColumn<int>(
+    'discount_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _discountPresetNameMeta =
+      const VerificationMeta('discountPresetName');
+  @override
+  late final GeneratedColumn<String> discountPresetName =
+      GeneratedColumn<String>(
+        'discount_preset_name',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cashierNameMeta = const VerificationMeta(
+    'cashierName',
+  );
+  @override
+  late final GeneratedColumn<String> cashierName = GeneratedColumn<String>(
+    'cashier_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    label,
+    orderType,
+    discountType,
+    discountValue,
+    discountPresetName,
+    userId,
+    cashierName,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_orders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedOrder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('order_type')) {
+      context.handle(
+        _orderTypeMeta,
+        orderType.isAcceptableOrUnknown(data['order_type']!, _orderTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderTypeMeta);
+    }
+    if (data.containsKey('discount_type')) {
+      context.handle(
+        _discountTypeMeta,
+        discountType.isAcceptableOrUnknown(
+          data['discount_type']!,
+          _discountTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('discount_value')) {
+      context.handle(
+        _discountValueMeta,
+        discountValue.isAcceptableOrUnknown(
+          data['discount_value']!,
+          _discountValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('discount_preset_name')) {
+      context.handle(
+        _discountPresetNameMeta,
+        discountPresetName.isAcceptableOrUnknown(
+          data['discount_preset_name']!,
+          _discountPresetNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('cashier_name')) {
+      context.handle(
+        _cashierNameMeta,
+        cashierName.isAcceptableOrUnknown(
+          data['cashier_name']!,
+          _cashierNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_cashierNameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedOrder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedOrder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      orderType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_type'],
+      )!,
+      discountType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}discount_type'],
+      )!,
+      discountValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_value'],
+      )!,
+      discountPresetName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}discount_preset_name'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      )!,
+      cashierName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cashier_name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedOrdersTable createAlias(String alias) {
+    return $SavedOrdersTable(attachedDatabase, alias);
+  }
+}
+
+class SavedOrder extends DataClass implements Insertable<SavedOrder> {
+  final int id;
+  final String label;
+  final String orderType;
+  final String discountType;
+  final int discountValue;
+  final String discountPresetName;
+  final int userId;
+  final String cashierName;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const SavedOrder({
+    required this.id,
+    required this.label,
+    required this.orderType,
+    required this.discountType,
+    required this.discountValue,
+    required this.discountPresetName,
+    required this.userId,
+    required this.cashierName,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['label'] = Variable<String>(label);
+    map['order_type'] = Variable<String>(orderType);
+    map['discount_type'] = Variable<String>(discountType);
+    map['discount_value'] = Variable<int>(discountValue);
+    map['discount_preset_name'] = Variable<String>(discountPresetName);
+    map['user_id'] = Variable<int>(userId);
+    map['cashier_name'] = Variable<String>(cashierName);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SavedOrdersCompanion toCompanion(bool nullToAbsent) {
+    return SavedOrdersCompanion(
+      id: Value(id),
+      label: Value(label),
+      orderType: Value(orderType),
+      discountType: Value(discountType),
+      discountValue: Value(discountValue),
+      discountPresetName: Value(discountPresetName),
+      userId: Value(userId),
+      cashierName: Value(cashierName),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SavedOrder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedOrder(
+      id: serializer.fromJson<int>(json['id']),
+      label: serializer.fromJson<String>(json['label']),
+      orderType: serializer.fromJson<String>(json['orderType']),
+      discountType: serializer.fromJson<String>(json['discountType']),
+      discountValue: serializer.fromJson<int>(json['discountValue']),
+      discountPresetName: serializer.fromJson<String>(
+        json['discountPresetName'],
+      ),
+      userId: serializer.fromJson<int>(json['userId']),
+      cashierName: serializer.fromJson<String>(json['cashierName']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'label': serializer.toJson<String>(label),
+      'orderType': serializer.toJson<String>(orderType),
+      'discountType': serializer.toJson<String>(discountType),
+      'discountValue': serializer.toJson<int>(discountValue),
+      'discountPresetName': serializer.toJson<String>(discountPresetName),
+      'userId': serializer.toJson<int>(userId),
+      'cashierName': serializer.toJson<String>(cashierName),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SavedOrder copyWith({
+    int? id,
+    String? label,
+    String? orderType,
+    String? discountType,
+    int? discountValue,
+    String? discountPresetName,
+    int? userId,
+    String? cashierName,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => SavedOrder(
+    id: id ?? this.id,
+    label: label ?? this.label,
+    orderType: orderType ?? this.orderType,
+    discountType: discountType ?? this.discountType,
+    discountValue: discountValue ?? this.discountValue,
+    discountPresetName: discountPresetName ?? this.discountPresetName,
+    userId: userId ?? this.userId,
+    cashierName: cashierName ?? this.cashierName,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SavedOrder copyWithCompanion(SavedOrdersCompanion data) {
+    return SavedOrder(
+      id: data.id.present ? data.id.value : this.id,
+      label: data.label.present ? data.label.value : this.label,
+      orderType: data.orderType.present ? data.orderType.value : this.orderType,
+      discountType: data.discountType.present
+          ? data.discountType.value
+          : this.discountType,
+      discountValue: data.discountValue.present
+          ? data.discountValue.value
+          : this.discountValue,
+      discountPresetName: data.discountPresetName.present
+          ? data.discountPresetName.value
+          : this.discountPresetName,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      cashierName: data.cashierName.present
+          ? data.cashierName.value
+          : this.cashierName,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedOrder(')
+          ..write('id: $id, ')
+          ..write('label: $label, ')
+          ..write('orderType: $orderType, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
+          ..write('discountPresetName: $discountPresetName, ')
+          ..write('userId: $userId, ')
+          ..write('cashierName: $cashierName, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    label,
+    orderType,
+    discountType,
+    discountValue,
+    discountPresetName,
+    userId,
+    cashierName,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedOrder &&
+          other.id == this.id &&
+          other.label == this.label &&
+          other.orderType == this.orderType &&
+          other.discountType == this.discountType &&
+          other.discountValue == this.discountValue &&
+          other.discountPresetName == this.discountPresetName &&
+          other.userId == this.userId &&
+          other.cashierName == this.cashierName &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
+  final Value<int> id;
+  final Value<String> label;
+  final Value<String> orderType;
+  final Value<String> discountType;
+  final Value<int> discountValue;
+  final Value<String> discountPresetName;
+  final Value<int> userId;
+  final Value<String> cashierName;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const SavedOrdersCompanion({
+    this.id = const Value.absent(),
+    this.label = const Value.absent(),
+    this.orderType = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
+    this.discountPresetName = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.cashierName = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  SavedOrdersCompanion.insert({
+    this.id = const Value.absent(),
+    required String label,
+    required String orderType,
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
+    this.discountPresetName = const Value.absent(),
+    required int userId,
+    required String cashierName,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+  }) : label = Value(label),
+       orderType = Value(orderType),
+       userId = Value(userId),
+       cashierName = Value(cashierName),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<SavedOrder> custom({
+    Expression<int>? id,
+    Expression<String>? label,
+    Expression<String>? orderType,
+    Expression<String>? discountType,
+    Expression<int>? discountValue,
+    Expression<String>? discountPresetName,
+    Expression<int>? userId,
+    Expression<String>? cashierName,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (label != null) 'label': label,
+      if (orderType != null) 'order_type': orderType,
+      if (discountType != null) 'discount_type': discountType,
+      if (discountValue != null) 'discount_value': discountValue,
+      if (discountPresetName != null)
+        'discount_preset_name': discountPresetName,
+      if (userId != null) 'user_id': userId,
+      if (cashierName != null) 'cashier_name': cashierName,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  SavedOrdersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? label,
+    Value<String>? orderType,
+    Value<String>? discountType,
+    Value<int>? discountValue,
+    Value<String>? discountPresetName,
+    Value<int>? userId,
+    Value<String>? cashierName,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return SavedOrdersCompanion(
+      id: id ?? this.id,
+      label: label ?? this.label,
+      orderType: orderType ?? this.orderType,
+      discountType: discountType ?? this.discountType,
+      discountValue: discountValue ?? this.discountValue,
+      discountPresetName: discountPresetName ?? this.discountPresetName,
+      userId: userId ?? this.userId,
+      cashierName: cashierName ?? this.cashierName,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (orderType.present) {
+      map['order_type'] = Variable<String>(orderType.value);
+    }
+    if (discountType.present) {
+      map['discount_type'] = Variable<String>(discountType.value);
+    }
+    if (discountValue.present) {
+      map['discount_value'] = Variable<int>(discountValue.value);
+    }
+    if (discountPresetName.present) {
+      map['discount_preset_name'] = Variable<String>(discountPresetName.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (cashierName.present) {
+      map['cashier_name'] = Variable<String>(cashierName.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedOrdersCompanion(')
+          ..write('id: $id, ')
+          ..write('label: $label, ')
+          ..write('orderType: $orderType, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
+          ..write('discountPresetName: $discountPresetName, ')
+          ..write('userId: $userId, ')
+          ..write('cashierName: $cashierName, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SavedOrderItemsTable extends SavedOrderItems
+    with TableInfo<$SavedOrderItemsTable, SavedOrderItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedOrderItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _savedOrderIdMeta = const VerificationMeta(
+    'savedOrderId',
+  );
+  @override
+  late final GeneratedColumn<int> savedOrderId = GeneratedColumn<int>(
+    'saved_order_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES saved_orders (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _itemTypeMeta = const VerificationMeta(
+    'itemType',
+  );
+  @override
+  late final GeneratedColumn<String> itemType = GeneratedColumn<String>(
+    'item_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refIdMeta = const VerificationMeta('refId');
+  @override
+  late final GeneratedColumn<int> refId = GeneratedColumn<int>(
+    'ref_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemNameMeta = const VerificationMeta(
+    'itemName',
+  );
+  @override
+  late final GeneratedColumn<String> itemName = GeneratedColumn<String>(
+    'item_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitPriceMeta = const VerificationMeta(
+    'unitPrice',
+  );
+  @override
+  late final GeneratedColumn<int> unitPrice = GeneratedColumn<int>(
+    'unit_price',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    savedOrderId,
+    itemType,
+    refId,
+    itemName,
+    unitPrice,
+    qty,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_order_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedOrderItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('saved_order_id')) {
+      context.handle(
+        _savedOrderIdMeta,
+        savedOrderId.isAcceptableOrUnknown(
+          data['saved_order_id']!,
+          _savedOrderIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_savedOrderIdMeta);
+    }
+    if (data.containsKey('item_type')) {
+      context.handle(
+        _itemTypeMeta,
+        itemType.isAcceptableOrUnknown(data['item_type']!, _itemTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemTypeMeta);
+    }
+    if (data.containsKey('ref_id')) {
+      context.handle(
+        _refIdMeta,
+        refId.isAcceptableOrUnknown(data['ref_id']!, _refIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refIdMeta);
+    }
+    if (data.containsKey('item_name')) {
+      context.handle(
+        _itemNameMeta,
+        itemName.isAcceptableOrUnknown(data['item_name']!, _itemNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemNameMeta);
+    }
+    if (data.containsKey('unit_price')) {
+      context.handle(
+        _unitPriceMeta,
+        unitPrice.isAcceptableOrUnknown(data['unit_price']!, _unitPriceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitPriceMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedOrderItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedOrderItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      savedOrderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}saved_order_id'],
+      )!,
+      itemType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_type'],
+      )!,
+      refId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ref_id'],
+      )!,
+      itemName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_name'],
+      )!,
+      unitPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_price'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedOrderItemsTable createAlias(String alias) {
+    return $SavedOrderItemsTable(attachedDatabase, alias);
+  }
+}
+
+class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
+  final int id;
+  final int savedOrderId;
+  final String itemType;
+  final int refId;
+  final String itemName;
+  final int unitPrice;
+  final int qty;
+  const SavedOrderItem({
+    required this.id,
+    required this.savedOrderId,
+    required this.itemType,
+    required this.refId,
+    required this.itemName,
+    required this.unitPrice,
+    required this.qty,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['saved_order_id'] = Variable<int>(savedOrderId);
+    map['item_type'] = Variable<String>(itemType);
+    map['ref_id'] = Variable<int>(refId);
+    map['item_name'] = Variable<String>(itemName);
+    map['unit_price'] = Variable<int>(unitPrice);
+    map['qty'] = Variable<int>(qty);
+    return map;
+  }
+
+  SavedOrderItemsCompanion toCompanion(bool nullToAbsent) {
+    return SavedOrderItemsCompanion(
+      id: Value(id),
+      savedOrderId: Value(savedOrderId),
+      itemType: Value(itemType),
+      refId: Value(refId),
+      itemName: Value(itemName),
+      unitPrice: Value(unitPrice),
+      qty: Value(qty),
+    );
+  }
+
+  factory SavedOrderItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedOrderItem(
+      id: serializer.fromJson<int>(json['id']),
+      savedOrderId: serializer.fromJson<int>(json['savedOrderId']),
+      itemType: serializer.fromJson<String>(json['itemType']),
+      refId: serializer.fromJson<int>(json['refId']),
+      itemName: serializer.fromJson<String>(json['itemName']),
+      unitPrice: serializer.fromJson<int>(json['unitPrice']),
+      qty: serializer.fromJson<int>(json['qty']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'savedOrderId': serializer.toJson<int>(savedOrderId),
+      'itemType': serializer.toJson<String>(itemType),
+      'refId': serializer.toJson<int>(refId),
+      'itemName': serializer.toJson<String>(itemName),
+      'unitPrice': serializer.toJson<int>(unitPrice),
+      'qty': serializer.toJson<int>(qty),
+    };
+  }
+
+  SavedOrderItem copyWith({
+    int? id,
+    int? savedOrderId,
+    String? itemType,
+    int? refId,
+    String? itemName,
+    int? unitPrice,
+    int? qty,
+  }) => SavedOrderItem(
+    id: id ?? this.id,
+    savedOrderId: savedOrderId ?? this.savedOrderId,
+    itemType: itemType ?? this.itemType,
+    refId: refId ?? this.refId,
+    itemName: itemName ?? this.itemName,
+    unitPrice: unitPrice ?? this.unitPrice,
+    qty: qty ?? this.qty,
+  );
+  SavedOrderItem copyWithCompanion(SavedOrderItemsCompanion data) {
+    return SavedOrderItem(
+      id: data.id.present ? data.id.value : this.id,
+      savedOrderId: data.savedOrderId.present
+          ? data.savedOrderId.value
+          : this.savedOrderId,
+      itemType: data.itemType.present ? data.itemType.value : this.itemType,
+      refId: data.refId.present ? data.refId.value : this.refId,
+      itemName: data.itemName.present ? data.itemName.value : this.itemName,
+      unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
+      qty: data.qty.present ? data.qty.value : this.qty,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedOrderItem(')
+          ..write('id: $id, ')
+          ..write('savedOrderId: $savedOrderId, ')
+          ..write('itemType: $itemType, ')
+          ..write('refId: $refId, ')
+          ..write('itemName: $itemName, ')
+          ..write('unitPrice: $unitPrice, ')
+          ..write('qty: $qty')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, savedOrderId, itemType, refId, itemName, unitPrice, qty);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedOrderItem &&
+          other.id == this.id &&
+          other.savedOrderId == this.savedOrderId &&
+          other.itemType == this.itemType &&
+          other.refId == this.refId &&
+          other.itemName == this.itemName &&
+          other.unitPrice == this.unitPrice &&
+          other.qty == this.qty);
+}
+
+class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
+  final Value<int> id;
+  final Value<int> savedOrderId;
+  final Value<String> itemType;
+  final Value<int> refId;
+  final Value<String> itemName;
+  final Value<int> unitPrice;
+  final Value<int> qty;
+  const SavedOrderItemsCompanion({
+    this.id = const Value.absent(),
+    this.savedOrderId = const Value.absent(),
+    this.itemType = const Value.absent(),
+    this.refId = const Value.absent(),
+    this.itemName = const Value.absent(),
+    this.unitPrice = const Value.absent(),
+    this.qty = const Value.absent(),
+  });
+  SavedOrderItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int savedOrderId,
+    required String itemType,
+    required int refId,
+    required String itemName,
+    required int unitPrice,
+    required int qty,
+  }) : savedOrderId = Value(savedOrderId),
+       itemType = Value(itemType),
+       refId = Value(refId),
+       itemName = Value(itemName),
+       unitPrice = Value(unitPrice),
+       qty = Value(qty);
+  static Insertable<SavedOrderItem> custom({
+    Expression<int>? id,
+    Expression<int>? savedOrderId,
+    Expression<String>? itemType,
+    Expression<int>? refId,
+    Expression<String>? itemName,
+    Expression<int>? unitPrice,
+    Expression<int>? qty,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (savedOrderId != null) 'saved_order_id': savedOrderId,
+      if (itemType != null) 'item_type': itemType,
+      if (refId != null) 'ref_id': refId,
+      if (itemName != null) 'item_name': itemName,
+      if (unitPrice != null) 'unit_price': unitPrice,
+      if (qty != null) 'qty': qty,
+    });
+  }
+
+  SavedOrderItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? savedOrderId,
+    Value<String>? itemType,
+    Value<int>? refId,
+    Value<String>? itemName,
+    Value<int>? unitPrice,
+    Value<int>? qty,
+  }) {
+    return SavedOrderItemsCompanion(
+      id: id ?? this.id,
+      savedOrderId: savedOrderId ?? this.savedOrderId,
+      itemType: itemType ?? this.itemType,
+      refId: refId ?? this.refId,
+      itemName: itemName ?? this.itemName,
+      unitPrice: unitPrice ?? this.unitPrice,
+      qty: qty ?? this.qty,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (savedOrderId.present) {
+      map['saved_order_id'] = Variable<int>(savedOrderId.value);
+    }
+    if (itemType.present) {
+      map['item_type'] = Variable<String>(itemType.value);
+    }
+    if (refId.present) {
+      map['ref_id'] = Variable<int>(refId.value);
+    }
+    if (itemName.present) {
+      map['item_name'] = Variable<String>(itemName.value);
+    }
+    if (unitPrice.present) {
+      map['unit_price'] = Variable<int>(unitPrice.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedOrderItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('savedOrderId: $savedOrderId, ')
+          ..write('itemType: $itemType, ')
+          ..write('refId: $refId, ')
+          ..write('itemName: $itemName, ')
+          ..write('unitPrice: $unitPrice, ')
+          ..write('qty: $qty')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5784,6 +6846,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $CashierShiftsTable cashierShifts = $CashierShiftsTable(this);
+  late final $SavedOrdersTable savedOrders = $SavedOrdersTable(this);
+  late final $SavedOrderItemsTable savedOrderItems = $SavedOrderItemsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5800,6 +6866,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     expenses,
     appSettings,
     cashierShifts,
+    savedOrders,
+    savedOrderItems,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5816,6 +6884,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('transaction_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'saved_orders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('saved_order_items', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -10354,6 +11429,764 @@ typedef $$CashierShiftsTableProcessedTableManager =
       CashierShift,
       PrefetchHooks Function({bool openedByUserId, bool closedByUserId})
     >;
+typedef $$SavedOrdersTableCreateCompanionBuilder =
+    SavedOrdersCompanion Function({
+      Value<int> id,
+      required String label,
+      required String orderType,
+      Value<String> discountType,
+      Value<int> discountValue,
+      Value<String> discountPresetName,
+      required int userId,
+      required String cashierName,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+    });
+typedef $$SavedOrdersTableUpdateCompanionBuilder =
+    SavedOrdersCompanion Function({
+      Value<int> id,
+      Value<String> label,
+      Value<String> orderType,
+      Value<String> discountType,
+      Value<int> discountValue,
+      Value<String> discountPresetName,
+      Value<int> userId,
+      Value<String> cashierName,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$SavedOrdersTableReferences
+    extends BaseReferences<_$AppDatabase, $SavedOrdersTable, SavedOrder> {
+  $$SavedOrdersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$SavedOrderItemsTable, List<SavedOrderItem>>
+  _savedOrderItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.savedOrderItems,
+    aliasName: 'saved_orders__id__saved_order_items__saved_order_id',
+  );
+
+  $$SavedOrderItemsTableProcessedTableManager get savedOrderItemsRefs {
+    final manager = $$SavedOrderItemsTableTableManager(
+      $_db,
+      $_db.savedOrderItems,
+    ).filter((f) => f.savedOrderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _savedOrderItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SavedOrdersTableFilterComposer
+    extends Composer<_$AppDatabase, $SavedOrdersTable> {
+  $$SavedOrdersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderType => $composableBuilder(
+    column: $table.orderType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountValue => $composableBuilder(
+    column: $table.discountValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get discountPresetName => $composableBuilder(
+    column: $table.discountPresetName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashierName => $composableBuilder(
+    column: $table.cashierName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> savedOrderItemsRefs(
+    Expression<bool> Function($$SavedOrderItemsTableFilterComposer f) f,
+  ) {
+    final $$SavedOrderItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedOrderItems,
+      getReferencedColumn: (t) => t.savedOrderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedOrderItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.savedOrderItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SavedOrdersTableOrderingComposer
+    extends Composer<_$AppDatabase, $SavedOrdersTable> {
+  $$SavedOrdersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderType => $composableBuilder(
+    column: $table.orderType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get discountValue => $composableBuilder(
+    column: $table.discountValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get discountPresetName => $composableBuilder(
+    column: $table.discountPresetName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashierName => $composableBuilder(
+    column: $table.cashierName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedOrdersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SavedOrdersTable> {
+  $$SavedOrdersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get orderType =>
+      $composableBuilder(column: $table.orderType, builder: (column) => column);
+
+  GeneratedColumn<String> get discountType => $composableBuilder(
+    column: $table.discountType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get discountValue => $composableBuilder(
+    column: $table.discountValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get discountPresetName => $composableBuilder(
+    column: $table.discountPresetName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get cashierName => $composableBuilder(
+    column: $table.cashierName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> savedOrderItemsRefs<T extends Object>(
+    Expression<T> Function($$SavedOrderItemsTableAnnotationComposer a) f,
+  ) {
+    final $$SavedOrderItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedOrderItems,
+      getReferencedColumn: (t) => t.savedOrderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedOrderItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedOrderItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SavedOrdersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SavedOrdersTable,
+          SavedOrder,
+          $$SavedOrdersTableFilterComposer,
+          $$SavedOrdersTableOrderingComposer,
+          $$SavedOrdersTableAnnotationComposer,
+          $$SavedOrdersTableCreateCompanionBuilder,
+          $$SavedOrdersTableUpdateCompanionBuilder,
+          (SavedOrder, $$SavedOrdersTableReferences),
+          SavedOrder,
+          PrefetchHooks Function({bool savedOrderItemsRefs})
+        > {
+  $$SavedOrdersTableTableManager(_$AppDatabase db, $SavedOrdersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedOrdersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedOrdersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedOrdersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<String> orderType = const Value.absent(),
+                Value<String> discountType = const Value.absent(),
+                Value<int> discountValue = const Value.absent(),
+                Value<String> discountPresetName = const Value.absent(),
+                Value<int> userId = const Value.absent(),
+                Value<String> cashierName = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => SavedOrdersCompanion(
+                id: id,
+                label: label,
+                orderType: orderType,
+                discountType: discountType,
+                discountValue: discountValue,
+                discountPresetName: discountPresetName,
+                userId: userId,
+                cashierName: cashierName,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String label,
+                required String orderType,
+                Value<String> discountType = const Value.absent(),
+                Value<int> discountValue = const Value.absent(),
+                Value<String> discountPresetName = const Value.absent(),
+                required int userId,
+                required String cashierName,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+              }) => SavedOrdersCompanion.insert(
+                id: id,
+                label: label,
+                orderType: orderType,
+                discountType: discountType,
+                discountValue: discountValue,
+                discountPresetName: discountPresetName,
+                userId: userId,
+                cashierName: cashierName,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedOrdersTable, SavedOrder>(table),
+                  $$SavedOrdersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({savedOrderItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (savedOrderItemsRefs) db.savedOrderItems,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (savedOrderItemsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      SavedOrder,
+                      $SavedOrdersTable,
+                      SavedOrderItem,
+                      $SavedOrderItemsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$SavedOrdersTableReferences
+                          ._savedOrderItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$SavedOrdersTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).savedOrderItemsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'saved_order_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SavedOrdersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SavedOrdersTable,
+      SavedOrder,
+      $$SavedOrdersTableFilterComposer,
+      $$SavedOrdersTableOrderingComposer,
+      $$SavedOrdersTableAnnotationComposer,
+      $$SavedOrdersTableCreateCompanionBuilder,
+      $$SavedOrdersTableUpdateCompanionBuilder,
+      (SavedOrder, $$SavedOrdersTableReferences),
+      SavedOrder,
+      PrefetchHooks Function({bool savedOrderItemsRefs})
+    >;
+typedef $$SavedOrderItemsTableCreateCompanionBuilder =
+    SavedOrderItemsCompanion Function({
+      Value<int> id,
+      required int savedOrderId,
+      required String itemType,
+      required int refId,
+      required String itemName,
+      required int unitPrice,
+      required int qty,
+    });
+typedef $$SavedOrderItemsTableUpdateCompanionBuilder =
+    SavedOrderItemsCompanion Function({
+      Value<int> id,
+      Value<int> savedOrderId,
+      Value<String> itemType,
+      Value<int> refId,
+      Value<String> itemName,
+      Value<int> unitPrice,
+      Value<int> qty,
+    });
+
+final class $$SavedOrderItemsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $SavedOrderItemsTable, SavedOrderItem> {
+  $$SavedOrderItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SavedOrdersTable _savedOrderIdTable(_$AppDatabase db) => db
+      .savedOrders
+      .createAlias('saved_order_items__saved_order_id__saved_orders__id');
+
+  $$SavedOrdersTableProcessedTableManager get savedOrderId {
+    final $_column = $_itemColumn<int>('saved_order_id')!;
+
+    final manager = $$SavedOrdersTableTableManager(
+      $_db,
+      $_db.savedOrders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_savedOrderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SavedOrderItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $SavedOrderItemsTable> {
+  $$SavedOrderItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refId => $composableBuilder(
+    column: $table.refId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemName => $composableBuilder(
+    column: $table.itemName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitPrice => $composableBuilder(
+    column: $table.unitPrice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SavedOrdersTableFilterComposer get savedOrderId {
+    final $$SavedOrdersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.savedOrderId,
+      referencedTable: $db.savedOrders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedOrdersTableFilterComposer(
+            $db: $db,
+            $table: $db.savedOrders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedOrderItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SavedOrderItemsTable> {
+  $$SavedOrderItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refId => $composableBuilder(
+    column: $table.refId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemName => $composableBuilder(
+    column: $table.itemName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitPrice => $composableBuilder(
+    column: $table.unitPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SavedOrdersTableOrderingComposer get savedOrderId {
+    final $$SavedOrdersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.savedOrderId,
+      referencedTable: $db.savedOrders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedOrdersTableOrderingComposer(
+            $db: $db,
+            $table: $db.savedOrders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedOrderItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SavedOrderItemsTable> {
+  $$SavedOrderItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get itemType =>
+      $composableBuilder(column: $table.itemType, builder: (column) => column);
+
+  GeneratedColumn<int> get refId =>
+      $composableBuilder(column: $table.refId, builder: (column) => column);
+
+  GeneratedColumn<String> get itemName =>
+      $composableBuilder(column: $table.itemName, builder: (column) => column);
+
+  GeneratedColumn<int> get unitPrice =>
+      $composableBuilder(column: $table.unitPrice, builder: (column) => column);
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  $$SavedOrdersTableAnnotationComposer get savedOrderId {
+    final $$SavedOrdersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.savedOrderId,
+      referencedTable: $db.savedOrders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedOrdersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedOrders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedOrderItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SavedOrderItemsTable,
+          SavedOrderItem,
+          $$SavedOrderItemsTableFilterComposer,
+          $$SavedOrderItemsTableOrderingComposer,
+          $$SavedOrderItemsTableAnnotationComposer,
+          $$SavedOrderItemsTableCreateCompanionBuilder,
+          $$SavedOrderItemsTableUpdateCompanionBuilder,
+          (SavedOrderItem, $$SavedOrderItemsTableReferences),
+          SavedOrderItem,
+          PrefetchHooks Function({bool savedOrderId})
+        > {
+  $$SavedOrderItemsTableTableManager(
+    _$AppDatabase db,
+    $SavedOrderItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedOrderItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedOrderItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedOrderItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> savedOrderId = const Value.absent(),
+                Value<String> itemType = const Value.absent(),
+                Value<int> refId = const Value.absent(),
+                Value<String> itemName = const Value.absent(),
+                Value<int> unitPrice = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+              }) => SavedOrderItemsCompanion(
+                id: id,
+                savedOrderId: savedOrderId,
+                itemType: itemType,
+                refId: refId,
+                itemName: itemName,
+                unitPrice: unitPrice,
+                qty: qty,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int savedOrderId,
+                required String itemType,
+                required int refId,
+                required String itemName,
+                required int unitPrice,
+                required int qty,
+              }) => SavedOrderItemsCompanion.insert(
+                id: id,
+                savedOrderId: savedOrderId,
+                itemType: itemType,
+                refId: refId,
+                itemName: itemName,
+                unitPrice: unitPrice,
+                qty: qty,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedOrderItemsTable, SavedOrderItem>(table),
+                  $$SavedOrderItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({savedOrderId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (savedOrderId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.savedOrderId,
+                        referencedTable: $$SavedOrderItemsTableReferences
+                            ._savedOrderIdTable(db),
+                        referencedColumn: $$SavedOrderItemsTableReferences
+                            ._savedOrderIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SavedOrderItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SavedOrderItemsTable,
+      SavedOrderItem,
+      $$SavedOrderItemsTableFilterComposer,
+      $$SavedOrderItemsTableOrderingComposer,
+      $$SavedOrderItemsTableAnnotationComposer,
+      $$SavedOrderItemsTableCreateCompanionBuilder,
+      $$SavedOrderItemsTableUpdateCompanionBuilder,
+      (SavedOrderItem, $$SavedOrderItemsTableReferences),
+      SavedOrderItem,
+      PrefetchHooks Function({bool savedOrderId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10380,4 +12213,8 @@ class $AppDatabaseManager {
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$CashierShiftsTableTableManager get cashierShifts =>
       $$CashierShiftsTableTableManager(_db, _db.cashierShifts);
+  $$SavedOrdersTableTableManager get savedOrders =>
+      $$SavedOrdersTableTableManager(_db, _db.savedOrders);
+  $$SavedOrderItemsTableTableManager get savedOrderItems =>
+      $$SavedOrderItemsTableTableManager(_db, _db.savedOrderItems);
 }
