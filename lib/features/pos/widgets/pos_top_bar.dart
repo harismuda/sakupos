@@ -21,7 +21,9 @@ import 'shift_modals.dart';
 import 'today_history_modal.dart';
 
 class PosTopBar extends ConsumerWidget {
-  const PosTopBar({super.key});
+  const PosTopBar({super.key, this.isTableList = false});
+
+  final bool isTableList;
 
   Future<void> _handleSwitchUser(
     BuildContext context,
@@ -118,8 +120,8 @@ class PosTopBar extends ConsumerWidget {
             TouchButton(
               label: activeShift == null ? 'Buka Shift' : 'Tutup Shift',
               variant: activeShift == null
-                  ? TouchButtonVariant.accent
-                  : TouchButtonVariant.success,
+                  ? TouchButtonVariant.primary
+                  : TouchButtonVariant.accent,
               minHeight: 38,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               onPressed: () {
@@ -306,31 +308,21 @@ class PosTopBar extends ConsumerWidget {
             child: SeporsiLogo(compact: !isWide),
           ),
 
+          if (!isTableList) ...[
+            const SizedBox(width: 10),
+            _NavbarGhostAction(
+              label: isWide ? 'Meja' : null,
+              icon: FontAwesomeIcons.arrowLeft,
+              color: AppColors.textPrimary,
+              hoverBg: AppColors.surfaceSubtle,
+              tooltip: 'Kembali ke Daftar Meja',
+              onPressed: () => context.go('/pos/tables'),
+            ),
+          ],
+
           const Spacer(),
 
-          // Light borderless ghost navigation cluster
-          _NavbarGhostAction(
-            label: null,
-            icon: FontAwesomeIcons.chair,
-            color: AppColors.textPrimary,
-            hoverBg: AppColors.surfaceSubtle,
-            tooltip: 'Daftar Meja (Dine In)',
-            onPressed: () => context.go('/pos/tables'),
-          ),
-          const SizedBox(width: 4),
-          _NavbarGhostAction(
-            label: savedCount > 0 ? '$savedCount' : null,
-            icon: FontAwesomeIcons.bookmark,
-            color: savedCount > 0
-                ? AppColors.brandAccent
-                : AppColors.textPrimary,
-            hoverBg: savedCount > 0
-                ? AppColors.brandAccentSoft
-                : AppColors.surfaceSubtle,
-            tooltip: 'Pesanan Tersimpan (Open Bill)',
-            onPressed: () => showSavedOrdersModal(context),
-          ),
-          const SizedBox(width: 4),
+          // Light borderless ghost navigation cluster (synced with Penpot)
           _NavbarGhostAction(
             label: 'Riwayat',
             icon: FontAwesomeIcons.receipt,
@@ -370,8 +362,8 @@ class PosTopBar extends ConsumerWidget {
                 ? FontAwesomeIcons.cashRegister
                 : FontAwesomeIcons.lock,
             variant: activeShift == null
-                ? TouchButtonVariant.accent
-                : TouchButtonVariant.success,
+                ? TouchButtonVariant.primary
+                : TouchButtonVariant.accent,
             minHeight: 40,
             padding: EdgeInsets.symmetric(
               horizontal: isWide ? 13 : 10,

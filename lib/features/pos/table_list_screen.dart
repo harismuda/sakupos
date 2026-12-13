@@ -78,7 +78,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
       backgroundColor: AppColors.bgCanvas,
       body: Column(
         children: [
-          const PosTopBar(),
+          const PosTopBar(isTableList: true),
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.all(isCompact ? 14 : 24),
