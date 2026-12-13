@@ -125,4 +125,38 @@ void main() {
     // GS v 0 m=0 xL=1 xH=0 yL=1 yH=0 + 1 data byte (0b11110000 = 0xF0)
     expect(raster, [0x1D, 0x76, 0x30, 0x00, 1, 0, 1, 0, 0xF0]);
   });
+
+  test('buildShiftZReportBytes includes expected cash, actual cash, and cash difference', () {
+    final shift = CashierShift(
+      id: 7,
+      openedByUserId: 1,
+      openedByName: 'Ana',
+      openedAt: DateTime(2026, 12, 13, 8, 0),
+      openingCash: 100000,
+      openingNote: '',
+      status: 'closed',
+      closedByUserId: 1,
+      closedByName: 'Ana',
+      closedAt: DateTime(2026, 12, 13, 17, 0),
+      cashSales: 250000,
+      qrisSales: 150000,
+      voidCount: 0,
+      voidAmount: 0,
+      transactionCount: 15,
+      expectedCash: 350000,
+      actualCash: 345000,
+      cashDifference: -5000,
+      closingNote: 'Kurang receh 5rb',
+    );
+    final bytes = buildShiftZReportBytes(
+      brand: const BrandSettings(storeName: 'Kedai Ana', billPaperWidth: '58mm'),
+      shift: shift,
+    );
+    final text = ascii.decode(bytes, allowInvalid: true);
+    expect(text, contains('Z-REPORT & SETORAN KASIR'));
+    expect(text, contains('Uang Seharusnya'));
+    expect(text, contains('Uang di Laci'));
+    expect(text, contains('KURANG'));
+    expect(text, contains('Kurang receh 5rb'));
+  });
 }

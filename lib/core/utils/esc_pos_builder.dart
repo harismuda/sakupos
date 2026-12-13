@@ -401,3 +401,61 @@ Uint8List buildTestPrintBytes({
   b.cut();
   return b.build();
 }
+
+/// Builds an ESC/POS Shift Z-Report (Cash Drawer Reconciliation) ticket.
+Uint8List buildShiftZReportBytes({
+  required BrandSettings brand,
+  required CashierShift shift,
+}) {
+  final b = EscPosBuilder(paperWidth: brand.billPaperWidth);
+  b.init();
+  b.align(1);
+  b.bold(true);
+  b.doubleSize(true);
+  b.line(brand.storeName.toUpperCase(), wrapWidth: b.maxCols ~/ 2);
+  b.doubleSize(false);
+  b.line('Z-REPORT & SETORAN KASIR');
+  b.bold(false);
+
+  b.align(0);
+  b.divider('=');
+  b.row('Shift', '#${shift.id} (${shift.status == 'closed' ? 'TUTUP' : 'AKTIF'})');
+  b.row('Kasir Buka', shift.openedByName);
+  b.row('Waktu Buka', _formatReceiptDateTime(shift.openedAt));
+  if (shift.closedAt != null) {
+    b.row('Kasir Tutup', shift.closedByName ?? '-');
+    b.row('Waktu Tutup', _formatReceiptDateTime(shift.closedAt!));
+  }
+  b.divider('-');
+  b.row('Modal Awal', formatRupiah(shift.openingCash));
+  b.row('Penjualan Cash', formatRupiah(shift.cashSales));
+  b.row('Penjualan QRIS', formatRupiah(shift.qrisSales));
+  if (shift.voidCount > 0) {
+    b.row('Void (${shift.voidCount}x)', formatRupiah(shift.voidAmount));
+  }
+  b.divider('-');
+  b.bold(true);
+  b.row('Uang Seharusnya', formatRupiah(shift.expectedCash));
+  if (shift.actualCash != null) {
+    b.row('Uang di Laci', formatRupiah(shift.actualCash!));
+    final diff = shift.cashDifference ?? (shift.actualCash! - shift.expectedCash);
+    final diffText = diff == 0
+        ? 'Rp 0 (PAS)'
+        : diff > 0
+            ? '+${formatRupiah(diff)} (LEBIH)'
+            : '-${formatRupiah(diff.abs())} (KURANG)';
+    b.row('Selisih Kas', diffText);
+  }
+  b.bold(false);
+
+  if (shift.closingNote.trim().isNotEmpty) {
+    b.divider('-');
+    b.line('Catatan: ${shift.closingNote.trim()}');
+  }
+  b.divider('=');
+  b.align(1);
+  b.line('Powered by SakuPOS');
+  b.feed(2);
+  b.cut();
+  return b.build();
+}

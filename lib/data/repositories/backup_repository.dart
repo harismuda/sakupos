@@ -429,6 +429,7 @@ class BackupRepository {
     required FinancialReportData report,
     required DateTime startDate,
     required DateTime endDate,
+    List<CashierShift> shifts = const [],
   }) async {
     final brand = await getBrandSettings();
     final startIso = toIsoDate(startDate);
@@ -485,6 +486,41 @@ class BackupRepository {
         exp.amount,
         esc(exp.note),
       ].join(','));
+    }
+
+    if (shifts.isNotEmpty) {
+      buf.writeln();
+      buf.writeln('RIWAYAT SHIFT & SETORAN LACI KASIR');
+      buf.writeln(
+        'Shift ID,Status,Kasir Buka,Waktu Buka,Kasir Tutup,Waktu Tutup,Modal Awal,Penjualan Cash,Penjualan QRIS,Total Void,Uang Seharusnya,Uang di Laci,Selisih Kas,Keterangan Selisih,Catatan',
+      );
+      for (final s in shifts) {
+        final diff = s.cashDifference;
+        final diffLabel = diff == null
+            ? 'Aktif'
+            : diff == 0
+                ? 'Pas'
+                : diff > 0
+                    ? 'Lebih'
+                    : 'Kurang';
+        buf.writeln([
+          s.id,
+          esc(s.status == 'closed' ? 'Tutup' : 'Aktif'),
+          esc(s.openedByName),
+          esc(s.openedAt.toIso8601String()),
+          esc(s.closedByName ?? ''),
+          esc(s.closedAt?.toIso8601String() ?? ''),
+          s.openingCash,
+          s.cashSales,
+          s.qrisSales,
+          s.voidAmount,
+          s.expectedCash,
+          s.actualCash ?? '',
+          diff ?? '',
+          esc(diffLabel),
+          esc(s.closingNote),
+        ].join(','));
+      }
     }
 
     return saveAndShareCsv(

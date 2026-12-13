@@ -39,6 +39,18 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
   late DateTime _startDate;
   late DateTime _endDate;
   bool _exporting = false;
+  final GlobalKey _shiftHistoryKey = GlobalKey();
+
+  void _scrollToShiftHistory() {
+    final ctx = _shiftHistoryKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -105,7 +117,10 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
     }
   }
 
-  Future<void> _exportCsv(FinancialReportData report) async {
+  Future<void> _exportCsv(
+    FinancialReportData report,
+    List<CashierShift> shifts,
+  ) async {
     if (_exporting) return;
     setState(() => _exporting = true);
     try {
@@ -114,6 +129,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                 report: report,
                 startDate: _startDate,
                 endDate: _endDate,
+                shifts: shifts,
               );
       if (mounted) {
         showAppToast(
@@ -168,6 +184,22 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
             );
 
         final isCompact = isCompactMobileContext(context);
+        final allShifts = ref.watch(shiftHistoryProvider).value ?? const [];
+        final periodStart =
+            DateTime(_startDate.year, _startDate.month, _startDate.day);
+        final periodEnd = DateTime(
+          _endDate.year,
+          _endDate.month,
+          _endDate.day,
+          23,
+          59,
+          59,
+          999,
+        );
+        final periodShifts = allShifts.where((s) {
+          final refTime = s.closedAt ?? s.openedAt;
+          return !refTime.isBefore(periodStart) && !refTime.isAfter(periodEnd);
+        }).toList();
 
         return SingleChildScrollView(
           padding: EdgeInsets.all(isCompact ? 14 : 24),
@@ -196,7 +228,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                     icon: FontAwesomeIcons.chartLine,
                     variant: TouchButtonVariant.primary,
                     loading: _exporting,
-                    onPressed: () => _exportCsv(report),
+                    onPressed: () => _exportCsv(report, periodShifts),
                   ),
                 ],
               ),
@@ -284,6 +316,14 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                     ],
                   );
                 },
+              ),
+
+              const SizedBox(height: 16),
+
+              // Prominent Shift Cash Drawer Reconciliation Card (Issue #32)
+              _CashDrawerReconciliationCard(
+                shifts: periodShifts,
+                onViewHistory: _scrollToShiftHistory,
               ),
 
               const SizedBox(height: 16),
@@ -627,8 +667,11 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               const SizedBox(height: 20),
 
               // Riwayat Shift (Opening & Closing)
-              _ShiftHistoryCard(
-                shifts: ref.watch(shiftHistoryProvider).value ?? const [],
+              KeyedSubtree(
+                key: _shiftHistoryKey,
+                child: _ShiftHistoryCard(
+                  shifts: allShifts,
+                ),
               ),
             ],
           ),
@@ -1118,6 +1161,205 @@ class _BreakdownRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CashDrawerReconciliationCard extends StatelessWidget {
+  const _CashDrawerReconciliationCard({
+    required this.shifts,
+    required this.onViewHistory,
+  });
+
+  final List<CashierShift> shifts;
+  final VoidCallback onViewHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    final closedShifts = shifts.where((s) => s.status == 'closed').toList();
+    final totalExpected =
+        closedShifts.fold<int>(0, (sum, s) => sum + s.expectedCash);
+    final totalActual =
+        closedShifts.fold<int>(0, (sum, s) => sum + (s.actualCash ?? 0));
+    final totalDiff = closedShifts.fold<int>(
+      0,
+      (sum, s) => sum + (s.cashDifference ?? 0),
+    );
+    final isCompact = isCompactMobileContext(context);
+
+    final StatusTone diffTone = closedShifts.isEmpty
+        ? StatusTone.neutral
+        : totalDiff == 0
+            ? StatusTone.success
+            : totalDiff > 0
+                ? StatusTone.info
+                : StatusTone.danger;
+    final String diffBadge = closedShifts.isEmpty
+        ? 'Belum Ada Tutup Shift'
+        : totalDiff == 0
+            ? 'Setoran Pas (Rp 0)'
+            : totalDiff > 0
+                ? 'Lebih +${formatRupiah(totalDiff)}'
+                : 'Kurang -${formatRupiah(totalDiff.abs())}';
+
+    return Container(
+      padding: EdgeInsets.all(isCompact ? 14 : 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandAccentSoft,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    alignment: Alignment.center,
+                    child: const FaIcon(
+                      FontAwesomeIcons.cashRegister,
+                      size: 14,
+                      color: AppColors.brandAccent,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Setoran & Laci Kasir',
+                          style: AppTextStyles.h3,
+                        ),
+                        Text(
+                          '${closedShifts.length} shift tutup pada periode ini',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  StatusPill(label: diffBadge, tone: diffTone, tabular: true),
+                  TextButton(
+                    onPressed: onViewHistory,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text('Detail Shift'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (ctx, constraints) {
+              final narrow = constraints.maxWidth < 520;
+              Widget statBox(String label, String value, Color color) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: AppTextStyles.caption),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          value,
+                          style: AppTextStyles.priceMedium.copyWith(
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              final box1 = statBox(
+                'Uang Seharusnya (Sistem)',
+                formatRupiah(totalExpected),
+                AppColors.textPrimary,
+              );
+              final box2 = statBox(
+                'Uang di Laci (Aktual)',
+                formatRupiah(totalActual),
+                AppColors.brandPrimary,
+              );
+              final box3 = statBox(
+                'Selisih Setoran',
+                closedShifts.isEmpty
+                    ? 'Rp 0'
+                    : totalDiff == 0
+                        ? 'Rp 0 (Pas)'
+                        : totalDiff > 0
+                            ? '+${formatRupiah(totalDiff)}'
+                            : '-${formatRupiah(totalDiff.abs())}',
+                totalDiff == 0
+                    ? AppColors.success
+                    : totalDiff > 0
+                        ? AppColors.info
+                        : AppColors.danger,
+              );
+
+              if (narrow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    box1,
+                    const SizedBox(height: 8),
+                    box2,
+                    const SizedBox(height: 8),
+                    box3,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: box1),
+                  const SizedBox(width: 10),
+                  Expanded(child: box2),
+                  const SizedBox(width: 10),
+                  Expanded(child: box3),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
