@@ -105,17 +105,14 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
         hintText: 'Cari menu atau bundling..',
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        prefixIcon: const Padding(
-          padding: EdgeInsets.only(left: 12, right: 8),
-          child: FaIcon(
-            FontAwesomeIcons.magnifyingGlass,
-            size: 14,
-            color: AppColors.textMuted,
-          ),
+        prefixIcon: const Icon(
+          Icons.search,
+          size: 18,
+          color: AppColors.textMuted,
         ),
         prefixIconConstraints: const BoxConstraints(
-          minWidth: 36,
-          minHeight: 38,
+          minWidth: 38,
+          minHeight: 36,
         ),
         suffixIcon: posState.searchQuery.isNotEmpty
             ? IconButton(
@@ -138,35 +135,6 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // FR-POS-02: Thin banner when Online mode is active
-        if (posState.orderType == OrderType.online)
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: isCompactMobile ? 14 : 20,
-              vertical: 8,
-            ),
-            color: AppColors.onlineSoft,
-            child: Row(
-              children: [
-                const FaIcon(
-                  FontAwesomeIcons.bagShopping,
-                  size: 13,
-                  color: AppColors.online,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Mode Online aktif - menampilkan tarif harga Online',
-                    style: AppTextStyles.captionMedium.copyWith(
-                      color: AppColors.online,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
         // Search & Category filter header (synced with Penpot 02)
         Padding(
           padding: EdgeInsets.fromLTRB(

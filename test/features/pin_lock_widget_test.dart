@@ -180,13 +180,10 @@ void main() {
     // Login as Admin (123456)
     await enterPin(tester, '123456');
 
-    // Toggle to Online mode via Pesanan header pill -> displays online banner & Online prices
+    // Toggle to Online mode via Pesanan header pill -> switches to Online prices
     await tester.tap(find.text('Dine In'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Mode Online aktif - menampilkan tarif harga Online'),
-      findsOneWidget,
-    );
+    expect(find.text('Online'), findsOneWidget);
 
     // Tap Choco Muffin to add to cart (Online price Rp 15.000)
     await tester.tap(find.text('Choco Muffin'));

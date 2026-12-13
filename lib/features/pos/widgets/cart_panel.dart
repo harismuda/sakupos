@@ -776,14 +776,13 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 ],
                 const SizedBox(height: 10),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Total Bayar',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.h3,
-                      ),
+                    Text(
+                      'Total Bayar',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.h3,
                     ),
                     const SizedBox(width: 8),
                     Flexible(
