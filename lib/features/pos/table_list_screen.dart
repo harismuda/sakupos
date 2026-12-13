@@ -418,6 +418,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                               )
                             else
                               ListView.separated(
+                                padding: EdgeInsets.zero,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemCount: filtered.length,
@@ -961,6 +962,7 @@ class _UnassignedBillsCard extends StatelessWidget {
             ),
           ),
           ListView.separated(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: bills.length,
