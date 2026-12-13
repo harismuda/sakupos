@@ -105,20 +105,6 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     }
   }
 
-  Future<void> _confirmClearCart() async {
-    final ok = await showConfirmDialog(
-      context,
-      title: 'Kosongkan Keranjang?',
-      message: 'Seluruh item dan diskon pada transaksi ini akan dihapus.',
-      confirmLabel: 'Kosongkan',
-      destructive: true,
-    );
-    if (!ok) return;
-    _customValueController.clear();
-    setState(() => _showCustomDiscount = false);
-    ref.read(posControllerProvider.notifier).clearCart();
-  }
-
   void _applyCustomInput(String raw) {
     final parsed = parseRupiahInput(raw);
     ref.read(posControllerProvider.notifier).setCustomDiscount(
@@ -135,10 +121,6 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     final discounts = ref.watch(roleDiscountsProvider).value ?? const [];
     final products =
         ref.watch(activeProductsProvider).value ?? const <ProductWithCategory>[];
-    final bundles =
-        ref.watch(activeBundlesProvider).value ?? const <BundleWithComponents>[];
-    final savedOrders =
-        ref.watch(savedOrdersProvider).value ?? const <SavedOrderWithItems>[];
     final liveStockMap = {
       for (final p in products) p.product.id: p.product.stock,
     };
@@ -241,26 +223,6 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                     ],
                   ),
                 ),
-                if (posState.items.isNotEmpty)
-                  TextButton(
-                    onPressed: _confirmClearCart,
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      'Kosongkan',
-                      style: AppTextStyles.captionMedium.copyWith(
-                        color: AppColors.danger,
-                        fontWeight: FontWeight.w600,
-                        fontSize: widget.isBottomSheet ? 11.5 : 12.5,
-                      ),
-                    ),
-                  ),
                 if (widget.isBottomSheet)
                   IconButton(
                     padding: EdgeInsets.zero,
@@ -289,131 +251,6 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (savedOrders.isNotEmpty) ...[
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppColors.brandAccentSoft,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: AppColors.brandAccent
-                                      .withValues(alpha: 0.35),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const FaIcon(
-                                        FontAwesomeIcons.bookmark,
-                                        size: 14,
-                                        color: AppColors.brandAccent,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          'Pesanan Tersimpan (${savedOrders.length})',
-                                          style: AppTextStyles.bodySemiBold
-                                              .copyWith(
-                                            color: AppColors.brandAccent,
-                                          ),
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: () =>
-                                            showSavedOrdersModal(context),
-                                        style: TextButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
-                                          ),
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
-                                        child: const Text('Lihat Semua'),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ...savedOrders.take(3).map((saved) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(10),
-                                        onTap: () {
-                                          ref
-                                              .read(posControllerProvider
-                                                  .notifier)
-                                              .loadSavedOrder(
-                                                saved,
-                                                catalogProducts: products,
-                                                catalogBundles: bundles,
-                                              );
-                                          showAppToast(
-                                            context,
-                                            message:
-                                                'Pesanan "${saved.order.label}" dimuat ke keranjang.',
-                                            tone: AppToastTone.success,
-                                          );
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 8,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.surface,
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: AppColors.border,
-                                            ),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      saved.order.label,
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: AppTextStyles
-                                                          .bodySemiBold,
-                                                    ),
-                                                    Text(
-                                                      '${saved.totalQty} item • ${saved.order.orderType == 'online' ? 'Online' : 'Dine In'}',
-                                                      style:
-                                                          AppTextStyles.caption,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                formatRupiah(saved.totalAmount),
-                                                style: AppTextStyles
-                                                    .bodySemiBold
-                                                    .copyWith(
-                                                  color: AppColors.brandPrimary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                          ],
                           Center(
                             child: Container(
                               width: 52,
