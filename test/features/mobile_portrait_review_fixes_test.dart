@@ -137,6 +137,7 @@ void main() {
       addTearDown(() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
+        tester.view.resetViewInsets();
       });
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());

@@ -181,12 +181,15 @@ class _SeporsiAppState extends ConsumerState<SeporsiApp> {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final size = mq.size;
-        // Include keyboard viewInsets when classifying device & orientation so
-        // opening the soft keyboard on mobile/tablet web or Android never
-        // shrinks height enough to flip phone/tablet or portrait/landscape.
+        // On Android/iOS, mq.size already covers the full window behind viewInsets.
+        // On Mobile Web, the browser may shrink mq.size.height by viewInsets.bottom
+        // when the soft keyboard opens. Restore height only when the viewport
+        // actually shrank so phone/tablet classification stays stable.
+        final bool shouldAddBottomInset =
+            mq.viewInsets.bottom > 0 && size.height < 560;
         final unobscuredViewportSize = Size(
-          size.width + mq.viewInsets.left + mq.viewInsets.right,
-          size.height + mq.viewInsets.top + mq.viewInsets.bottom,
+          size.width,
+          shouldAddBottomInset ? size.height + mq.viewInsets.bottom : size.height,
         );
         final isDesktop = isDesktopPlatformTarget(
           defaultTargetPlatform,
