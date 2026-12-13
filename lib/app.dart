@@ -135,11 +135,20 @@ final _routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class SeporsiApp extends ConsumerWidget {
+class SeporsiApp extends ConsumerStatefulWidget {
   const SeporsiApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SeporsiApp> createState() => _SeporsiAppState();
+}
+
+class _SeporsiAppState extends ConsumerState<SeporsiApp> {
+  /// Preserves GoRouter and active screen state (e.g. Onboarding form inputs,
+  /// active POS cart) across viewport scale transitions and orientation guards.
+  final GlobalKey _appChildKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(_routerProvider);
     final brandAsync = ref.watch(brandSettingsProvider);
     final displayMode =
@@ -172,6 +181,13 @@ class SeporsiApp extends ConsumerWidget {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final size = mq.size;
+        // Include keyboard viewInsets when classifying device & orientation so
+        // opening the soft keyboard on mobile/tablet web or Android never
+        // shrinks height enough to flip phone/tablet or portrait/landscape.
+        final unobscuredViewportSize = Size(
+          size.width + mq.viewInsets.left + mq.viewInsets.right,
+          size.height + mq.viewInsets.top + mq.viewInsets.bottom,
+        );
         final isDesktop = isDesktopPlatformTarget(
           defaultTargetPlatform,
           isWeb: kIsWeb,
@@ -180,7 +196,7 @@ class SeporsiApp extends ConsumerWidget {
         final displayLogicalSize =
             (!kIsWeb && view != null) ? logicalDisplaySizeFromView(view) : null;
         final classificationSize = resolveDeviceClassificationSize(
-          viewportSize: size,
+          viewportSize: unobscuredViewportSize,
           displayLogicalSize: displayLogicalSize,
         );
         final isPhone = resolveIsPhoneMode(
@@ -188,24 +204,30 @@ class SeporsiApp extends ConsumerWidget {
           isDesktop: isDesktop,
           classificationSize: classificationSize,
         );
-        final isPortrait = size.height > size.width;
+        final isPortrait =
+            unobscuredViewportSize.height > unobscuredViewportSize.width;
 
         final currentTextScale = mq.textScaler.scale(1.0);
         final clampedTextScaler =
             TextScaler.linear(currentTextScale.clamp(0.85, 1.05));
 
-        Widget content;
-        if (!isPhone && isPortrait) {
-          content = const _LandscapeRequiredGuard();
-        } else if (isPhone && !isPortrait) {
-          content = const _PortraitRequiredGuard();
-        } else if (isPhone && isPortrait) {
+        final appChild = KeyedSubtree(
+          key: _appChildKey,
+          child: child ?? const SizedBox.shrink(),
+        );
+
+        final showLandscapeGuard = !isPhone && isPortrait;
+        final showPortraitGuard = isPhone && !isPortrait;
+        final showGuard = showLandscapeGuard || showPortraitGuard;
+
+        Widget appContent;
+        if (isPhone) {
           // Phones render natively in portrait without tablet 1180x700 viewport scaling.
-          content = _UsagePingGate(
+          appContent = _UsagePingGate(
             viewportSize: classificationSize,
             child: MediaQuery(
               data: mq.copyWith(textScaler: clampedTextScaler),
-              child: child ?? const SizedBox.shrink(),
+              child: appChild,
             ),
           );
         } else {
@@ -215,17 +237,18 @@ class SeporsiApp extends ConsumerWidget {
           // POS & CMS UI never looks zoomed-in while preserving exact aspect ratio.
           const double targetMinWidth = 1180;
           const double targetMinHeight = 700;
-          final double widthScale = size.width / targetMinWidth;
-          final double heightScale = size.height / targetMinHeight;
+          final double widthScale = unobscuredViewportSize.width / targetMinWidth;
+          final double heightScale =
+              unobscuredViewportSize.height / targetMinHeight;
           final double scale = (widthScale < heightScale ? widthScale : heightScale)
               .clamp(0.50, 1.0);
 
           if (scale >= 0.999) {
-            content = _UsagePingGate(
+            appContent = _UsagePingGate(
               viewportSize: classificationSize,
               child: MediaQuery(
                 data: mq.copyWith(textScaler: clampedTextScaler),
-                child: child ?? const SizedBox.shrink(),
+                child: appChild,
               ),
             );
           } else {
@@ -237,7 +260,7 @@ class SeporsiApp extends ConsumerWidget {
                   e.bottom / scale,
                 );
 
-            content = _UsagePingGate(
+            appContent = _UsagePingGate(
               viewportSize: classificationSize,
               child: FittedBox(
                 fit: BoxFit.fill,
@@ -253,13 +276,26 @@ class SeporsiApp extends ConsumerWidget {
                       viewInsets: scaleInsets(mq.viewInsets),
                       textScaler: clampedTextScaler,
                     ),
-                    child: child ?? const SizedBox.shrink(),
+                    child: appChild,
                   ),
                 ),
               ),
             );
           }
         }
+
+        final Widget content = showGuard
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  Offstage(offstage: true, child: appContent),
+                  if (showLandscapeGuard)
+                    const _LandscapeRequiredGuard()
+                  else
+                    const _PortraitRequiredGuard(),
+                ],
+              )
+            : appContent;
 
         return _OrientationSyncGate(
           preferPortrait: isPhone,

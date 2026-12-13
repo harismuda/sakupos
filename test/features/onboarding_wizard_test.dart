@@ -181,4 +181,64 @@ void main() {
       await db.close();
     },
   );
+
+  testWidgets(
+    'Mobile onboarding preserves store name & step across soft-keyboard resize and orientation guard flicker',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetViewInsets();
+      });
+
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWith(() => _TestDatabaseController(db)),
+          ],
+          child: const SeporsiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Enter store name on Step 1
+      await tester.enterText(
+        find.byKey(const Key('onboarding_store_name_field')),
+        'Kedai Kopi Nusantara',
+      );
+      await tester.pump();
+
+      // Simulate mobile browser/OS opening soft keyboard (shrinking height + viewInsets.bottom)
+      tester.view.physicalSize = const Size(390, 480);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 364);
+      await tester.pumpAndSettle();
+
+      // Must NOT flip to Landscape guard or lose entered text
+      expect(find.text('Kenalkan Usaha Anda'), findsOneWidget);
+      expect(find.text('Kedai Kopi Nusantara'), findsOneWidget);
+
+      // Even a transient orientation guard flicker must NOT reset OnboardingScreen state
+      tester.view.viewInsets = FakeViewPadding.zero;
+      tester.view.physicalSize = const Size(844, 390);
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kedai Kopi Nusantara'), findsOneWidget);
+
+      // Tap Lanjut -> cleanly advances to Step 2 (PIN Admin)
+      await tester.tap(find.byKey(const Key('onboarding_next_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Buat PIN Admin 6 Digit'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 }
