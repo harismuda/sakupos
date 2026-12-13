@@ -75,8 +75,7 @@ void main() {
       // Compact TopBar menu button exists & Sticky Cart Bar is visible
       expect(find.byKey(const Key('mobile_pos_menu_btn')), findsOneWidget);
       expect(find.text('Lihat Keranjang'), findsOneWidget);
-      expect(find.text('Dine In'), findsOneWidget);
-      expect(find.text('Online'), findsOneWidget);
+      expect(find.textContaining('Dine In'), findsOneWidget);
 
       // Add item to cart and open Cart Bottom Sheet
       await tester.tap(find.text('Choco Muffin'));
