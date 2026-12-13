@@ -36,6 +36,11 @@ const List<_CmsNavItem> _cmsNavItems = [
     icon: FontAwesomeIcons.layerGroup,
   ),
   _CmsNavItem(
+    route: '/cms/tables',
+    label: 'Meja',
+    icon: FontAwesomeIcons.chair,
+  ),
+  _CmsNavItem(
     route: '/cms/discounts',
     label: 'Diskon',
     icon: FontAwesomeIcons.tag,

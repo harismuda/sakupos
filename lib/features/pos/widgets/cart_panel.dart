@@ -62,7 +62,9 @@ class _CartPanelState extends ConsumerState<CartPanel> {
 
     final label = await showSaveOrderLabelDialog(
       context,
-      initialLabel: posState.activeSavedOrderLabel ?? '',
+      initialLabel: posState.activeSavedOrderLabel ??
+          posState.activeTableName ??
+          '',
       isUpdating: posState.isEditingSavedOrder,
     );
     if (label == null || !mounted) return;
@@ -764,7 +766,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 const SizedBox(height: 12),
 
                 // Save Order (Open Bill) button - saves without deducting stock
-                if (posState.isEditingSavedOrder) ...[
+                if (posState.isEditingSavedOrder || posState.hasActiveTable) ...[
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(
@@ -777,15 +779,19 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                     ),
                     child: Row(
                       children: [
-                        const FaIcon(
-                          FontAwesomeIcons.bookmark,
+                        FaIcon(
+                          posState.hasActiveTable
+                              ? FontAwesomeIcons.chair
+                              : FontAwesomeIcons.bookmark,
                           size: 12,
                           color: AppColors.brandAccent,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'Mengedit: ${posState.activeSavedOrderLabel}',
+                            posState.isEditingSavedOrder
+                                ? 'Mengedit: ${posState.activeSavedOrderLabel}'
+                                : 'Meja aktif: ${posState.activeTableName}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.captionMedium.copyWith(

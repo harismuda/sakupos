@@ -23,9 +23,11 @@ import 'features/cms/expenses_page.dart';
 import 'features/cms/menu_page.dart';
 import 'features/cms/reports_page.dart';
 import 'features/cms/settings_page.dart';
+import 'features/cms/tables_page.dart';
 import 'features/cms/users_page.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/pos/pos_screen.dart';
+import 'features/pos/table_list_screen.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   void refresh() => notifyListeners();
@@ -85,6 +87,10 @@ final _routerProvider = Provider<GoRouter>((ref) {
         path: '/pos',
         builder: (context, state) => const PosScreen(),
       ),
+      GoRoute(
+        path: '/pos/tables',
+        builder: (context, state) => const TableListScreen(),
+      ),
       ShellRoute(
         builder: (context, state, child) => CmsShell(
           currentLocation: state.matchedLocation,
@@ -98,6 +104,10 @@ final _routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/cms/bundling',
             builder: (context, state) => const BundlingPage(),
+          ),
+          GoRoute(
+            path: '/cms/tables',
+            builder: (context, state) => const TablesPage(),
           ),
           GoRoute(
             path: '/cms/discounts',

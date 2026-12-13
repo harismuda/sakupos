@@ -141,7 +141,9 @@ class PosTopBar extends ConsumerWidget {
                 side: const BorderSide(color: AppColors.border),
               ),
               onSelected: (value) {
-                if (value == 'saved_orders') {
+                if (value == 'tables') {
+                  context.go('/pos/tables');
+                } else if (value == 'saved_orders') {
                   showSavedOrdersModal(context);
                 } else if (value == 'history') {
                   showTodayHistoryModal(context);
@@ -154,6 +156,27 @@ class PosTopBar extends ConsumerWidget {
                 }
               },
               itemBuilder: (ctx) => [
+                PopupMenuItem<String>(
+                  value: 'tables',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.chair,
+                        size: 14,
+                        color: AppColors.brandPrimary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Daftar Meja',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 PopupMenuItem<String>(
                   value: 'saved_orders',
                   child: Row(
@@ -286,6 +309,15 @@ class PosTopBar extends ConsumerWidget {
           const Spacer(),
 
           // Light borderless ghost navigation cluster
+          _NavbarGhostAction(
+            label: null,
+            icon: FontAwesomeIcons.chair,
+            color: AppColors.textPrimary,
+            hoverBg: AppColors.surfaceSubtle,
+            tooltip: 'Daftar Meja (Dine In)',
+            onPressed: () => context.go('/pos/tables'),
+          ),
+          const SizedBox(width: 4),
           _NavbarGhostAction(
             label: savedCount > 0 ? '$savedCount' : null,
             icon: FontAwesomeIcons.bookmark,

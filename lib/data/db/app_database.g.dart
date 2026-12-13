@@ -5768,6 +5768,495 @@ class CashierShiftsCompanion extends UpdateCompanion<CashierShift> {
   }
 }
 
+class $DiningTablesTable extends DiningTables
+    with TableInfo<$DiningTablesTable, DiningTable> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DiningTablesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _areaMeta = const VerificationMeta('area');
+  @override
+  late final GeneratedColumn<String> area = GeneratedColumn<String>(
+    'area',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('Area Depan'),
+  );
+  static const VerificationMeta _capacityMeta = const VerificationMeta(
+    'capacity',
+  );
+  @override
+  late final GeneratedColumn<int> capacity = GeneratedColumn<int>(
+    'capacity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(4),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    area,
+    capacity,
+    isActive,
+    sortOrder,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dining_tables';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DiningTable> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('area')) {
+      context.handle(
+        _areaMeta,
+        area.isAcceptableOrUnknown(data['area']!, _areaMeta),
+      );
+    }
+    if (data.containsKey('capacity')) {
+      context.handle(
+        _capacityMeta,
+        capacity.isAcceptableOrUnknown(data['capacity']!, _capacityMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DiningTable map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DiningTable(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      area: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area'],
+      )!,
+      capacity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}capacity'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DiningTablesTable createAlias(String alias) {
+    return $DiningTablesTable(attachedDatabase, alias);
+  }
+}
+
+class DiningTable extends DataClass implements Insertable<DiningTable> {
+  final int id;
+  final String name;
+  final String area;
+  final int capacity;
+  final bool isActive;
+  final int sortOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const DiningTable({
+    required this.id,
+    required this.name,
+    required this.area,
+    required this.capacity,
+    required this.isActive,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['area'] = Variable<String>(area);
+    map['capacity'] = Variable<int>(capacity);
+    map['is_active'] = Variable<bool>(isActive);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  DiningTablesCompanion toCompanion(bool nullToAbsent) {
+    return DiningTablesCompanion(
+      id: Value(id),
+      name: Value(name),
+      area: Value(area),
+      capacity: Value(capacity),
+      isActive: Value(isActive),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DiningTable.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DiningTable(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      area: serializer.fromJson<String>(json['area']),
+      capacity: serializer.fromJson<int>(json['capacity']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'area': serializer.toJson<String>(area),
+      'capacity': serializer.toJson<int>(capacity),
+      'isActive': serializer.toJson<bool>(isActive),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  DiningTable copyWith({
+    int? id,
+    String? name,
+    String? area,
+    int? capacity,
+    bool? isActive,
+    int? sortOrder,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => DiningTable(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    area: area ?? this.area,
+    capacity: capacity ?? this.capacity,
+    isActive: isActive ?? this.isActive,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DiningTable copyWithCompanion(DiningTablesCompanion data) {
+    return DiningTable(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      area: data.area.present ? data.area.value : this.area,
+      capacity: data.capacity.present ? data.capacity.value : this.capacity,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DiningTable(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('area: $area, ')
+          ..write('capacity: $capacity, ')
+          ..write('isActive: $isActive, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    area,
+    capacity,
+    isActive,
+    sortOrder,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DiningTable &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.area == this.area &&
+          other.capacity == this.capacity &&
+          other.isActive == this.isActive &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DiningTablesCompanion extends UpdateCompanion<DiningTable> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> area;
+  final Value<int> capacity;
+  final Value<bool> isActive;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const DiningTablesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.area = const Value.absent(),
+    this.capacity = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  DiningTablesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.area = const Value.absent(),
+    this.capacity = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<DiningTable> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? area,
+    Expression<int>? capacity,
+    Expression<bool>? isActive,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (area != null) 'area': area,
+      if (capacity != null) 'capacity': capacity,
+      if (isActive != null) 'is_active': isActive,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  DiningTablesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? area,
+    Value<int>? capacity,
+    Value<bool>? isActive,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return DiningTablesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      area: area ?? this.area,
+      capacity: capacity ?? this.capacity,
+      isActive: isActive ?? this.isActive,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (area.present) {
+      map['area'] = Variable<String>(area.value);
+    }
+    if (capacity.present) {
+      map['capacity'] = Variable<int>(capacity.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DiningTablesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('area: $area, ')
+          ..write('capacity: $capacity, ')
+          ..write('isActive: $isActive, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SavedOrdersTable extends SavedOrders
     with TableInfo<$SavedOrdersTable, SavedOrder> {
   @override
@@ -5795,6 +6284,20 @@ class $SavedOrdersTable extends SavedOrders
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tableIdMeta = const VerificationMeta(
+    'tableId',
+  );
+  @override
+  late final GeneratedColumn<int> tableId = GeneratedColumn<int>(
+    'table_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES dining_tables (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _orderTypeMeta = const VerificationMeta(
     'orderType',
@@ -5889,6 +6392,7 @@ class $SavedOrdersTable extends SavedOrders
   List<GeneratedColumn> get $columns => [
     id,
     label,
+    tableId,
     orderType,
     discountType,
     discountValue,
@@ -5920,6 +6424,12 @@ class $SavedOrdersTable extends SavedOrders
       );
     } else if (isInserting) {
       context.missing(_labelMeta);
+    }
+    if (data.containsKey('table_id')) {
+      context.handle(
+        _tableIdMeta,
+        tableId.isAcceptableOrUnknown(data['table_id']!, _tableIdMeta),
+      );
     }
     if (data.containsKey('order_type')) {
       context.handle(
@@ -6008,6 +6518,10 @@ class $SavedOrdersTable extends SavedOrders
         DriftSqlType.string,
         data['${effectivePrefix}label'],
       )!,
+      tableId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}table_id'],
+      ),
       orderType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}order_type'],
@@ -6052,6 +6566,7 @@ class $SavedOrdersTable extends SavedOrders
 class SavedOrder extends DataClass implements Insertable<SavedOrder> {
   final int id;
   final String label;
+  final int? tableId;
   final String orderType;
   final String discountType;
   final int discountValue;
@@ -6063,6 +6578,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
   const SavedOrder({
     required this.id,
     required this.label,
+    this.tableId,
     required this.orderType,
     required this.discountType,
     required this.discountValue,
@@ -6077,6 +6593,9 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['label'] = Variable<String>(label);
+    if (!nullToAbsent || tableId != null) {
+      map['table_id'] = Variable<int>(tableId);
+    }
     map['order_type'] = Variable<String>(orderType);
     map['discount_type'] = Variable<String>(discountType);
     map['discount_value'] = Variable<int>(discountValue);
@@ -6092,6 +6611,9 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
     return SavedOrdersCompanion(
       id: Value(id),
       label: Value(label),
+      tableId: tableId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tableId),
       orderType: Value(orderType),
       discountType: Value(discountType),
       discountValue: Value(discountValue),
@@ -6111,6 +6633,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
     return SavedOrder(
       id: serializer.fromJson<int>(json['id']),
       label: serializer.fromJson<String>(json['label']),
+      tableId: serializer.fromJson<int?>(json['tableId']),
       orderType: serializer.fromJson<String>(json['orderType']),
       discountType: serializer.fromJson<String>(json['discountType']),
       discountValue: serializer.fromJson<int>(json['discountValue']),
@@ -6129,6 +6652,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'label': serializer.toJson<String>(label),
+      'tableId': serializer.toJson<int?>(tableId),
       'orderType': serializer.toJson<String>(orderType),
       'discountType': serializer.toJson<String>(discountType),
       'discountValue': serializer.toJson<int>(discountValue),
@@ -6143,6 +6667,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
   SavedOrder copyWith({
     int? id,
     String? label,
+    Value<int?> tableId = const Value.absent(),
     String? orderType,
     String? discountType,
     int? discountValue,
@@ -6154,6 +6679,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
   }) => SavedOrder(
     id: id ?? this.id,
     label: label ?? this.label,
+    tableId: tableId.present ? tableId.value : this.tableId,
     orderType: orderType ?? this.orderType,
     discountType: discountType ?? this.discountType,
     discountValue: discountValue ?? this.discountValue,
@@ -6167,6 +6693,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
     return SavedOrder(
       id: data.id.present ? data.id.value : this.id,
       label: data.label.present ? data.label.value : this.label,
+      tableId: data.tableId.present ? data.tableId.value : this.tableId,
       orderType: data.orderType.present ? data.orderType.value : this.orderType,
       discountType: data.discountType.present
           ? data.discountType.value
@@ -6191,6 +6718,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
     return (StringBuffer('SavedOrder(')
           ..write('id: $id, ')
           ..write('label: $label, ')
+          ..write('tableId: $tableId, ')
           ..write('orderType: $orderType, ')
           ..write('discountType: $discountType, ')
           ..write('discountValue: $discountValue, ')
@@ -6207,6 +6735,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
   int get hashCode => Object.hash(
     id,
     label,
+    tableId,
     orderType,
     discountType,
     discountValue,
@@ -6222,6 +6751,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
       (other is SavedOrder &&
           other.id == this.id &&
           other.label == this.label &&
+          other.tableId == this.tableId &&
           other.orderType == this.orderType &&
           other.discountType == this.discountType &&
           other.discountValue == this.discountValue &&
@@ -6235,6 +6765,7 @@ class SavedOrder extends DataClass implements Insertable<SavedOrder> {
 class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
   final Value<int> id;
   final Value<String> label;
+  final Value<int?> tableId;
   final Value<String> orderType;
   final Value<String> discountType;
   final Value<int> discountValue;
@@ -6246,6 +6777,7 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
   const SavedOrdersCompanion({
     this.id = const Value.absent(),
     this.label = const Value.absent(),
+    this.tableId = const Value.absent(),
     this.orderType = const Value.absent(),
     this.discountType = const Value.absent(),
     this.discountValue = const Value.absent(),
@@ -6258,6 +6790,7 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
   SavedOrdersCompanion.insert({
     this.id = const Value.absent(),
     required String label,
+    this.tableId = const Value.absent(),
     required String orderType,
     this.discountType = const Value.absent(),
     this.discountValue = const Value.absent(),
@@ -6275,6 +6808,7 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
   static Insertable<SavedOrder> custom({
     Expression<int>? id,
     Expression<String>? label,
+    Expression<int>? tableId,
     Expression<String>? orderType,
     Expression<String>? discountType,
     Expression<int>? discountValue,
@@ -6287,6 +6821,7 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (label != null) 'label': label,
+      if (tableId != null) 'table_id': tableId,
       if (orderType != null) 'order_type': orderType,
       if (discountType != null) 'discount_type': discountType,
       if (discountValue != null) 'discount_value': discountValue,
@@ -6302,6 +6837,7 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
   SavedOrdersCompanion copyWith({
     Value<int>? id,
     Value<String>? label,
+    Value<int?>? tableId,
     Value<String>? orderType,
     Value<String>? discountType,
     Value<int>? discountValue,
@@ -6314,6 +6850,7 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
     return SavedOrdersCompanion(
       id: id ?? this.id,
       label: label ?? this.label,
+      tableId: tableId ?? this.tableId,
       orderType: orderType ?? this.orderType,
       discountType: discountType ?? this.discountType,
       discountValue: discountValue ?? this.discountValue,
@@ -6333,6 +6870,9 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
     }
     if (label.present) {
       map['label'] = Variable<String>(label.value);
+    }
+    if (tableId.present) {
+      map['table_id'] = Variable<int>(tableId.value);
     }
     if (orderType.present) {
       map['order_type'] = Variable<String>(orderType.value);
@@ -6366,6 +6906,7 @@ class SavedOrdersCompanion extends UpdateCompanion<SavedOrder> {
     return (StringBuffer('SavedOrdersCompanion(')
           ..write('id: $id, ')
           ..write('label: $label, ')
+          ..write('tableId: $tableId, ')
           ..write('orderType: $orderType, ')
           ..write('discountType: $discountType, ')
           ..write('discountValue: $discountValue, ')
@@ -6846,6 +7387,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $CashierShiftsTable cashierShifts = $CashierShiftsTable(this);
+  late final $DiningTablesTable diningTables = $DiningTablesTable(this);
   late final $SavedOrdersTable savedOrders = $SavedOrdersTable(this);
   late final $SavedOrderItemsTable savedOrderItems = $SavedOrderItemsTable(
     this,
@@ -6866,6 +7408,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     expenses,
     appSettings,
     cashierShifts,
+    diningTables,
     savedOrders,
     savedOrderItems,
   ];
@@ -6884,6 +7427,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('transaction_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'dining_tables',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('saved_orders', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -11429,10 +11979,364 @@ typedef $$CashierShiftsTableProcessedTableManager =
       CashierShift,
       PrefetchHooks Function({bool openedByUserId, bool closedByUserId})
     >;
+typedef $$DiningTablesTableCreateCompanionBuilder =
+    DiningTablesCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<String> area,
+      Value<int> capacity,
+      Value<bool> isActive,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$DiningTablesTableUpdateCompanionBuilder =
+    DiningTablesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> area,
+      Value<int> capacity,
+      Value<bool> isActive,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$DiningTablesTableReferences
+    extends BaseReferences<_$AppDatabase, $DiningTablesTable, DiningTable> {
+  $$DiningTablesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$SavedOrdersTable, List<SavedOrder>>
+  _savedOrdersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.savedOrders,
+    aliasName: 'dining_tables__id__saved_orders__table_id',
+  );
+
+  $$SavedOrdersTableProcessedTableManager get savedOrdersRefs {
+    final manager = $$SavedOrdersTableTableManager(
+      $_db,
+      $_db.savedOrders,
+    ).filter((f) => f.tableId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_savedOrdersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DiningTablesTableFilterComposer
+    extends Composer<_$AppDatabase, $DiningTablesTable> {
+  $$DiningTablesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get area => $composableBuilder(
+    column: $table.area,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get capacity => $composableBuilder(
+    column: $table.capacity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> savedOrdersRefs(
+    Expression<bool> Function($$SavedOrdersTableFilterComposer f) f,
+  ) {
+    final $$SavedOrdersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedOrders,
+      getReferencedColumn: (t) => t.tableId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedOrdersTableFilterComposer(
+            $db: $db,
+            $table: $db.savedOrders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DiningTablesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DiningTablesTable> {
+  $$DiningTablesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get area => $composableBuilder(
+    column: $table.area,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get capacity => $composableBuilder(
+    column: $table.capacity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DiningTablesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DiningTablesTable> {
+  $$DiningTablesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get area =>
+      $composableBuilder(column: $table.area, builder: (column) => column);
+
+  GeneratedColumn<int> get capacity =>
+      $composableBuilder(column: $table.capacity, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> savedOrdersRefs<T extends Object>(
+    Expression<T> Function($$SavedOrdersTableAnnotationComposer a) f,
+  ) {
+    final $$SavedOrdersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedOrders,
+      getReferencedColumn: (t) => t.tableId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedOrdersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedOrders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DiningTablesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DiningTablesTable,
+          DiningTable,
+          $$DiningTablesTableFilterComposer,
+          $$DiningTablesTableOrderingComposer,
+          $$DiningTablesTableAnnotationComposer,
+          $$DiningTablesTableCreateCompanionBuilder,
+          $$DiningTablesTableUpdateCompanionBuilder,
+          (DiningTable, $$DiningTablesTableReferences),
+          DiningTable,
+          PrefetchHooks Function({bool savedOrdersRefs})
+        > {
+  $$DiningTablesTableTableManager(_$AppDatabase db, $DiningTablesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DiningTablesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DiningTablesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DiningTablesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> area = const Value.absent(),
+                Value<int> capacity = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => DiningTablesCompanion(
+                id: id,
+                name: name,
+                area: area,
+                capacity: capacity,
+                isActive: isActive,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> area = const Value.absent(),
+                Value<int> capacity = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => DiningTablesCompanion.insert(
+                id: id,
+                name: name,
+                area: area,
+                capacity: capacity,
+                isActive: isActive,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DiningTablesTable, DiningTable>(table),
+                  $$DiningTablesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({savedOrdersRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (savedOrdersRefs) db.savedOrders],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (savedOrdersRefs)
+                    await $_getPrefetchedDataByColumns<
+                      DiningTable,
+                      $DiningTablesTable,
+                      SavedOrder,
+                      $SavedOrdersTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DiningTablesTableReferences
+                          ._savedOrdersRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$DiningTablesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).savedOrdersRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'table_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DiningTablesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DiningTablesTable,
+      DiningTable,
+      $$DiningTablesTableFilterComposer,
+      $$DiningTablesTableOrderingComposer,
+      $$DiningTablesTableAnnotationComposer,
+      $$DiningTablesTableCreateCompanionBuilder,
+      $$DiningTablesTableUpdateCompanionBuilder,
+      (DiningTable, $$DiningTablesTableReferences),
+      DiningTable,
+      PrefetchHooks Function({bool savedOrdersRefs})
+    >;
 typedef $$SavedOrdersTableCreateCompanionBuilder =
     SavedOrdersCompanion Function({
       Value<int> id,
       required String label,
+      Value<int?> tableId,
       required String orderType,
       Value<String> discountType,
       Value<int> discountValue,
@@ -11446,6 +12350,7 @@ typedef $$SavedOrdersTableUpdateCompanionBuilder =
     SavedOrdersCompanion Function({
       Value<int> id,
       Value<String> label,
+      Value<int?> tableId,
       Value<String> orderType,
       Value<String> discountType,
       Value<int> discountValue,
@@ -11459,6 +12364,23 @@ typedef $$SavedOrdersTableUpdateCompanionBuilder =
 final class $$SavedOrdersTableReferences
     extends BaseReferences<_$AppDatabase, $SavedOrdersTable, SavedOrder> {
   $$SavedOrdersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DiningTablesTable _tableIdTable(_$AppDatabase db) =>
+      db.diningTables.createAlias('saved_orders__table_id__dining_tables__id');
+
+  $$DiningTablesTableProcessedTableManager? get tableId {
+    final $_column = $_itemColumn<int>('table_id');
+    if ($_column == null) return null;
+    final manager = $$DiningTablesTableTableManager(
+      $_db,
+      $_db.diningTables,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tableIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$SavedOrderItemsTable, List<SavedOrderItem>>
   _savedOrderItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -11539,6 +12461,29 @@ class $$SavedOrdersTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$DiningTablesTableFilterComposer get tableId {
+    final $$DiningTablesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tableId,
+      referencedTable: $db.diningTables,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiningTablesTableFilterComposer(
+            $db: $db,
+            $table: $db.diningTables,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> savedOrderItemsRefs(
     Expression<bool> Function($$SavedOrderItemsTableFilterComposer f) f,
@@ -11624,6 +12569,29 @@ class $$SavedOrdersTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$DiningTablesTableOrderingComposer get tableId {
+    final $$DiningTablesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tableId,
+      referencedTable: $db.diningTables,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiningTablesTableOrderingComposer(
+            $db: $db,
+            $table: $db.diningTables,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$SavedOrdersTableAnnotationComposer
@@ -11673,6 +12641,29 @@ class $$SavedOrdersTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
+  $$DiningTablesTableAnnotationComposer get tableId {
+    final $$DiningTablesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tableId,
+      referencedTable: $db.diningTables,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiningTablesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.diningTables,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> savedOrderItemsRefs<T extends Object>(
     Expression<T> Function($$SavedOrderItemsTableAnnotationComposer a) f,
   ) {
@@ -11712,7 +12703,7 @@ class $$SavedOrdersTableTableManager
           $$SavedOrdersTableUpdateCompanionBuilder,
           (SavedOrder, $$SavedOrdersTableReferences),
           SavedOrder,
-          PrefetchHooks Function({bool savedOrderItemsRefs})
+          PrefetchHooks Function({bool tableId, bool savedOrderItemsRefs})
         > {
   $$SavedOrdersTableTableManager(_$AppDatabase db, $SavedOrdersTable table)
     : super(
@@ -11729,6 +12720,7 @@ class $$SavedOrdersTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> label = const Value.absent(),
+                Value<int?> tableId = const Value.absent(),
                 Value<String> orderType = const Value.absent(),
                 Value<String> discountType = const Value.absent(),
                 Value<int> discountValue = const Value.absent(),
@@ -11740,6 +12732,7 @@ class $$SavedOrdersTableTableManager
               }) => SavedOrdersCompanion(
                 id: id,
                 label: label,
+                tableId: tableId,
                 orderType: orderType,
                 discountType: discountType,
                 discountValue: discountValue,
@@ -11753,6 +12746,7 @@ class $$SavedOrdersTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String label,
+                Value<int?> tableId = const Value.absent(),
                 required String orderType,
                 Value<String> discountType = const Value.absent(),
                 Value<int> discountValue = const Value.absent(),
@@ -11764,6 +12758,7 @@ class $$SavedOrdersTableTableManager
               }) => SavedOrdersCompanion.insert(
                 id: id,
                 label: label,
+                tableId: tableId,
                 orderType: orderType,
                 discountType: discountType,
                 discountValue: discountValue,
@@ -11781,39 +12776,69 @@ class $$SavedOrdersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({savedOrderItemsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (savedOrderItemsRefs) db.savedOrderItems,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (savedOrderItemsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      SavedOrder,
-                      $SavedOrdersTable,
-                      SavedOrderItem,
-                      $SavedOrderItemsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SavedOrdersTableReferences
-                          ._savedOrderItemsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$SavedOrdersTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).savedOrderItemsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'saved_order_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({tableId = false, savedOrderItemsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (savedOrderItemsRefs) db.savedOrderItems,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (tableId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.tableId,
+                            referencedTable: $$SavedOrdersTableReferences
+                                ._tableIdTable(db),
+                            referencedColumn: $$SavedOrdersTableReferences
+                                ._tableIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (savedOrderItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SavedOrder,
+                          $SavedOrdersTable,
+                          SavedOrderItem,
+                          $SavedOrderItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SavedOrdersTableReferences
+                              ._savedOrderItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SavedOrdersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).savedOrderItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'saved_order_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -11830,7 +12855,7 @@ typedef $$SavedOrdersTableProcessedTableManager =
       $$SavedOrdersTableUpdateCompanionBuilder,
       (SavedOrder, $$SavedOrdersTableReferences),
       SavedOrder,
-      PrefetchHooks Function({bool savedOrderItemsRefs})
+      PrefetchHooks Function({bool tableId, bool savedOrderItemsRefs})
     >;
 typedef $$SavedOrderItemsTableCreateCompanionBuilder =
     SavedOrderItemsCompanion Function({
@@ -12213,6 +13238,8 @@ class $AppDatabaseManager {
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$CashierShiftsTableTableManager get cashierShifts =>
       $$CashierShiftsTableTableManager(_db, _db.cashierShifts);
+  $$DiningTablesTableTableManager get diningTables =>
+      $$DiningTablesTableTableManager(_db, _db.diningTables);
   $$SavedOrdersTableTableManager get savedOrders =>
       $$SavedOrdersTableTableManager(_db, _db.savedOrders);
   $$SavedOrderItemsTableTableManager get savedOrderItems =>
