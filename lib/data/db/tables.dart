@@ -143,9 +143,22 @@ class CashierShifts extends Table {
   TextColumn get closingNote => text().withDefault(const Constant(''))();
 }
 
+class DiningTables extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()(); // e.g. "Meja 01"
+  TextColumn get area => text().withDefault(const Constant('Area Depan'))();
+  IntColumn get capacity => integer().withDefault(const Constant(4))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 class SavedOrders extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get label => text()();
+  IntColumn get tableId =>
+      integer().nullable().references(DiningTables, #id, onDelete: KeyAction.setNull)();
   TextColumn get orderType => text()(); // 'dine_in' | 'online'
   TextColumn get discountType => text().withDefault(const Constant('none'))();
   IntColumn get discountValue => integer().withDefault(const Constant(0))();

@@ -1,0 +1,768 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/currency_formatter.dart';
+import '../../core/utils/date_formatter.dart';
+import '../../core/utils/screen_layout.dart';
+import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/order_type_toggle.dart';
+import '../../core/widgets/status_pill.dart';
+import '../../core/widgets/touch_button.dart';
+import '../../data/repositories/saved_order_repository.dart';
+import '../../data/repositories/shift_repository.dart';
+import '../../data/repositories/table_repository.dart';
+import 'pos_controller.dart';
+import 'widgets/pos_top_bar.dart';
+import 'widgets/shift_modals.dart';
+
+enum _TableFilter { all, empty, occupied }
+
+class TableListScreen extends ConsumerStatefulWidget {
+  const TableListScreen({super.key});
+
+  @override
+  ConsumerState<TableListScreen> createState() => _TableListScreenState();
+}
+
+class _TableListScreenState extends ConsumerState<TableListScreen> {
+  _TableFilter _filter = _TableFilter.all;
+  String _searchQuery = '';
+
+  bool _ensureShiftOpen() {
+    final activeShift = ref.read(activeShiftProvider).value;
+    if (activeShift == null) {
+      showAppToast(
+        context,
+        message: 'Buka shift terlebih dahulu sebelum membuat pesanan.',
+        tone: AppToastTone.warning,
+      );
+      showOpenShiftModal(context);
+      return false;
+    }
+    return true;
+  }
+
+  void _openTable(DiningTableWithBill entry) {
+    if (!_ensureShiftOpen()) return;
+    final posCtrl = ref.read(posControllerProvider.notifier);
+    if (entry.activeBill != null) {
+      final products = ref.read(activeProductsProvider).value ?? const [];
+      final bundles = ref.read(activeBundlesProvider).value ?? const [];
+      posCtrl.loadSavedOrder(
+        entry.activeBill!,
+        catalogProducts: products,
+        catalogBundles: bundles,
+      );
+    } else {
+      posCtrl.selectTableForNewOrder(entry.table);
+    }
+    context.go('/pos');
+  }
+
+  void _startWithoutTable(OrderType type) {
+    if (!_ensureShiftOpen()) return;
+    ref
+        .read(posControllerProvider.notifier)
+        .startOrderWithoutTable(orderType: type);
+    context.go('/pos');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final allTables = ref.watch(tablesWithBillsProvider);
+    final shiftAsync = ref.watch(activeShiftProvider);
+    final needsOpening = shiftAsync.hasValue && shiftAsync.value == null;
+    final isCompact = isCompactMobileContext(context);
+
+    final emptyCount = allTables.where((t) => !t.isOccupied).length;
+    final occupiedCount = allTables.where((t) => t.isOccupied).length;
+
+    final query = _searchQuery.trim().toLowerCase();
+    final filtered = allTables.where((entry) {
+      if (_filter == _TableFilter.empty && entry.isOccupied) return false;
+      if (_filter == _TableFilter.occupied && !entry.isOccupied) return false;
+      if (query.isNotEmpty) {
+        final nameMatch = entry.table.name.toLowerCase().contains(query);
+        final areaMatch = entry.table.area.toLowerCase().contains(query);
+        final billMatch =
+            (entry.activeBill?.order.label.toLowerCase().contains(query) ??
+                false);
+        return nameMatch || areaMatch || billMatch;
+      }
+      return true;
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: AppColors.bgCanvas,
+      body: Column(
+        children: [
+          const PosTopBar(isTableList: true),
+          if (needsOpening)
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 12 : 20,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.warningSoft,
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppColors.warning.withValues(alpha: 0.28),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const FaIcon(
+                    FontAwesomeIcons.cashRegister,
+                    size: 14,
+                    color: AppColors.warning,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isCompact
+                          ? 'Buka shift sebelum membuat pesanan.'
+                          : 'Shift kasir belum dibuka. Buka shift terlebih dahulu sebelum membuat pesanan.',
+                      style: AppTextStyles.captionMedium.copyWith(
+                        color: AppColors.warning,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TouchButton(
+                    label: isCompact ? 'Buka Shift' : 'Buka Shift Sekarang',
+                    variant: TouchButtonVariant.accent,
+                    minHeight: 34,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    onPressed: () => showOpenShiftModal(context),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(isCompact ? 14 : 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1180),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Header (+ Desktop/Tablet Quick Actions)
+                      if (isCompact) ...[
+                        Text('Daftar Meja', style: AppTextStyles.h1),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Pilih meja untuk Dine In atau tanpa meja',
+                          style: AppTextStyles.caption,
+                        ),
+                      ] else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Daftar Meja', style: AppTextStyles.h1),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Pilih meja untuk Dine In, lanjutkan Open Bill aktif, atau buat pesanan tanpa meja.',
+                                    style: AppTextStyles.caption,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Opacity(
+                              opacity: needsOpening ? 0.55 : 1.0,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _OutlinedTealButton(
+                                    label: 'Order Online',
+                                    onPressed: () =>
+                                        _startWithoutTable(OrderType.online),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  _EspressoPrimaryButton(
+                                    key: const Key('table_list_take_away_btn'),
+                                    label: '+ Pesanan Tanpa Meja (Take Away)',
+                                    showChevron: true,
+                                    onPressed: () =>
+                                        _startWithoutTable(OrderType.dineIn),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+
+                      const SizedBox(height: 14),
+
+                      // Filter Pills + Search Bar
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _EspressoFilterPill(
+                                label: isCompact
+                                    ? 'Semua (${allTables.length})'
+                                    : 'Semua Meja (${allTables.length})',
+                                selected: _filter == _TableFilter.all,
+                                onTap: () =>
+                                    setState(() => _filter = _TableFilter.all),
+                              ),
+                              _EspressoFilterPill(
+                                label: 'Kosong ($emptyCount)',
+                                selected: _filter == _TableFilter.empty,
+                                onTap: () => setState(
+                                    () => _filter = _TableFilter.empty),
+                              ),
+                              _EspressoFilterPill(
+                                label: isCompact
+                                    ? 'Open Bill ($occupiedCount)'
+                                    : 'Terisi / Open Bill ($occupiedCount)',
+                                selected: _filter == _TableFilter.occupied,
+                                onTap: () => setState(
+                                    () => _filter = _TableFilter.occupied),
+                              ),
+                            ],
+                          ),
+                          if (!isCompact)
+                            SizedBox(
+                              width: 260,
+                              child: TextField(
+                                onChanged: (v) =>
+                                    setState(() => _searchQuery = v),
+                                decoration: const InputDecoration(
+                                  hintText: 'Cari nomor atau area meja...',
+                                  prefixIcon: Icon(Icons.search, size: 18),
+                                  isDense: true,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Table List Card
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Tablet/Desktop column header bar (matches Penpot 10)
+                            if (!isCompact)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 11,
+                                ),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.bgCanvas,
+                                  border: Border(
+                                    bottom: BorderSide(color: AppColors.border),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 238,
+                                      child: Text(
+                                        'MEJA & AREA',
+                                        style: AppTextStyles.captionMedium
+                                            .copyWith(
+                                          fontSize: 11,
+                                          letterSpacing: 0.5,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        'STATUS & RINGKASAN BILL',
+                                        style: AppTextStyles.captionMedium
+                                            .copyWith(
+                                          fontSize: 11,
+                                          letterSpacing: 0.5,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      'AKSI',
+                                      style:
+                                          AppTextStyles.captionMedium.copyWith(
+                                        fontSize: 11,
+                                        letterSpacing: 0.5,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (filtered.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.all(36),
+                                child: Column(
+                                  children: [
+                                    const FaIcon(
+                                      FontAwesomeIcons.chair,
+                                      size: 28,
+                                      color: AppColors.textMuted,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'Tidak ada meja yang cocok',
+                                      style: AppTextStyles.bodySemiBold,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Atur daftar meja di CMS Admin -> Meja atau ubah filter pencarian.',
+                                      textAlign: TextAlign.center,
+                                      style: AppTextStyles.caption,
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              ListView.separated(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: filtered.length,
+                                separatorBuilder: (_, _) =>
+                                    const Divider(height: 1),
+                                itemBuilder: (_, idx) {
+                                  final entry = filtered[idx];
+                                  final occupied = entry.isOccupied;
+                                  final bill = entry.activeBill;
+
+                                  return Opacity(
+                                    opacity: needsOpening ? 0.55 : 1.0,
+                                    child: InkWell(
+                                      onTap: () => _openTable(entry),
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: isCompact ? 12 : 18,
+                                          vertical: isCompact ? 11 : 13,
+                                        ),
+                                        child: isCompact
+                                            ? _buildMobileRow(
+                                                entry, occupied, bill)
+                                            : _buildDesktopRow(
+                                                entry, occupied, bill),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Mobile Sticky Bottom Action Bar (matches Penpot M17)
+          if (isCompact)
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.border)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Opacity(
+                  opacity: needsOpening ? 0.55 : 1.0,
+                  child: Row(
+                    children: [
+                      _OutlinedTealButton(
+                        label: 'Online',
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        onPressed: () => _startWithoutTable(OrderType.online),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _EspressoPrimaryButton(
+                          key: const Key('table_list_take_away_btn'),
+                          label: '+ Pesanan Tanpa Meja',
+                          height: 48,
+                          onPressed: () => _startWithoutTable(OrderType.dineIn),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopRow(
+    DiningTableWithBill entry,
+    bool occupied,
+    SavedOrderWithItems? bill,
+  ) {
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: occupied ? AppColors.brandAccent : AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            entry.badgeCode,
+            style: AppTextStyles.bodySemiBold.copyWith(
+              color: occupied ? Colors.white : AppColors.textPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        SizedBox(
+          width: 180,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                entry.table.name,
+                style: AppTextStyles.bodySemiBold,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                '${entry.table.area} · ${entry.table.capacity} kursi',
+                style: AppTextStyles.caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StatusPill(
+                label: occupied ? 'Terisi · Open Bill' : 'Kosong',
+                tone: occupied ? StatusTone.accent : StatusTone.success,
+              ),
+              Text(
+                occupied && bill != null
+                    ? '${bill.totalQty} item · Total ${formatRupiah(bill.totalAmount)} · Masuk ${formatWaktu(bill.order.createdAt)}'
+                    : 'Tersedia untuk pelanggan baru',
+                style: occupied
+                    ? AppTextStyles.bodySemiBold
+                    : AppTextStyles.caption,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        _TableRowCta(
+          label: occupied ? 'Lanjut Input Menu' : 'Pilih & Input Menu',
+          occupied: occupied,
+          showChevron: true,
+          onPressed: () => _openTable(entry),
+        ),
+      ],
+    );
+  }
+
+  /// Compact 1-row mobile table item matching Penpot M17.
+  Widget _buildMobileRow(
+    DiningTableWithBill entry,
+    bool occupied,
+    SavedOrderWithItems? bill,
+  ) {
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: occupied ? AppColors.brandAccent : AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            entry.badgeCode,
+            style: AppTextStyles.bodySemiBold.copyWith(
+              color: occupied ? Colors.white : AppColors.textPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      entry.table.name,
+                      style: AppTextStyles.bodySemiBold,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  StatusPill(
+                    label: occupied ? 'Open Bill' : 'Kosong',
+                    tone: occupied ? StatusTone.accent : StatusTone.success,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                occupied && bill != null
+                    ? '${bill.totalQty} item · ${formatRupiah(bill.totalAmount)} · ${formatWaktu(bill.order.createdAt)}'
+                    : '${entry.table.area} · ${entry.table.capacity} kursi',
+                style: AppTextStyles.caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        _TableRowCta(
+          label: occupied ? 'Lanjut' : 'Pilih',
+          occupied: occupied,
+          showChevron: false,
+          compact: true,
+          onPressed: () => _openTable(entry),
+        ),
+      ],
+    );
+  }
+}
+
+class _EspressoFilterPill extends StatelessWidget {
+  const _EspressoFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.brandPrimary : AppColors.surface,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected ? AppColors.brandPrimary : AppColors.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyles.captionMedium.copyWith(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OutlinedTealButton extends StatelessWidget {
+  const _OutlinedTealButton({
+    required this.label,
+    required this.onPressed,
+    this.height = 44,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final double height;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: height,
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.info, width: 1.4),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: AppTextStyles.bodySemiBold.copyWith(color: AppColors.info),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EspressoPrimaryButton extends StatelessWidget {
+  const _EspressoPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.showChevron = false,
+    this.height = 44,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool showChevron;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.brandPrimary,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySemiBold.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              if (showChevron) ...[
+                const SizedBox(width: 8),
+                const FaIcon(
+                  FontAwesomeIcons.chevronRight,
+                  size: 11,
+                  color: Colors.white,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TableRowCta extends StatelessWidget {
+  const _TableRowCta({
+    required this.label,
+    required this.occupied,
+    required this.onPressed,
+    this.showChevron = false,
+    this.compact = false,
+  });
+
+  final String label;
+  final bool occupied;
+  final VoidCallback onPressed;
+  final bool showChevron;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: occupied ? AppColors.brandAccent : AppColors.surfaceSubtle,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 14 : 16,
+            vertical: compact ? 8 : 10,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: occupied ? AppColors.brandAccent : AppColors.border,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: AppTextStyles.captionMedium.copyWith(
+                  color: occupied ? Colors.white : AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (showChevron) ...[
+                const SizedBox(width: 6),
+                FaIcon(
+                  FontAwesomeIcons.chevronRight,
+                  size: 10,
+                  color: occupied ? Colors.white : AppColors.textSecondary,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

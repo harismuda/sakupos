@@ -94,6 +94,7 @@ class SavedOrderRepository {
   /// Saves a new order or updates an existing saved order without deducting stock.
   Future<SavedOrder> saveOrUpdateOrder({
     int? savedOrderId,
+    int? tableId,
     String? label,
     required OrderType orderType,
     required String discountType,
@@ -125,6 +126,7 @@ class SavedOrderRepository {
               .write(
             SavedOrdersCompanion(
               label: Value(trimmedLabel.isNotEmpty ? trimmedLabel : existing.label),
+              tableId: Value(tableId ?? existing.tableId),
               orderType: Value(orderType == OrderType.online ? 'online' : 'dine_in'),
               discountType: Value(discountType),
               discountValue: Value(discountValue),
@@ -142,6 +144,7 @@ class SavedOrderRepository {
           targetId = await _db.into(_db.savedOrders).insert(
                 SavedOrdersCompanion.insert(
                   label: finalLabel,
+                  tableId: Value(tableId),
                   orderType: orderType == OrderType.online ? 'online' : 'dine_in',
                   discountType: Value(discountType),
                   discountValue: Value(discountValue),
@@ -157,6 +160,7 @@ class SavedOrderRepository {
         targetId = await _db.into(_db.savedOrders).insert(
               SavedOrdersCompanion.insert(
                 label: finalLabel,
+                tableId: Value(tableId),
                 orderType: orderType == OrderType.online ? 'online' : 'dine_in',
                 discountType: Value(discountType),
                 discountValue: Value(discountValue),

@@ -45,4 +45,38 @@ Future<void> seedInitialData(AppDatabase db) async {
       );
     });
   });
+
+  await seedDefaultDiningTables(db);
+}
+
+/// Seeds 6 ready-to-use default tables (Meja 01 - Meja 06) when none exist yet.
+Future<void> seedDefaultDiningTables(AppDatabase db) async {
+  final existing = await db.select(db.diningTables).get();
+  if (existing.isNotEmpty) return;
+
+  final defaults = [
+    ('Meja 01', 'Area Depan', 2, 1),
+    ('Meja 02', 'Area Tengah', 4, 2),
+    ('Meja 03', 'Area Tengah', 4, 3),
+    ('Meja 04', 'Dekat Jendela', 2, 4),
+    ('Meja 05', 'Area Keluarga', 6, 5),
+    ('Meja 06', 'Outdoor', 4, 6),
+  ];
+
+  await db.batch((batch) {
+    batch.insertAll(
+      db.diningTables,
+      defaults
+          .map(
+            (d) => DiningTablesCompanion.insert(
+              name: d.$1,
+              area: Value(d.$2),
+              capacity: Value(d.$3),
+              isActive: const Value(true),
+              sortOrder: Value(d.$4),
+            ),
+          )
+          .toList(),
+    );
+  });
 }

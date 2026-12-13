@@ -21,7 +21,9 @@ import 'shift_modals.dart';
 import 'today_history_modal.dart';
 
 class PosTopBar extends ConsumerWidget {
-  const PosTopBar({super.key});
+  const PosTopBar({super.key, this.isTableList = false});
+
+  final bool isTableList;
 
   Future<void> _handleSwitchUser(
     BuildContext context,
@@ -118,8 +120,8 @@ class PosTopBar extends ConsumerWidget {
             TouchButton(
               label: activeShift == null ? 'Buka Shift' : 'Tutup Shift',
               variant: activeShift == null
-                  ? TouchButtonVariant.accent
-                  : TouchButtonVariant.success,
+                  ? TouchButtonVariant.primary
+                  : TouchButtonVariant.accent,
               minHeight: 38,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               onPressed: () {
@@ -141,7 +143,9 @@ class PosTopBar extends ConsumerWidget {
                 side: const BorderSide(color: AppColors.border),
               ),
               onSelected: (value) {
-                if (value == 'saved_orders') {
+                if (value == 'tables') {
+                  context.go('/pos/tables');
+                } else if (value == 'saved_orders') {
                   showSavedOrdersModal(context);
                 } else if (value == 'history') {
                   showTodayHistoryModal(context);
@@ -154,6 +158,27 @@ class PosTopBar extends ConsumerWidget {
                 }
               },
               itemBuilder: (ctx) => [
+                PopupMenuItem<String>(
+                  value: 'tables',
+                  child: Row(
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.chair,
+                        size: 14,
+                        color: AppColors.brandPrimary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Daftar Meja',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 PopupMenuItem<String>(
                   value: 'saved_orders',
                   child: Row(
@@ -283,22 +308,52 @@ class PosTopBar extends ConsumerWidget {
             child: SeporsiLogo(compact: !isWide),
           ),
 
+          if (!isTableList) ...[
+            const SizedBox(width: 14),
+            Container(width: 1, height: 24, color: AppColors.border),
+            const SizedBox(width: 14),
+            Tooltip(
+              message: 'Kembali ke Daftar Meja',
+              child: Material(
+                color: AppColors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(8),
+                child: InkWell(
+                  onTap: () => context.go('/pos/tables'),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.chevronLeft,
+                          size: 11,
+                          color: AppColors.textPrimary,
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          isWide ? 'Daftar Meja' : 'Meja',
+                          style: AppTextStyles.captionMedium.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+
           const Spacer(),
 
-          // Light borderless ghost navigation cluster
-          _NavbarGhostAction(
-            label: savedCount > 0 ? '$savedCount' : null,
-            icon: FontAwesomeIcons.bookmark,
-            color: savedCount > 0
-                ? AppColors.brandAccent
-                : AppColors.textPrimary,
-            hoverBg: savedCount > 0
-                ? AppColors.brandAccentSoft
-                : AppColors.surfaceSubtle,
-            tooltip: 'Pesanan Tersimpan (Open Bill)',
-            onPressed: () => showSavedOrdersModal(context),
-          ),
-          const SizedBox(width: 4),
+          // Light borderless ghost navigation cluster (synced with Penpot)
           _NavbarGhostAction(
             label: 'Riwayat',
             icon: FontAwesomeIcons.receipt,
@@ -338,8 +393,8 @@ class PosTopBar extends ConsumerWidget {
                 ? FontAwesomeIcons.cashRegister
                 : FontAwesomeIcons.lock,
             variant: activeShift == null
-                ? TouchButtonVariant.accent
-                : TouchButtonVariant.success,
+                ? TouchButtonVariant.primary
+                : TouchButtonVariant.accent,
             minHeight: 40,
             padding: EdgeInsets.symmetric(
               horizontal: isWide ? 13 : 10,

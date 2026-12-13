@@ -97,6 +97,8 @@ class PosState {
     this.isCheckingOut = false,
     this.activeSavedOrderId,
     this.activeSavedOrderLabel,
+    this.activeTableId,
+    this.activeTableName,
   });
 
   final OrderType orderType;
@@ -109,8 +111,11 @@ class PosState {
   final bool isCheckingOut;
   final int? activeSavedOrderId;
   final String? activeSavedOrderLabel;
+  final int? activeTableId;
+  final String? activeTableName;
 
   bool get isEditingSavedOrder => activeSavedOrderId != null;
+  bool get hasActiveTable => activeTableId != null;
 
   int get totalItemCount => items.fold<int>(0, (sum, i) => sum + i.qty);
 
@@ -176,6 +181,9 @@ class PosState {
     int? activeSavedOrderId,
     String? activeSavedOrderLabel,
     bool clearActiveSavedOrder = false,
+    int? activeTableId,
+    String? activeTableName,
+    bool clearActiveTable = false,
   }) {
     return PosState(
       orderType: orderType ?? this.orderType,
@@ -192,6 +200,12 @@ class PosState {
       activeSavedOrderLabel: clearActiveSavedOrder
           ? null
           : (activeSavedOrderLabel ?? this.activeSavedOrderLabel),
+      activeTableId: clearActiveTable
+          ? null
+          : (activeTableId ?? this.activeTableId),
+      activeTableName: clearActiveTable
+          ? null
+          : (activeTableName ?? this.activeTableName),
     );
   }
 }
@@ -372,6 +386,7 @@ class PosController extends Notifier<PosState> {
       items: const [],
       discount: CartDiscountState.none,
       clearActiveSavedOrder: true,
+      clearActiveTable: true,
     );
   }
 
@@ -455,6 +470,7 @@ class PosController extends Notifier<PosState> {
         discount: CartDiscountState.none,
         isCheckingOut: false,
         clearActiveSavedOrder: true,
+        clearActiveTable: true,
       );
       return tx;
     } catch (_) {
@@ -482,9 +498,14 @@ class PosController extends Notifier<PosState> {
         )
         .toList();
 
+    final effectiveLabel = (label ?? '').trim().isNotEmpty
+        ? label!.trim()
+        : (state.activeTableName ?? '');
+
     final saved = await repo.saveOrUpdateOrder(
       savedOrderId: state.activeSavedOrderId,
-      label: label,
+      tableId: state.activeTableId,
+      label: effectiveLabel,
       orderType: state.orderType,
       discountType: state.discount.isActive ? state.discount.type : 'none',
       discountValue: state.discount.isActive ? state.discount.value : 0,
@@ -573,6 +594,32 @@ class PosController extends Notifier<PosState> {
       discount: restoredDiscount,
       activeSavedOrderId: saved.order.id,
       activeSavedOrderLabel: saved.order.label,
+      activeTableId: saved.order.tableId,
+      activeTableName: saved.order.tableId != null ? saved.order.label : null,
+      clearActiveTable: saved.order.tableId == null,
+    );
+  }
+
+  /// Prepares POS cart for a selected dining table (Dine In).
+  void selectTableForNewOrder(DiningTable table) {
+    state = state.copyWith(
+      orderType: OrderType.dineIn,
+      items: const [],
+      discount: CartDiscountState.none,
+      clearActiveSavedOrder: true,
+      activeTableId: table.id,
+      activeTableName: table.name,
+    );
+  }
+
+  /// Prepares POS cart for a Take Away (no table) or Online order.
+  void startOrderWithoutTable({required OrderType orderType}) {
+    state = state.copyWith(
+      orderType: orderType,
+      items: const [],
+      discount: CartDiscountState.none,
+      clearActiveSavedOrder: true,
+      clearActiveTable: true,
     );
   }
 }
