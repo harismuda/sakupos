@@ -100,3 +100,11 @@ SakuPOS dapat digunakan **100% gratis** untuk operasional UMKM Anda. Jika aplika
 ## License
 
 Proyek ini dirilis dengan lisensi **MIT** - lihat file [LICENSE](LICENSE) untuk detail lengkap.
+
+## Kontributor
+
+Terima kasih kepada seluruh kontributor yang telah membantu mengembangkan SakuPOS:
+
+<a href="https://github.com/harismuda/sakupos/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=harismuda/sakupos" alt="Kontributor SakuPOS" />
+</a>

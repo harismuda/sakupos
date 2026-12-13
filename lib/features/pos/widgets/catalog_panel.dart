@@ -8,7 +8,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/app_toast.dart';
-import '../../../core/widgets/order_type_toggle.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../../../data/repositories/shift_repository.dart';
 import '../pos_controller.dart';
@@ -163,16 +162,6 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    OrderTypeToggle(
-                      value: posState.orderType,
-                      expand: true,
-                      onChanged: (type) {
-                        ref
-                            .read(posControllerProvider.notifier)
-                            .setOrderType(type);
-                      },
-                    ),
-                    const SizedBox(height: 8),
                     searchField,
                     const SizedBox(height: 10),
                     SizedBox(

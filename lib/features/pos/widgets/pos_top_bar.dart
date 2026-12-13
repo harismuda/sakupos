@@ -12,11 +12,9 @@ import '../../../core/widgets/donation_modal.dart';
 import '../../../core/widgets/seporsi_logo.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
-import '../../../data/repositories/saved_order_repository.dart';
 import '../../../data/repositories/shift_repository.dart';
 import '../../auth/auth_controller.dart';
 import '../pos_controller.dart';
-import 'saved_orders_modal.dart';
 import 'shift_modals.dart';
 import 'today_history_modal.dart';
 
@@ -50,7 +48,6 @@ class PosTopBar extends ConsumerWidget {
     final session = ref.watch(authControllerProvider).session;
     final posState = ref.watch(posControllerProvider);
     final activeShift = ref.watch(activeShiftProvider).value;
-    final savedCount = ref.watch(savedOrdersProvider).value?.length ?? 0;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isCompactMobile = isCompactMobileWidth(screenWidth);
     final isWide = screenWidth >= 960;
@@ -67,6 +64,34 @@ class PosTopBar extends ConsumerWidget {
         ),
         child: Row(
           children: [
+            if (!isTableList) ...[
+              Tooltip(
+                message: 'Kembali ke Daftar Meja',
+                child: Material(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(8),
+                  child: InkWell(
+                    onTap: () => context.go('/pos/tables'),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      alignment: Alignment.center,
+                      child: const FaIcon(
+                        FontAwesomeIcons.chevronLeft,
+                        size: 12,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
             Expanded(
               child: Row(
                 children: [
@@ -117,22 +142,16 @@ class PosTopBar extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            TouchButton(
-              label: activeShift == null ? 'Buka Shift' : 'Tutup Shift',
-              variant: activeShift == null
-                  ? TouchButtonVariant.primary
-                  : TouchButtonVariant.accent,
-              minHeight: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              onPressed: () {
-                if (activeShift == null) {
-                  showOpenShiftModal(context);
-                } else {
-                  showCloseShiftModal(context, activeShift);
-                }
-              },
-            ),
-            const SizedBox(width: 6),
+            if (activeShift == null) ...[
+              TouchButton(
+                label: 'Buka Shift',
+                variant: TouchButtonVariant.primary,
+                minHeight: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                onPressed: () => showOpenShiftModal(context),
+              ),
+              const SizedBox(width: 6),
+            ],
             PopupMenuButton<String>(
               key: const Key('mobile_pos_menu_btn'),
               tooltip: 'Menu Kasir',
@@ -143,65 +162,19 @@ class PosTopBar extends ConsumerWidget {
                 side: const BorderSide(color: AppColors.border),
               ),
               onSelected: (value) {
-                if (value == 'tables') {
-                  context.go('/pos/tables');
-                } else if (value == 'saved_orders') {
-                  showSavedOrdersModal(context);
-                } else if (value == 'history') {
+                if (value == 'history') {
                   showTodayHistoryModal(context);
                 } else if (value == 'cms') {
                   context.go('/cms/menu');
                 } else if (value == 'support') {
                   showDonationModal(context);
+                } else if (value == 'close_shift' && activeShift != null) {
+                  showCloseShiftModal(context, activeShift);
                 } else if (value == 'switch_user') {
                   _handleSwitchUser(context, ref, posState.items.isNotEmpty);
                 }
               },
               itemBuilder: (ctx) => [
-                PopupMenuItem<String>(
-                  value: 'tables',
-                  child: Row(
-                    children: [
-                      const FaIcon(
-                        FontAwesomeIcons.chair,
-                        size: 14,
-                        color: AppColors.brandPrimary,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Daftar Meja',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'saved_orders',
-                  child: Row(
-                    children: [
-                      const FaIcon(
-                        FontAwesomeIcons.bookmark,
-                        size: 14,
-                        color: AppColors.brandAccent,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          savedCount > 0
-                              ? 'Tersimpan ($savedCount)'
-                              : 'Pesanan Tersimpan',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 PopupMenuItem<String>(
                   value: 'history',
                   child: Row(
@@ -251,6 +224,27 @@ class PosTopBar extends ConsumerWidget {
                   ),
                 ),
                 const PopupMenuDivider(),
+                if (activeShift != null)
+                  PopupMenuItem<String>(
+                    value: 'close_shift',
+                    child: Row(
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.cashRegister,
+                          size: 14,
+                          color: AppColors.brandAccent,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Tutup Shift',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.brandAccent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 PopupMenuItem<String>(
                   value: 'switch_user',
                   child: Row(

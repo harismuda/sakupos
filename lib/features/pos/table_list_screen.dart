@@ -9,6 +9,7 @@ import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -63,6 +64,48 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
     context.go('/pos');
   }
 
+  void _openSavedOrder(SavedOrderWithItems saved) {
+    if (!_ensureShiftOpen()) return;
+    final products = ref.read(activeProductsProvider).value ?? const [];
+    final bundles = ref.read(activeBundlesProvider).value ?? const [];
+    ref.read(posControllerProvider.notifier).loadSavedOrder(
+          saved,
+          catalogProducts: products,
+          catalogBundles: bundles,
+        );
+    context.go('/pos');
+  }
+
+  Future<void> _confirmCancelSavedOrder(
+    SavedOrderWithItems saved, {
+    String? tableName,
+  }) async {
+    final targetLabel = tableName ?? saved.order.label;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Batalkan Pesanan?',
+      message: tableName != null
+          ? 'Pesanan tersimpan di $tableName (${saved.totalQty} item, ${formatRupiah(saved.totalAmount)}) akan dihapus dan meja kembali berstatus Kosong.'
+          : 'Pesanan tersimpan "${saved.order.label}" (${saved.totalQty} item, ${formatRupiah(saved.totalAmount)}) akan dihapus permanen.',
+      confirmLabel: 'Ya, Batalkan',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    await ref.read(savedOrderRepositoryProvider).deleteSavedOrder(saved.order.id);
+    if (!mounted) return;
+
+    final posState = ref.read(posControllerProvider);
+    if (posState.activeSavedOrderId == saved.order.id) {
+      ref.read(posControllerProvider.notifier).clearCart();
+    }
+    showAppToast(
+      context,
+      message: 'Pesanan "$targetLabel" berhasil dibatalkan.',
+      tone: AppToastTone.info,
+    );
+  }
+
   void _startWithoutTable(OrderType type) {
     if (!_ensureShiftOpen()) return;
     ref
@@ -74,6 +117,8 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
   @override
   Widget build(BuildContext context) {
     final allTables = ref.watch(tablesWithBillsProvider);
+    final allSavedOrders =
+        ref.watch(savedOrdersProvider).value ?? const <SavedOrderWithItems>[];
     final shiftAsync = ref.watch(activeShiftProvider);
     final needsOpening = shiftAsync.hasValue && shiftAsync.value == null;
     final isCompact = isCompactMobileContext(context);
@@ -82,6 +127,17 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
     final occupiedCount = allTables.where((t) => t.isOccupied).length;
 
     final query = _searchQuery.trim().toLowerCase();
+    final unassignedBills = allSavedOrders.where((saved) {
+      if (saved.order.tableId != null) return false;
+      if (_filter == _TableFilter.empty) return false;
+      if (query.isNotEmpty) {
+        final labelMatch = saved.order.label.toLowerCase().contains(query);
+        final typeLabel =
+            saved.order.orderType == 'online' ? 'online' : 'take away';
+        return labelMatch || typeLabel.contains(query);
+      }
+      return true;
+    }).toList();
     final filtered = allTables.where((entry) {
       if (_filter == _TableFilter.empty && entry.isOccupied) return false;
       if (_filter == _TableFilter.occupied && !entry.isOccupied) return false;
@@ -260,6 +316,19 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                       ),
 
                       const SizedBox(height: 16),
+
+                      // Saved Online & Take Away Open Bills (no table assigned)
+                      if (unassignedBills.isNotEmpty) ...[
+                        _UnassignedBillsCard(
+                          bills: unassignedBills,
+                          isCompact: isCompact,
+                          needsOpening: needsOpening,
+                          onOpenBill: _openSavedOrder,
+                          onCancelBill: (saved) =>
+                              _confirmCancelSavedOrder(saved),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
 
                       // Table List Card
                       Container(
@@ -492,6 +561,16 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           ),
         ),
         const SizedBox(width: 12),
+        if (occupied && bill != null) ...[
+          _CancelBillIconButton(
+            tooltip: 'Batalkan Pesanan ${entry.table.name}',
+            onPressed: () => _confirmCancelSavedOrder(
+              bill,
+              tableName: entry.table.name,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
         _TableRowCta(
           label: occupied ? 'Lanjut Input Menu' : 'Pilih & Input Menu',
           occupied: occupied,
@@ -560,6 +639,17 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           ),
         ),
         const SizedBox(width: 8),
+        if (occupied && bill != null) ...[
+          _CancelBillIconButton(
+            tooltip: 'Batalkan Pesanan ${entry.table.name}',
+            compact: true,
+            onPressed: () => _confirmCancelSavedOrder(
+              bill,
+              tableName: entry.table.name,
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
         _TableRowCta(
           label: occupied ? 'Lanjut' : 'Pilih',
           occupied: occupied,
@@ -762,6 +852,287 @@ class _TableRowCta extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CancelBillIconButton extends StatelessWidget {
+  const _CancelBillIconButton({
+    required this.tooltip,
+    required this.onPressed,
+    this.compact = false,
+  });
+
+  final String tooltip;
+  final VoidCallback onPressed;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = compact ? 34.0 : 38.0;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.danger.withValues(alpha: 0.3),
+              ),
+            ),
+            alignment: Alignment.center,
+            child: FaIcon(
+              FontAwesomeIcons.trashCan,
+              size: compact ? 12 : 13,
+              color: AppColors.danger,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UnassignedBillsCard extends StatelessWidget {
+  const _UnassignedBillsCard({
+    required this.bills,
+    required this.isCompact,
+    required this.needsOpening,
+    required this.onOpenBill,
+    required this.onCancelBill,
+  });
+
+  final List<SavedOrderWithItems> bills;
+  final bool isCompact;
+  final bool needsOpening;
+  final ValueChanged<SavedOrderWithItems> onOpenBill;
+  final ValueChanged<SavedOrderWithItems> onCancelBill;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.brandAccent.withValues(alpha: 0.35)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 12 : 18,
+              vertical: 11,
+            ),
+            decoration: const BoxDecoration(
+              color: AppColors.brandAccentSoft,
+              border: Border(bottom: BorderSide(color: AppColors.border)),
+            ),
+            child: Row(
+              children: [
+                const FaIcon(
+                  FontAwesomeIcons.bookmark,
+                  size: 12,
+                  color: AppColors.brandAccent,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'PESANAN TERSIMPAN: ONLINE & TAKE AWAY (${bills.length})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.captionMedium.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0.4,
+                      color: AppColors.brandAccent,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: bills.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, idx) {
+              final saved = bills[idx];
+              final isOnline = saved.order.orderType == 'online';
+              return Opacity(
+                opacity: needsOpening ? 0.55 : 1.0,
+                child: InkWell(
+                  onTap: () => onOpenBill(saved),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 12 : 18,
+                      vertical: isCompact ? 11 : 13,
+                    ),
+                    child: isCompact
+                        ? Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: isOnline
+                                      ? AppColors.onlineSoft
+                                      : AppColors.brandAccentSoft,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                alignment: Alignment.center,
+                                child: FaIcon(
+                                  isOnline
+                                      ? FontAwesomeIcons.bagShopping
+                                      : FontAwesomeIcons.receipt,
+                                  size: 15,
+                                  color: isOnline
+                                      ? AppColors.online
+                                      : AppColors.brandAccent,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      saved.order.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.bodySemiBold,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${isOnline ? 'Online' : 'Take Away'} · ${saved.totalQty} item · ${formatRupiah(saved.totalAmount)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.caption.copyWith(
+                                        color: AppColors.textSecondary,
+                                        fontFeatures: AppTextStyles.tabular,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              _CancelBillIconButton(
+                                tooltip: 'Batalkan Pesanan ${saved.order.label}',
+                                compact: true,
+                                onPressed: () => onCancelBill(saved),
+                              ),
+                              const SizedBox(width: 6),
+                              _TableRowCta(
+                                label: 'Lanjut',
+                                occupied: true,
+                                compact: true,
+                                showChevron: true,
+                                onPressed: () => onOpenBill(saved),
+                              ),
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              SizedBox(
+                                width: 238,
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 42,
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        color: isOnline
+                                            ? AppColors.onlineSoft
+                                            : AppColors.brandAccentSoft,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: FaIcon(
+                                        isOnline
+                                            ? FontAwesomeIcons.bagShopping
+                                            : FontAwesomeIcons.receipt,
+                                        size: 16,
+                                        color: isOnline
+                                            ? AppColors.online
+                                            : AppColors.brandAccent,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            saved.order.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTextStyles.bodySemiBold,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Disimpan ${formatWaktu(saved.order.updatedAt)}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTextStyles.caption,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: Wrap(
+                                  spacing: 10,
+                                  runSpacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    StatusPill(
+                                      label: isOnline ? 'Online' : 'Take Away',
+                                      tone: isOnline
+                                          ? StatusTone.online
+                                          : StatusTone.accent,
+                                    ),
+                                    Text(
+                                      '${saved.totalQty} item · ${formatRupiah(saved.totalAmount)}',
+                                      style: AppTextStyles.bodySemiBold.copyWith(
+                                        fontFeatures: AppTextStyles.tabular,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              _CancelBillIconButton(
+                                tooltip: 'Batalkan Pesanan ${saved.order.label}',
+                                onPressed: () => onCancelBill(saved),
+                              ),
+                              const SizedBox(width: 8),
+                              _TableRowCta(
+                                label: 'Lanjut Bill',
+                                occupied: true,
+                                showChevron: true,
+                                onPressed: () => onOpenBill(saved),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

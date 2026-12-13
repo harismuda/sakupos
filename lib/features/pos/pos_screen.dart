@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -187,6 +188,9 @@ class PosScreen extends ConsumerWidget {
                     ),
                     onSaved: () {
                       if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                      if (parentContext.mounted) {
+                        parentContext.go('/pos/tables');
+                      }
                     },
                   ),
                 ),
@@ -271,6 +275,7 @@ class PosScreen extends ConsumerWidget {
                           child: CartPanel(
                             onPayCash: () => _openCashModal(context, ref),
                             onPayQris: () => _openQrisModal(context, ref),
+                            onSaved: () => context.go('/pos/tables'),
                           ),
                         ),
                       ],
