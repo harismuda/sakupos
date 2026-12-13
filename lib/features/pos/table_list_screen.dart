@@ -154,8 +154,9 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.bgCanvas,
-      body: Column(
-        children: [
+      body: SafeArea(
+        child: Column(
+          children: [
           const PosTopBar(isTableList: true),
           if (needsOpening)
             Container(
@@ -464,33 +465,31 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
-              child: SafeArea(
-                top: false,
-                child: Opacity(
-                  opacity: needsOpening ? 0.55 : 1.0,
-                  child: Row(
-                    children: [
-                      _OutlinedTealButton(
-                        label: 'Online',
+              child: Opacity(
+                opacity: needsOpening ? 0.55 : 1.0,
+                child: Row(
+                  children: [
+                    _OutlinedTealButton(
+                      label: 'Online',
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      onPressed: () => _startWithoutTable(OrderType.online),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _EspressoPrimaryButton(
+                        key: const Key('table_list_take_away_btn'),
+                        label: '+ Pesanan Tanpa Meja',
                         height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
-                        onPressed: () => _startWithoutTable(OrderType.online),
+                        onPressed: () => _startWithoutTable(OrderType.dineIn),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _EspressoPrimaryButton(
-                          key: const Key('table_list_take_away_btn'),
-                          label: '+ Pesanan Tanpa Meja',
-                          height: 48,
-                          onPressed: () => _startWithoutTable(OrderType.dineIn),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
         ],
+        ),
       ),
     );
   }
