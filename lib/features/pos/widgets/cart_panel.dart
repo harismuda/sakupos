@@ -89,12 +89,12 @@ class _CartPanelState extends ConsumerState<CartPanel> {
       if (!mounted) return;
       _customValueController.clear();
       setState(() => _showCustomDiscount = false);
-      widget.onSaved?.call();
       showAppToast(
         context,
         message: 'Pesanan "${saved.label}" disimpan.',
         tone: AppToastTone.success,
       );
+      widget.onSaved?.call();
     } catch (e) {
       if (!mounted) return;
       showAppToast(
