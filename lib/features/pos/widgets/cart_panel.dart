@@ -847,6 +847,54 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                           ),
                         ),
                         const SizedBox(width: 6),
+                        if (posState.isEditingSavedOrder &&
+                            posState.activeSavedOrderId != null) ...[
+                          InkWell(
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: () async {
+                              final savedId = posState.activeSavedOrderId!;
+                              final label =
+                                  posState.activeSavedOrderLabel ?? 'Pesanan';
+                              final confirmed = await showConfirmDialog(
+                                context,
+                                title: 'Batalkan Pesanan?',
+                                message:
+                                    'Pesanan tersimpan "$label" akan dihapus permanen${posState.hasActiveTable ? ' dan meja kembali Kosong' : ''}.',
+                                confirmLabel: 'Ya, Batalkan',
+                                destructive: true,
+                              );
+                              if (!confirmed || !context.mounted) return;
+                              await ref
+                                  .read(savedOrderRepositoryProvider)
+                                  .deleteSavedOrder(savedId);
+                              if (!context.mounted) return;
+                              _customValueController.clear();
+                              setState(() => _showCustomDiscount = false);
+                              ref
+                                  .read(posControllerProvider.notifier)
+                                  .clearCart();
+                              showAppToast(
+                                context,
+                                message: 'Pesanan "$label" dibatalkan.',
+                                tone: AppToastTone.info,
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              child: Text(
+                                'Batalkan',
+                                style: AppTextStyles.captionMedium.copyWith(
+                                  color: AppColors.danger,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                        ],
                         InkWell(
                           borderRadius: BorderRadius.circular(6),
                           onTap: () {
@@ -867,7 +915,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                             child: Text(
                               'Keluar',
                               style: AppTextStyles.captionMedium.copyWith(
-                                color: AppColors.danger,
+                                color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

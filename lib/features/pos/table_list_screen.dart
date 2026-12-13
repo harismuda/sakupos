@@ -9,6 +9,7 @@ import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
@@ -73,6 +74,36 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           catalogBundles: bundles,
         );
     context.go('/pos');
+  }
+
+  Future<void> _confirmCancelSavedOrder(
+    SavedOrderWithItems saved, {
+    String? tableName,
+  }) async {
+    final targetLabel = tableName ?? saved.order.label;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Batalkan Pesanan?',
+      message: tableName != null
+          ? 'Pesanan tersimpan di $tableName (${saved.totalQty} item, ${formatRupiah(saved.totalAmount)}) akan dihapus dan meja kembali berstatus Kosong.'
+          : 'Pesanan tersimpan "${saved.order.label}" (${saved.totalQty} item, ${formatRupiah(saved.totalAmount)}) akan dihapus permanen.',
+      confirmLabel: 'Ya, Batalkan',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    await ref.read(savedOrderRepositoryProvider).deleteSavedOrder(saved.order.id);
+    if (!mounted) return;
+
+    final posState = ref.read(posControllerProvider);
+    if (posState.activeSavedOrderId == saved.order.id) {
+      ref.read(posControllerProvider.notifier).clearCart();
+    }
+    showAppToast(
+      context,
+      message: 'Pesanan "$targetLabel" berhasil dibatalkan.',
+      tone: AppToastTone.info,
+    );
   }
 
   void _startWithoutTable(OrderType type) {
@@ -293,6 +324,8 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                           isCompact: isCompact,
                           needsOpening: needsOpening,
                           onOpenBill: _openSavedOrder,
+                          onCancelBill: (saved) =>
+                              _confirmCancelSavedOrder(saved),
                         ),
                         const SizedBox(height: 16),
                       ],
@@ -528,6 +561,16 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           ),
         ),
         const SizedBox(width: 12),
+        if (occupied && bill != null) ...[
+          _CancelBillIconButton(
+            tooltip: 'Batalkan Pesanan ${entry.table.name}',
+            onPressed: () => _confirmCancelSavedOrder(
+              bill,
+              tableName: entry.table.name,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
         _TableRowCta(
           label: occupied ? 'Lanjut Input Menu' : 'Pilih & Input Menu',
           occupied: occupied,
@@ -596,6 +639,17 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           ),
         ),
         const SizedBox(width: 8),
+        if (occupied && bill != null) ...[
+          _CancelBillIconButton(
+            tooltip: 'Batalkan Pesanan ${entry.table.name}',
+            compact: true,
+            onPressed: () => _confirmCancelSavedOrder(
+              bill,
+              tableName: entry.table.name,
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
         _TableRowCta(
           label: occupied ? 'Lanjut' : 'Pilih',
           occupied: occupied,
@@ -803,18 +857,64 @@ class _TableRowCta extends StatelessWidget {
   }
 }
 
+class _CancelBillIconButton extends StatelessWidget {
+  const _CancelBillIconButton({
+    required this.tooltip,
+    required this.onPressed,
+    this.compact = false,
+  });
+
+  final String tooltip;
+  final VoidCallback onPressed;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = compact ? 34.0 : 38.0;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.danger.withValues(alpha: 0.3),
+              ),
+            ),
+            alignment: Alignment.center,
+            child: FaIcon(
+              FontAwesomeIcons.trashCan,
+              size: compact ? 12 : 13,
+              color: AppColors.danger,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _UnassignedBillsCard extends StatelessWidget {
   const _UnassignedBillsCard({
     required this.bills,
     required this.isCompact,
     required this.needsOpening,
     required this.onOpenBill,
+    required this.onCancelBill,
   });
 
   final List<SavedOrderWithItems> bills;
   final bool isCompact;
   final bool needsOpening;
   final ValueChanged<SavedOrderWithItems> onOpenBill;
+  final ValueChanged<SavedOrderWithItems> onCancelBill;
 
   @override
   Widget build(BuildContext context) {
@@ -926,6 +1026,12 @@ class _UnassignedBillsCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
+                              _CancelBillIconButton(
+                                tooltip: 'Batalkan Pesanan ${saved.order.label}',
+                                compact: true,
+                                onPressed: () => onCancelBill(saved),
+                              ),
+                              const SizedBox(width: 6),
                               _TableRowCta(
                                 label: 'Lanjut',
                                 occupied: true,
@@ -1008,6 +1114,11 @@ class _UnassignedBillsCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 12),
+                              _CancelBillIconButton(
+                                tooltip: 'Batalkan Pesanan ${saved.order.label}',
+                                onPressed: () => onCancelBill(saved),
+                              ),
+                              const SizedBox(width: 8),
                               _TableRowCta(
                                 label: 'Lanjut Bill',
                                 occupied: true,
