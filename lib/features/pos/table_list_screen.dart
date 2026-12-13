@@ -10,7 +10,7 @@ import '../../core/utils/date_formatter.dart';
 import '../../core/utils/screen_layout.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
-import '../../core/widgets/touch_button.dart';
+import '../../data/repositories/saved_order_repository.dart';
 import '../../data/repositories/table_repository.dart';
 import 'pos_controller.dart';
 import 'widgets/pos_top_bar.dart';
@@ -88,52 +88,51 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Header + Quick Actions (Order Online & Take Away)
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Daftar Meja', style: AppTextStyles.h1),
-                              Text(
-                                'Pilih meja untuk Dine In, lanjutkan Open Bill aktif, atau buat pesanan tanpa meja.',
-                                style: AppTextStyles.caption,
+                      // Header (+ Desktop/Tablet Quick Actions)
+                      if (isCompact) ...[
+                        Text('Daftar Meja', style: AppTextStyles.h1),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Pilih meja untuk Dine In atau tanpa meja',
+                          style: AppTextStyles.caption,
+                        ),
+                      ] else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Daftar Meja', style: AppTextStyles.h1),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Pilih meja untuk Dine In, lanjutkan Open Bill aktif, atau buat pesanan tanpa meja.',
+                                    style: AppTextStyles.caption,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 8,
-                            children: [
-                              TouchButton(
-                                label: 'Order Online',
-                                icon: FontAwesomeIcons.motorcycle,
-                                variant: TouchButtonVariant.outline,
-                                onPressed: () =>
-                                    _startWithoutTable(OrderType.online),
-                              ),
-                              TouchButton(
-                                key: const Key('table_list_take_away_btn'),
-                                label: isCompact
-                                    ? 'Take Away'
-                                    : 'Pesanan Tanpa Meja (Take Away)',
-                                icon: FontAwesomeIcons.bagShopping,
-                                variant: TouchButtonVariant.primary,
-                                onPressed: () =>
-                                    _startWithoutTable(OrderType.dineIn),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                            const SizedBox(width: 16),
+                            _OutlinedTealButton(
+                              label: 'Order Online',
+                              onPressed: () =>
+                                  _startWithoutTable(OrderType.online),
+                            ),
+                            const SizedBox(width: 10),
+                            _EspressoPrimaryButton(
+                              key: const Key('table_list_take_away_btn'),
+                              label: '+ Pesanan Tanpa Meja (Take Away)',
+                              showChevron: true,
+                              onPressed: () =>
+                                  _startWithoutTable(OrderType.dineIn),
+                            ),
+                          ],
+                        ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
 
-                      // Filter Chips + Search Bar
+                      // Filter Pills + Search Bar
                       Wrap(
                         spacing: 10,
                         runSpacing: 10,
@@ -144,39 +143,43 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              ChoiceChip(
-                                label: Text('Semua Meja (${allTables.length})'),
+                              _EspressoFilterPill(
+                                label: isCompact
+                                    ? 'Semua (${allTables.length})'
+                                    : 'Semua Meja (${allTables.length})',
                                 selected: _filter == _TableFilter.all,
-                                onSelected: (_) =>
+                                onTap: () =>
                                     setState(() => _filter = _TableFilter.all),
                               ),
-                              ChoiceChip(
-                                label: Text('Kosong ($emptyCount)'),
+                              _EspressoFilterPill(
+                                label: 'Kosong ($emptyCount)',
                                 selected: _filter == _TableFilter.empty,
-                                onSelected: (_) => setState(
+                                onTap: () => setState(
                                     () => _filter = _TableFilter.empty),
                               ),
-                              ChoiceChip(
-                                label:
-                                    Text('Terisi / Open Bill ($occupiedCount)'),
+                              _EspressoFilterPill(
+                                label: isCompact
+                                    ? 'Open Bill ($occupiedCount)'
+                                    : 'Terisi / Open Bill ($occupiedCount)',
                                 selected: _filter == _TableFilter.occupied,
-                                onSelected: (_) => setState(
+                                onTap: () => setState(
                                     () => _filter = _TableFilter.occupied),
                               ),
                             ],
                           ),
-                          SizedBox(
-                            width: isCompact ? double.infinity : 280,
-                            child: TextField(
-                              onChanged: (v) =>
-                                  setState(() => _searchQuery = v),
-                              decoration: const InputDecoration(
-                                hintText: 'Cari nomor atau area meja...',
-                                prefixIcon: Icon(Icons.search, size: 18),
-                                isDense: true,
+                          if (!isCompact)
+                            SizedBox(
+                              width: 260,
+                              child: TextField(
+                                onChanged: (v) =>
+                                    setState(() => _searchQuery = v),
+                                decoration: const InputDecoration(
+                                  hintText: 'Cari nomor atau area meja...',
+                                  prefixIcon: Icon(Icons.search, size: 18),
+                                  isDense: true,
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
 
@@ -189,8 +192,62 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: AppColors.border),
                         ),
-                        child: filtered.isEmpty
-                            ? Padding(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Tablet/Desktop column header bar (matches Penpot 10)
+                            if (!isCompact)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 11,
+                                ),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.bgCanvas,
+                                  border: Border(
+                                    bottom: BorderSide(color: AppColors.border),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 238,
+                                      child: Text(
+                                        'MEJA & AREA',
+                                        style: AppTextStyles.captionMedium
+                                            .copyWith(
+                                          fontSize: 11,
+                                          letterSpacing: 0.5,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        'STATUS & RINGKASAN BILL',
+                                        style: AppTextStyles.captionMedium
+                                            .copyWith(
+                                          fontSize: 11,
+                                          letterSpacing: 0.5,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      'AKSI',
+                                      style:
+                                          AppTextStyles.captionMedium.copyWith(
+                                        fontSize: 11,
+                                        letterSpacing: 0.5,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (filtered.isEmpty)
+                              Padding(
                                 padding: const EdgeInsets.all(36),
                                 child: Column(
                                   children: [
@@ -213,7 +270,8 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                   ],
                                 ),
                               )
-                            : ListView.separated(
+                            else
+                              ListView.separated(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemCount: filtered.length,
@@ -229,7 +287,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                     child: Padding(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: isCompact ? 12 : 18,
-                                        vertical: isCompact ? 12 : 14,
+                                        vertical: isCompact ? 11 : 13,
                                       ),
                                       child: isCompact
                                           ? _buildMobileRow(
@@ -240,6 +298,8 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                   );
                                 },
                               ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -247,6 +307,38 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
               ),
             ),
           ),
+
+          // Mobile Sticky Bottom Action Bar (matches Penpot M17)
+          if (isCompact)
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.border)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    _OutlinedTealButton(
+                      label: 'Online',
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      onPressed: () => _startWithoutTable(OrderType.online),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _EspressoPrimaryButton(
+                        key: const Key('table_list_take_away_btn'),
+                        label: '+ Pesanan Tanpa Meja',
+                        height: 48,
+                        onPressed: () => _startWithoutTable(OrderType.dineIn),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -255,7 +347,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
   Widget _buildDesktopRow(
     DiningTableWithBill entry,
     bool occupied,
-    dynamic bill,
+    SavedOrderWithItems? bill,
   ) {
     return Row(
       children: [
@@ -287,7 +379,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                '${entry.table.area} • ${entry.table.capacity} Kursi',
+                '${entry.table.area} · ${entry.table.capacity} kursi',
                 style: AppTextStyles.caption,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -318,96 +410,277 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           ),
         ),
         const SizedBox(width: 12),
-        TouchButton(
+        _TableRowCta(
           label: occupied ? 'Lanjut Input Menu' : 'Pilih & Input Menu',
-          icon: FontAwesomeIcons.chevronRight,
-          variant:
-              occupied ? TouchButtonVariant.accent : TouchButtonVariant.outline,
+          occupied: occupied,
+          showChevron: true,
           onPressed: () => _openTable(entry),
         ),
       ],
     );
   }
 
+  /// Compact 1-row mobile table item matching Penpot M17.
   Widget _buildMobileRow(
     DiningTableWithBill entry,
     bool occupied,
-    dynamic bill,
+    SavedOrderWithItems? bill,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
       children: [
-        Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color:
-                    occupied ? AppColors.brandAccent : AppColors.surfaceSubtle,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                entry.badgeCode,
-                style: AppTextStyles.bodySemiBold.copyWith(
-                  color: occupied ? Colors.white : AppColors.textPrimary,
-                ),
-              ),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: occupied ? AppColors.brandAccent : AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            entry.badgeCode,
+            style: AppTextStyles.bodySemiBold.copyWith(
+              color: occupied ? Colors.white : AppColors.textPrimary,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    entry.table.name,
-                    style: AppTextStyles.bodySemiBold,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Flexible(
+                    child: Text(
+                      entry.table.name,
+                      style: AppTextStyles.bodySemiBold,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  Text(
-                    '${entry.table.area} • ${entry.table.capacity} Kursi',
-                    style: AppTextStyles.caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: 6),
+                  StatusPill(
+                    label: occupied ? 'Open Bill' : 'Kosong',
+                    tone: occupied ? StatusTone.accent : StatusTone.success,
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 6),
-            StatusPill(
-              label: occupied ? 'Terisi' : 'Kosong',
-              tone: occupied ? StatusTone.accent : StatusTone.success,
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
+              const SizedBox(height: 2),
+              Text(
                 occupied && bill != null
-                    ? '${bill.totalQty} item · ${formatRupiah(bill.totalAmount)}'
-                    : 'Tersedia untuk pelanggan baru',
-                style: occupied
-                    ? AppTextStyles.bodySemiBold
-                    : AppTextStyles.caption,
+                    ? '${bill.totalQty} item · ${formatRupiah(bill.totalAmount)} · ${formatWaktu(bill.order.createdAt)}'
+                    : '${entry.table.area} · ${entry.table.capacity} kursi',
+                style: AppTextStyles.caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            TouchButton(
-              label: occupied ? 'Lanjut' : 'Pilih',
-              icon: FontAwesomeIcons.chevronRight,
-              variant: occupied
-                  ? TouchButtonVariant.accent
-                  : TouchButtonVariant.outline,
-              minHeight: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              onPressed: () => _openTable(entry),
-            ),
-          ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        _TableRowCta(
+          label: occupied ? 'Lanjut' : 'Pilih',
+          occupied: occupied,
+          showChevron: false,
+          compact: true,
+          onPressed: () => _openTable(entry),
         ),
       ],
+    );
+  }
+}
+
+class _EspressoFilterPill extends StatelessWidget {
+  const _EspressoFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.brandPrimary : AppColors.surface,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected ? AppColors.brandPrimary : AppColors.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyles.captionMedium.copyWith(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OutlinedTealButton extends StatelessWidget {
+  const _OutlinedTealButton({
+    required this.label,
+    required this.onPressed,
+    this.height = 44,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final double height;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: height,
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.info, width: 1.4),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: AppTextStyles.bodySemiBold.copyWith(color: AppColors.info),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EspressoPrimaryButton extends StatelessWidget {
+  const _EspressoPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.showChevron = false,
+    this.height = 44,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool showChevron;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.brandPrimary,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySemiBold.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              if (showChevron) ...[
+                const SizedBox(width: 8),
+                const FaIcon(
+                  FontAwesomeIcons.chevronRight,
+                  size: 11,
+                  color: Colors.white,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TableRowCta extends StatelessWidget {
+  const _TableRowCta({
+    required this.label,
+    required this.occupied,
+    required this.onPressed,
+    this.showChevron = false,
+    this.compact = false,
+  });
+
+  final String label;
+  final bool occupied;
+  final VoidCallback onPressed;
+  final bool showChevron;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: occupied ? AppColors.brandAccent : AppColors.surfaceSubtle,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 14 : 16,
+            vertical: compact ? 8 : 10,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: occupied ? AppColors.brandAccent : AppColors.border,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: AppTextStyles.captionMedium.copyWith(
+                  color: occupied ? Colors.white : AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (showChevron) ...[
+                const SizedBox(width: 6),
+                FaIcon(
+                  FontAwesomeIcons.chevronRight,
+                  size: 10,
+                  color: occupied ? Colors.white : AppColors.textSecondary,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

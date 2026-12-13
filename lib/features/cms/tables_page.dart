@@ -21,6 +21,8 @@ const List<String> kDefaultTableAreas = [
   'Outdoor',
 ];
 
+enum _CmsTableFilter { all, active, inactive }
+
 class TablesPage extends ConsumerStatefulWidget {
   const TablesPage({super.key});
 
@@ -31,6 +33,8 @@ class TablesPage extends ConsumerStatefulWidget {
 class _TablesPageState extends ConsumerState<TablesPage> {
   int? _selectedTableId;
   bool _creatingNew = false;
+  _CmsTableFilter _mobileFilter = _CmsTableFilter.all;
+  String _mobileSearch = '';
 
   final _nameCtrl = TextEditingController();
   final _areaCtrl = TextEditingController(text: 'Area Depan');
@@ -213,19 +217,35 @@ class _TablesPageState extends ConsumerState<TablesPage> {
         ),
         const SizedBox(height: 14),
         Text('Area Layanan', style: AppTextStyles.captionMedium),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: kDefaultTableAreas.map((area) {
             final selected = _areaCtrl.text.trim() == area;
-            return ChoiceChip(
-              label: Text(area),
-              selected: selected,
-              onSelected: (_) {
-                setState(() => _areaCtrl.text = area);
-                onStateChanged?.call();
-              },
+            return Material(
+              color: selected ? AppColors.brandPrimary : AppColors.surfaceSubtle,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () {
+                  setState(() => _areaCtrl.text = area);
+                  onStateChanged?.call();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    area,
+                    style: AppTextStyles.captionMedium.copyWith(
+                      color: selected ? Colors.white : AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             );
           }).toList(),
         ),
@@ -292,6 +312,34 @@ class _TablesPageState extends ConsumerState<TablesPage> {
     return c.length >= 2 ? c.substring(0, 2) : (c.isEmpty ? '--' : c);
   }
 
+  Widget _mobileFilterPill(String label, _CmsTableFilter target) {
+    final selected = _mobileFilter == target;
+    return Material(
+      color: selected ? AppColors.brandPrimary : AppColors.surface,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: () => setState(() => _mobileFilter = target),
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected ? AppColors.brandPrimary : AppColors.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyles.captionMedium.copyWith(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tablesAsync = ref.watch(allTablesProvider);
@@ -312,6 +360,23 @@ class _TablesPageState extends ConsumerState<TablesPage> {
           });
         }
 
+        final activeCount = tables.where((t) => t.isActive).length;
+        final inactiveCount = tables.length - activeCount;
+        final q = _mobileSearch.trim().toLowerCase();
+        final mobileFiltered = tables.where((t) {
+          if (_mobileFilter == _CmsTableFilter.active && !t.isActive) {
+            return false;
+          }
+          if (_mobileFilter == _CmsTableFilter.inactive && t.isActive) {
+            return false;
+          }
+          if (q.isNotEmpty) {
+            return t.name.toLowerCase().contains(q) ||
+                t.area.toLowerCase().contains(q);
+          }
+          return true;
+        }).toList();
+
         return SingleChildScrollView(
           padding: EdgeInsets.all(isCompact ? 14 : 24),
           child: Column(
@@ -328,14 +393,15 @@ class _TablesPageState extends ConsumerState<TablesPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Manajemen Meja', style: AppTextStyles.h1),
-                      Text(
-                        'Atur daftar meja, kapasitas kursi, dan area layanan Dine In.',
-                        style: AppTextStyles.caption,
-                      ),
+                      if (!isCompact)
+                        Text(
+                          'Atur daftar meja, kapasitas kursi, dan area layanan Dine In.',
+                          style: AppTextStyles.caption,
+                        ),
                     ],
                   ),
                   TouchButton(
-                    label: 'Tambah Meja',
+                    label: isCompact ? 'Meja' : 'Tambah Meja',
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
                     onPressed: () {
@@ -348,170 +414,374 @@ class _TablesPageState extends ConsumerState<TablesPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              LayoutBuilder(
-                builder: (ctx, constraints) {
-                  final showSplit = !isCompact && constraints.maxWidth >= 780;
-                  final listCard = Container(
+              if (isCompact) ...[
+                // Mobile Search + Filter Pills (matches Penpot M18)
+                TextField(
+                  onChanged: (v) => setState(() => _mobileSearch = v),
+                  decoration: const InputDecoration(
+                    hintText: 'Cari nomor meja atau area...',
+                    prefixIcon: Icon(Icons.search, size: 18),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _mobileFilterPill(
+                      'Semua (${tables.length})',
+                      _CmsTableFilter.all,
+                    ),
+                    _mobileFilterPill(
+                      'Aktif ($activeCount)',
+                      _CmsTableFilter.active,
+                    ),
+                    _mobileFilterPill(
+                      'Nonaktif ($inactiveCount)',
+                      _CmsTableFilter.inactive,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                if (mobileFiltered.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(28),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: tables.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.all(32),
-                            child: Column(
-                              children: [
-                                const FaIcon(
-                                  FontAwesomeIcons.chair,
-                                  size: 28,
-                                  color: AppColors.textMuted,
+                    child: Center(
+                      child: Text(
+                        'Tidak ada meja yang cocok.',
+                        style: AppTextStyles.caption,
+                      ),
+                    ),
+                  )
+                else
+                  ...mobileFiltered.map((t) {
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      t.name,
+                                      style: AppTextStyles.bodySemiBold,
+                                    ),
+                                    Text(
+                                      t.area,
+                                      style: AppTextStyles.caption,
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  'Belum ada meja terdaftar',
-                                  style: AppTextStyles.bodySemiBold,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Tekan "Tambah Meja" untuk menambahkan meja Dine In.',
+                              ),
+                              StatusPill(
+                                label: t.isActive ? 'Aktif' : 'Nonaktif',
+                                tone: t.isActive
+                                    ? StatusTone.success
+                                    : StatusTone.accent,
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 18),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${t.capacity} Kursi · ${t.isActive ? 'Tampil di kasir' : 'Disembunyikan'}',
                                   style: AppTextStyles.caption,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Hapus Meja',
+                                icon: const FaIcon(
+                                  FontAwesomeIcons.trashCan,
+                                  size: 14,
+                                  color: AppColors.danger,
+                                ),
+                                onPressed: () => _deleteTable(t),
+                              ),
+                              Material(
+                                color: AppColors.surfaceSubtle,
+                                borderRadius: BorderRadius.circular(8),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(8),
+                                  onTap: () => _openMobileEditor(t),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 7,
+                                    ),
+                                    child: Text(
+                                      'Edit',
+                                      style: AppTextStyles.captionMedium
+                                          .copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+              ] else
+                // Tablet/Desktop Split View (matches Penpot CMS 09)
+                LayoutBuilder(
+                  builder: (ctx, constraints) {
+                    final showSplit = constraints.maxWidth >= 780;
+                    final listCard = Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 12,
+                            ),
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(color: AppColors.border),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 5,
+                                  child: Text(
+                                    'MEJA & AREA',
+                                    style: AppTextStyles.captionMedium.copyWith(
+                                      fontSize: 11,
+                                      letterSpacing: 0.5,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    'KAPASITAS',
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.captionMedium.copyWith(
+                                      fontSize: 11,
+                                      letterSpacing: 0.5,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    'STATUS',
+                                    textAlign: TextAlign.right,
+                                    style: AppTextStyles.captionMedium.copyWith(
+                                      fontSize: 11,
+                                      letterSpacing: 0.5,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-                          )
-                        : ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: const EdgeInsets.all(12),
-                            itemCount: tables.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 8),
-                            itemBuilder: (_, idx) {
-                              final t = tables[idx];
-                              final selected =
-                                  showSplit && _selectedTableId == t.id;
-                              return InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () {
-                                  if (isCompact || !showSplit) {
-                                    _openMobileEditor(t);
-                                  } else {
-                                    setState(() => _populateForm(t));
-                                  }
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: selected
-                                        ? AppColors.brandAccentSoft
-                                            .withValues(alpha: 0.45)
-                                        : AppColors.surface,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: selected
-                                          ? AppColors.brandAccent
-                                          : AppColors.border,
-                                      width: selected ? 1.5 : 1,
+                          ),
+                          if (tables.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Center(
+                                child: Text(
+                                  'Belum ada meja terdaftar.',
+                                  style: AppTextStyles.caption,
+                                ),
+                              ),
+                            )
+                          else
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.all(10),
+                              itemCount: tables.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 6),
+                              itemBuilder: (_, idx) {
+                                final t = tables[idx];
+                                final selected =
+                                    showSplit && _selectedTableId == t.id;
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () {
+                                    if (!showSplit) {
+                                      _openMobileEditor(t);
+                                    } else {
+                                      setState(() => _populateForm(t));
+                                    }
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
                                     ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: selected
-                                              ? AppColors.brandAccent
-                                              : AppColors.surfaceSubtle,
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          _badgeFor(t.name),
-                                          style: AppTextStyles.bodySemiBold
-                                              .copyWith(
-                                            color: selected
-                                                ? Colors.white
-                                                : AppColors.textPrimary,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppColors.brandAccentSoft
+                                              .withValues(alpha: 0.45)
+                                          : AppColors.surface,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: selected
+                                            ? AppColors.brandAccent
+                                            : Colors.transparent,
+                                        width: 1.4,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          flex: 5,
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 40,
+                                                height: 40,
+                                                decoration: BoxDecoration(
+                                                  color: selected
+                                                      ? AppColors.brandAccent
+                                                      : AppColors.surfaceSubtle,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                ),
+                                                alignment: Alignment.center,
+                                                child: Text(
+                                                  _badgeFor(t.name),
+                                                  style: AppTextStyles
+                                                      .bodySemiBold
+                                                      .copyWith(
+                                                    color: selected
+                                                        ? Colors.white
+                                                        : AppColors.textPrimary,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      t.name,
+                                                      style: AppTextStyles
+                                                          .bodySemiBold,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                    Text(
+                                                      t.area,
+                                                      style:
+                                                          AppTextStyles.caption,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              t.name,
-                                              style: AppTextStyles.bodySemiBold,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            Text(
-                                              '${t.area} • ${t.capacity} Kursi',
-                                              style: AppTextStyles.caption,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
+                                        Expanded(
+                                          flex: 3,
+                                          child: Text(
+                                            '${t.capacity} Kursi',
+                                            textAlign: TextAlign.center,
+                                            style: AppTextStyles.bodySemiBold,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      StatusPill(
-                                        label:
-                                            t.isActive ? 'Aktif' : 'Nonaktif',
-                                        tone: t.isActive
-                                            ? StatusTone.success
-                                            : StatusTone.neutral,
-                                      ),
-                                      IconButton(
-                                        tooltip: 'Hapus Meja',
-                                        icon: const FaIcon(
-                                          FontAwesomeIcons.trashCan,
-                                          size: 14,
-                                          color: AppColors.danger,
+                                        Expanded(
+                                          flex: 3,
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.end,
+                                            children: [
+                                              StatusPill(
+                                                label: t.isActive
+                                                    ? 'Aktif'
+                                                    : 'Nonaktif',
+                                                tone: t.isActive
+                                                    ? StatusTone.success
+                                                    : StatusTone.neutral,
+                                              ),
+                                              IconButton(
+                                                tooltip: 'Hapus Meja',
+                                                icon: const FaIcon(
+                                                  FontAwesomeIcons.trashCan,
+                                                  size: 13,
+                                                  color: AppColors.danger,
+                                                ),
+                                                onPressed: () =>
+                                                    _deleteTable(t),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                        onPressed: () => _deleteTable(t),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                  );
-
-                  if (!showSplit) return listCard;
-
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 6, child: listCard),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        flex: 4,
-                        child: Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: _buildEditorForm(),
-                        ),
+                                );
+                              },
+                            ),
+                        ],
                       ),
-                    ],
-                  );
-                },
-              ),
+                    );
+
+                    if (!showSplit) return listCard;
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 6, child: listCard),
+                        const SizedBox(width: 18),
+                        Expanded(
+                          flex: 4,
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: _buildEditorForm(),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
             ],
           ),
         );
