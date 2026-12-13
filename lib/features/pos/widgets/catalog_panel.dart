@@ -10,8 +10,10 @@ import '../../../core/utils/screen_layout.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/order_type_toggle.dart';
 import '../../../data/repositories/catalog_repository.dart';
+import '../../../data/repositories/shift_repository.dart';
 import '../pos_controller.dart';
 import 'product_card.dart';
+import 'shift_modals.dart';
 
 const int kCatalogPageSize = 9;
 
@@ -39,6 +41,20 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
       tone: AppToastTone.warning,
       duration: const Duration(seconds: 3),
     );
+  }
+
+  bool _ensureShiftOpen() {
+    final activeShift = ref.read(activeShiftProvider).value;
+    if (activeShift == null) {
+      showAppToast(
+        context,
+        message: 'Buka shift terlebih dahulu sebelum membuat pesanan.',
+        tone: AppToastTone.warning,
+      );
+      showOpenShiftModal(context);
+      return false;
+    }
+    return true;
   }
 
   void _goToPage(int page) {
@@ -328,6 +344,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                                 savingsAmount:
                                     b.savingsFor(posState.orderType),
                                 onTap: () {
+                                  if (!_ensureShiftOpen()) return;
                                   final err = ref
                                       .read(posControllerProvider.notifier)
                                       .addBundle(b, liveStockMap);
@@ -349,6 +366,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                                   posState.qtyInCart('product', p.product.id),
                               compact: compactCard,
                               onTap: () {
+                                if (!_ensureShiftOpen()) return;
                                 final err = ref
                                     .read(posControllerProvider.notifier)
                                     .addProduct(p, liveStockMap);

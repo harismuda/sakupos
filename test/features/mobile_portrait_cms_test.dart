@@ -25,6 +25,12 @@ Future<void> _enterPin(WidgetTester tester, String pin) async {
   await tester.pumpAndSettle();
   final takeAway = find.byKey(const Key('table_list_take_away_btn'));
   if (takeAway.evaluate().isNotEmpty) {
+    if (find.text('Buka Shift').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Buka Shift').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buka Shift').last);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(takeAway);
     await tester.pumpAndSettle();
   }
@@ -130,11 +136,13 @@ void main() {
 
       await _enterPin(tester, '123456');
 
-      // Open Shift & complete 1 transaction so Reports & Shift History have real data
-      await tester.tap(find.text('Buka Shift').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Buka Shift').last);
-      await tester.pumpAndSettle();
+      // Ensure Shift is open & complete 1 transaction so Reports & Shift History have real data
+      if (find.text('Buka Shift').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Buka Shift').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Buka Shift').last);
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text('Choco Muffin'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lihat Keranjang'));

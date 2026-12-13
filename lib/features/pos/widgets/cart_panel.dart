@@ -13,9 +13,11 @@ import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../../../data/repositories/saved_order_repository.dart';
+import '../../../data/repositories/shift_repository.dart';
 import '../../auth/auth_controller.dart';
 import '../pos_controller.dart';
 import 'saved_orders_modal.dart';
+import 'shift_modals.dart';
 
 class CartPanel extends ConsumerStatefulWidget {
   const CartPanel({
@@ -56,6 +58,16 @@ class _CartPanelState extends ConsumerState<CartPanel> {
   }
 
   Future<void> _handleSaveOrder() async {
+    final activeShift = ref.read(activeShiftProvider).value;
+    if (activeShift == null) {
+      showAppToast(
+        context,
+        message: 'Buka shift terlebih dahulu sebelum membuat pesanan.',
+        tone: AppToastTone.warning,
+      );
+      showOpenShiftModal(context);
+      return;
+    }
     final posState = ref.read(posControllerProvider);
     final session = ref.read(authControllerProvider).session;
     if (posState.items.isEmpty || session == null) return;

@@ -8,12 +8,16 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/screen_layout.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
+import '../../core/widgets/touch_button.dart';
 import '../../data/repositories/saved_order_repository.dart';
+import '../../data/repositories/shift_repository.dart';
 import '../../data/repositories/table_repository.dart';
 import 'pos_controller.dart';
 import 'widgets/pos_top_bar.dart';
+import 'widgets/shift_modals.dart';
 
 enum _TableFilter { all, empty, occupied }
 
@@ -28,7 +32,22 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
   _TableFilter _filter = _TableFilter.all;
   String _searchQuery = '';
 
+  bool _ensureShiftOpen() {
+    final activeShift = ref.read(activeShiftProvider).value;
+    if (activeShift == null) {
+      showAppToast(
+        context,
+        message: 'Buka shift terlebih dahulu sebelum membuat pesanan.',
+        tone: AppToastTone.warning,
+      );
+      showOpenShiftModal(context);
+      return false;
+    }
+    return true;
+  }
+
   void _openTable(DiningTableWithBill entry) {
+    if (!_ensureShiftOpen()) return;
     final posCtrl = ref.read(posControllerProvider.notifier);
     if (entry.activeBill != null) {
       final products = ref.read(activeProductsProvider).value ?? const [];
@@ -45,6 +64,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
   }
 
   void _startWithoutTable(OrderType type) {
+    if (!_ensureShiftOpen()) return;
     ref
         .read(posControllerProvider.notifier)
         .startOrderWithoutTable(orderType: type);
@@ -54,6 +74,8 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
   @override
   Widget build(BuildContext context) {
     final allTables = ref.watch(tablesWithBillsProvider);
+    final shiftAsync = ref.watch(activeShiftProvider);
+    final needsOpening = shiftAsync.hasValue && shiftAsync.value == null;
     final isCompact = isCompactMobileContext(context);
 
     final emptyCount = allTables.where((t) => !t.isOccupied).length;
@@ -79,6 +101,52 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
       body: Column(
         children: [
           const PosTopBar(isTableList: true),
+          if (needsOpening)
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 12 : 20,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.warningSoft,
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppColors.warning.withValues(alpha: 0.28),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const FaIcon(
+                    FontAwesomeIcons.cashRegister,
+                    size: 14,
+                    color: AppColors.warning,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isCompact
+                          ? 'Buka shift sebelum membuat pesanan.'
+                          : 'Shift kasir belum dibuka. Buka shift terlebih dahulu sebelum membuat pesanan.',
+                      style: AppTextStyles.captionMedium.copyWith(
+                        color: AppColors.warning,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TouchButton(
+                    label: isCompact ? 'Buka Shift' : 'Buka Shift Sekarang',
+                    variant: TouchButtonVariant.accent,
+                    minHeight: 34,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    onPressed: () => showOpenShiftModal(context),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.all(isCompact ? 14 : 24),
@@ -114,18 +182,26 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                               ),
                             ),
                             const SizedBox(width: 16),
-                            _OutlinedTealButton(
-                              label: 'Order Online',
-                              onPressed: () =>
-                                  _startWithoutTable(OrderType.online),
-                            ),
-                            const SizedBox(width: 10),
-                            _EspressoPrimaryButton(
-                              key: const Key('table_list_take_away_btn'),
-                              label: '+ Pesanan Tanpa Meja (Take Away)',
-                              showChevron: true,
-                              onPressed: () =>
-                                  _startWithoutTable(OrderType.dineIn),
+                            Opacity(
+                              opacity: needsOpening ? 0.55 : 1.0,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _OutlinedTealButton(
+                                    label: 'Order Online',
+                                    onPressed: () =>
+                                        _startWithoutTable(OrderType.online),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  _EspressoPrimaryButton(
+                                    key: const Key('table_list_take_away_btn'),
+                                    label: '+ Pesanan Tanpa Meja (Take Away)',
+                                    showChevron: true,
+                                    onPressed: () =>
+                                        _startWithoutTable(OrderType.dineIn),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -282,18 +358,21 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                   final occupied = entry.isOccupied;
                                   final bill = entry.activeBill;
 
-                                  return InkWell(
-                                    onTap: () => _openTable(entry),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: isCompact ? 12 : 18,
-                                        vertical: isCompact ? 11 : 13,
+                                  return Opacity(
+                                    opacity: needsOpening ? 0.55 : 1.0,
+                                    child: InkWell(
+                                      onTap: () => _openTable(entry),
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: isCompact ? 12 : 18,
+                                          vertical: isCompact ? 11 : 13,
+                                        ),
+                                        child: isCompact
+                                            ? _buildMobileRow(
+                                                entry, occupied, bill)
+                                            : _buildDesktopRow(
+                                                entry, occupied, bill),
                                       ),
-                                      child: isCompact
-                                          ? _buildMobileRow(
-                                              entry, occupied, bill)
-                                          : _buildDesktopRow(
-                                              entry, occupied, bill),
                                     ),
                                   );
                                 },
@@ -318,24 +397,27 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
               ),
               child: SafeArea(
                 top: false,
-                child: Row(
-                  children: [
-                    _OutlinedTealButton(
-                      label: 'Online',
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      onPressed: () => _startWithoutTable(OrderType.online),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _EspressoPrimaryButton(
-                        key: const Key('table_list_take_away_btn'),
-                        label: '+ Pesanan Tanpa Meja',
+                child: Opacity(
+                  opacity: needsOpening ? 0.55 : 1.0,
+                  child: Row(
+                    children: [
+                      _OutlinedTealButton(
+                        label: 'Online',
                         height: 48,
-                        onPressed: () => _startWithoutTable(OrderType.dineIn),
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        onPressed: () => _startWithoutTable(OrderType.online),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _EspressoPrimaryButton(
+                          key: const Key('table_list_take_away_btn'),
+                          label: '+ Pesanan Tanpa Meja',
+                          height: 48,
+                          onPressed: () => _startWithoutTable(OrderType.dineIn),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

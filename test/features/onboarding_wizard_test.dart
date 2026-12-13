@@ -81,8 +81,15 @@ void main() {
       await tester.tap(find.byKey(const Key('onboarding_finish_btn')));
       await tester.pumpAndSettle();
 
-      // Auto-logged into Daftar Meja -> tap Take Away to enter POS catalog
+      // Auto-logged into Daftar Meja -> tapping Take Away before shift opens prompts Buka Shift modal
       expect(find.text('Daftar Meja'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('table_list_take_away_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Daftar Meja'), findsOneWidget);
+      await tester.tap(find.text('Buka Shift').last);
+      await tester.pumpAndSettle();
+
+      // Now that shift is open, tap Take Away to enter POS catalog
       await tester.tap(find.byKey(const Key('table_list_take_away_btn')));
       await tester.pumpAndSettle();
 

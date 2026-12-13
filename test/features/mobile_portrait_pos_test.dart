@@ -25,6 +25,12 @@ Future<void> _enterPin(WidgetTester tester, String pin) async {
   await tester.pumpAndSettle();
   final takeAway = find.byKey(const Key('table_list_take_away_btn'));
   if (takeAway.evaluate().isNotEmpty) {
+    if (find.text('Buka Shift').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Buka Shift').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buka Shift').last);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(takeAway);
     await tester.pumpAndSettle();
   }
@@ -162,11 +168,13 @@ void main() {
 
       await _enterPin(tester, '123456');
 
-      // 1. Open Shift
-      await tester.tap(find.text('Buka Shift').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Buka Shift').last);
-      await tester.pumpAndSettle();
+      // 1. Ensure Shift is open (already opened on Daftar Meja during login)
+      if (find.text('Buka Shift').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Buka Shift').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Buka Shift').last);
+        await tester.pumpAndSettle();
+      }
 
       // 2. Add Choco Muffin -> Open Cart Sheet -> Cash Checkout
       await tester.tap(find.text('Choco Muffin'));

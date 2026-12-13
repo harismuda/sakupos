@@ -29,6 +29,12 @@ void main() {
     await tester.pumpAndSettle();
     final takeAway = find.byKey(const Key('table_list_take_away_btn'));
     if (takeAway.evaluate().isNotEmpty) {
+      if (find.text('Buka Shift').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Buka Shift').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Buka Shift').last);
+        await tester.pumpAndSettle();
+      }
       await tester.tap(takeAway);
       await tester.pumpAndSettle();
     }
