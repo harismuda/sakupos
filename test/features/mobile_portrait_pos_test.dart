@@ -211,7 +211,9 @@ void main() {
       await tester.tap(find.byType(IconButton).last);
       await tester.pumpAndSettle();
 
-      // 4. Close Shift (Blind Closing) -> Z-Report -> Selesai
+      // 4. Close Shift (Blind Closing) via mobile dropdown menu -> Z-Report -> Selesai
+      await tester.tap(find.byKey(const Key('mobile_pos_menu_btn')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Tutup Shift').first);
       await tester.pumpAndSettle();
       await tester.enterText(

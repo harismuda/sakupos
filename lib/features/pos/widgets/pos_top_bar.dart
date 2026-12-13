@@ -142,22 +142,16 @@ class PosTopBar extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            TouchButton(
-              label: activeShift == null ? 'Buka Shift' : 'Tutup Shift',
-              variant: activeShift == null
-                  ? TouchButtonVariant.primary
-                  : TouchButtonVariant.accent,
-              minHeight: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              onPressed: () {
-                if (activeShift == null) {
-                  showOpenShiftModal(context);
-                } else {
-                  showCloseShiftModal(context, activeShift);
-                }
-              },
-            ),
-            const SizedBox(width: 6),
+            if (activeShift == null) ...[
+              TouchButton(
+                label: 'Buka Shift',
+                variant: TouchButtonVariant.primary,
+                minHeight: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                onPressed: () => showOpenShiftModal(context),
+              ),
+              const SizedBox(width: 6),
+            ],
             PopupMenuButton<String>(
               key: const Key('mobile_pos_menu_btn'),
               tooltip: 'Menu Kasir',
@@ -174,6 +168,8 @@ class PosTopBar extends ConsumerWidget {
                   context.go('/cms/menu');
                 } else if (value == 'support') {
                   showDonationModal(context);
+                } else if (value == 'close_shift' && activeShift != null) {
+                  showCloseShiftModal(context, activeShift);
                 } else if (value == 'switch_user') {
                   _handleSwitchUser(context, ref, posState.items.isNotEmpty);
                 }
@@ -228,6 +224,27 @@ class PosTopBar extends ConsumerWidget {
                   ),
                 ),
                 const PopupMenuDivider(),
+                if (activeShift != null)
+                  PopupMenuItem<String>(
+                    value: 'close_shift',
+                    child: Row(
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.cashRegister,
+                          size: 14,
+                          color: AppColors.brandAccent,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Tutup Shift',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.brandAccent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 PopupMenuItem<String>(
                   value: 'switch_user',
                   child: Row(
@@ -425,6 +442,27 @@ class PosTopBar extends ConsumerWidget {
                   ),
                 ),
                 const PopupMenuDivider(),
+                if (activeShift != null)
+                  PopupMenuItem<String>(
+                    value: 'close_shift',
+                    child: Row(
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.cashRegister,
+                          size: 14,
+                          color: AppColors.brandAccent,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Tutup Shift',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.brandAccent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 PopupMenuItem<String>(
                   value: 'switch_user',
                   child: Row(
