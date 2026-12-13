@@ -7,10 +7,14 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/esc_pos_builder.dart';
 import '../../../core/utils/screen_layout.dart';
+import '../../../core/utils/thermal_printer.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/backup_repository.dart';
 import '../../../data/repositories/shift_repository.dart';
 import '../../auth/auth_controller.dart';
 
@@ -618,7 +622,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
   }
 }
 
-class _ShiftSummaryBody extends StatelessWidget {
+class _ShiftSummaryBody extends ConsumerStatefulWidget {
   const _ShiftSummaryBody({
     required this.shift,
     required this.onClose,
@@ -628,7 +632,53 @@ class _ShiftSummaryBody extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
+  ConsumerState<_ShiftSummaryBody> createState() => _ShiftSummaryBodyState();
+}
+
+class _ShiftSummaryBodyState extends ConsumerState<_ShiftSummaryBody> {
+  bool _printing = false;
+
+  Future<void> _printZReport(
+    BrandSettings brand,
+    PrinterSettings printer,
+  ) async {
+    if (_printing) return;
+    setState(() => _printing = true);
+    try {
+      final bytes = buildShiftZReportBytes(
+        brand: brand,
+        shift: widget.shift,
+      );
+      await printEscPosBytes(address: printer.printerAddress, bytes: bytes);
+      if (mounted) {
+        showAppToast(
+          context,
+          message: 'Z-Report Shift #${widget.shift.id} dicetak ke ${printer.printerName}.',
+          tone: AppToastTone.success,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        showAppToast(
+          context,
+          message: 'Gagal mencetak Z-Report: $e',
+          tone: AppToastTone.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _printing = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shift = widget.shift;
+    final onClose = widget.onClose;
+    final brand =
+        ref.watch(brandSettingsProvider).value ?? const BrandSettings();
+    final printer =
+        ref.watch(printerSettingsProvider).value ?? const PrinterSettings();
+    final canPrint = supportsBluetoothThermalPrinter && printer.hasPrinter;
     final isClosed = shift.status == 'closed';
     final diff = shift.cashDifference ?? 0;
     final StatusTone diffTone = !isClosed
@@ -806,9 +856,19 @@ class _ShiftSummaryBody extends StatelessWidget {
         ],
 
         const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          alignment: WrapAlignment.end,
           children: [
+            if (canPrint)
+              TouchButton(
+                label: 'Cetak Z-Report',
+                icon: FontAwesomeIcons.print,
+                variant: TouchButtonVariant.outline,
+                loading: _printing,
+                onPressed: () => _printZReport(brand, printer),
+              ),
             TouchButton(
               label: 'Selesai',
               variant: TouchButtonVariant.primary,
