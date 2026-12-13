@@ -442,27 +442,6 @@ class PosTopBar extends ConsumerWidget {
                   ),
                 ),
                 const PopupMenuDivider(),
-                if (activeShift != null)
-                  PopupMenuItem<String>(
-                    value: 'close_shift',
-                    child: Row(
-                      children: [
-                        const FaIcon(
-                          FontAwesomeIcons.cashRegister,
-                          size: 14,
-                          color: AppColors.brandAccent,
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Tutup Shift',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: AppColors.brandAccent,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 PopupMenuItem<String>(
                   value: 'switch_user',
                   child: Row(
