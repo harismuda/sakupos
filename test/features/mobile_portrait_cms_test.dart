@@ -23,6 +23,11 @@ Future<void> _enterPin(WidgetTester tester, String pin) async {
     await tester.pump(const Duration(milliseconds: 40));
   }
   await tester.pumpAndSettle();
+  final takeAway = find.byKey(const Key('table_list_take_away_btn'));
+  if (takeAway.evaluate().isNotEmpty) {
+    await tester.tap(takeAway);
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _openCmsDrawerAndGo(WidgetTester tester, String label) async {

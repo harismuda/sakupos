@@ -81,7 +81,12 @@ void main() {
       await tester.tap(find.byKey(const Key('onboarding_finish_btn')));
       await tester.pumpAndSettle();
 
-      // Auto-logged into POS with custom brand name & loaded sample items
+      // Auto-logged into Daftar Meja -> tap Take Away to enter POS catalog
+      expect(find.text('Daftar Meja'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('table_list_take_away_btn')));
+      await tester.pumpAndSettle();
+
+      // POS displays custom brand name & loaded sample items
       expect(find.text('Kedai Kopi Nusantara'), findsOneWidget);
       expect(find.text('Paket Ngopi Santai'), findsOneWidget);
       expect(find.text('Es Kopi Susu Gula Aren'), findsOneWidget);

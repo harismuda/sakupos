@@ -27,6 +27,11 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
+    final takeAway = find.byKey(const Key('table_list_take_away_btn'));
+    if (takeAway.evaluate().isNotEmpty) {
+      await tester.tap(takeAway);
+      await tester.pumpAndSettle();
+    }
   }
 
   /// Unmounts widget tree and flushes Drift's StreamQueryStore `Duration.zero`

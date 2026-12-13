@@ -112,7 +112,7 @@ class CmsShell extends ConsumerWidget {
                 TouchButton(
                   label: 'Kembali ke Kasir',
                   icon: FontAwesomeIcons.arrowLeft,
-                  onPressed: () => context.go('/pos'),
+                  onPressed: () => context.go('/pos/tables'),
                 ),
               ],
             ),
@@ -190,7 +190,7 @@ class CmsShell extends ConsumerWidget {
                 horizontal: isCompactMobile ? 10 : 14,
                 vertical: 6,
               ),
-              onPressed: () => context.go('/pos'),
+              onPressed: () => context.go('/pos/tables'),
             ),
           ),
         ],
@@ -295,7 +295,7 @@ class _CmsSidebar extends StatelessWidget {
               if (closeDrawerOnSelect) {
                 Navigator.of(context).pop();
               }
-              context.go('/pos');
+              context.go('/pos/tables');
             },
           ),
         ],

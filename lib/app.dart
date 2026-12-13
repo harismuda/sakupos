@@ -56,7 +56,7 @@ final _routerProvider = Provider<GoRouter>((ref) {
         return loc == '/onboarding' ? null : '/onboarding';
       }
       if (loc == '/onboarding') {
-        return auth.isAuthenticated ? '/pos' : '/lock';
+        return auth.isAuthenticated ? '/pos/tables' : '/lock';
       }
 
       if (!auth.isAuthenticated) {
@@ -64,12 +64,12 @@ final _routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (loc == '/lock' || loc == '/') {
-        return '/pos';
+        return '/pos/tables';
       }
 
       // Role guard: Staff is strictly blocked from all /cms routes
       if (loc.startsWith('/cms') && !(auth.session?.isAdmin ?? false)) {
-        return '/pos';
+        return '/pos/tables';
       }
 
       return null;

@@ -117,6 +117,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                     _startWithoutTable(OrderType.online),
                               ),
                               TouchButton(
+                                key: const Key('table_list_take_away_btn'),
                                 label: isCompact
                                     ? 'Take Away'
                                     : 'Pesanan Tanpa Meja (Take Away)',
