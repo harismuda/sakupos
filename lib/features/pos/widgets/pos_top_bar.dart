@@ -309,14 +309,45 @@ class PosTopBar extends ConsumerWidget {
           ),
 
           if (!isTableList) ...[
-            const SizedBox(width: 10),
-            _NavbarGhostAction(
-              label: isWide ? 'Meja' : null,
-              icon: FontAwesomeIcons.arrowLeft,
-              color: AppColors.textPrimary,
-              hoverBg: AppColors.surfaceSubtle,
-              tooltip: 'Kembali ke Daftar Meja',
-              onPressed: () => context.go('/pos/tables'),
+            const SizedBox(width: 14),
+            Container(width: 1, height: 24, color: AppColors.border),
+            const SizedBox(width: 14),
+            Tooltip(
+              message: 'Kembali ke Daftar Meja',
+              child: Material(
+                color: AppColors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(8),
+                child: InkWell(
+                  onTap: () => context.go('/pos/tables'),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const FaIcon(
+                          FontAwesomeIcons.chevronLeft,
+                          size: 11,
+                          color: AppColors.textPrimary,
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          isWide ? 'Daftar Meja' : 'Meja',
+                          style: AppTextStyles.captionMedium.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
 

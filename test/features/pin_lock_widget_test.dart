@@ -180,8 +180,8 @@ void main() {
     // Login as Admin (123456)
     await enterPin(tester, '123456');
 
-    // Toggle to Online mode -> displays online banner & Online prices
-    await tester.tap(find.text('Online'));
+    // Toggle to Online mode via Pesanan header pill -> displays online banner & Online prices
+    await tester.tap(find.text('Dine In'));
     await tester.pumpAndSettle();
     expect(
       find.text('Mode Online aktif - menampilkan tarif harga Online'),
@@ -191,14 +191,9 @@ void main() {
     // Tap Choco Muffin to add to cart (Online price Rp 15.000)
     await tester.tap(find.text('Choco Muffin'));
     await tester.pumpAndSettle();
-    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('1×'), findsOneWidget);
 
-    // Verify 6-item pagination (7 seeded items -> page 1 shows 1–6, page 2 shows 7–7)
-    expect(find.text('Menampilkan 1–6 dari 7 item'), findsOneWidget);
-    expect(find.text('Matcha Latte'), findsNothing);
-    await tester.tap(find.text('Berikutnya'));
-    await tester.pumpAndSettle();
-    expect(find.text('Menampilkan 7–7 dari 7 item'), findsOneWidget);
+    // Verify 3x3 (9-item) catalog grid shows all 7 seeded items on page 1 cleanly
     expect(find.text('Matcha Latte'), findsOneWidget);
 
     // Navigate to CMS Admin and verify menu page & compact CTA button
@@ -239,7 +234,7 @@ void main() {
     await enterPin(tester, '123456');
 
     // Verify full landscape split-view is active (Cart panel visible directly, NOT compact bottom bar)
-    expect(find.text('Keranjang'), findsOneWidget);
+    expect(find.text('Pesanan'), findsOneWidget);
     expect(find.text('Lihat Keranjang'), findsNothing);
     expect(find.text('CMS Admin'), findsOneWidget);
 

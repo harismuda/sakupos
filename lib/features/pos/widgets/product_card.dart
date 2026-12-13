@@ -5,7 +5,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/widgets/order_type_toggle.dart';
-import '../../../core/widgets/status_pill.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({
@@ -40,24 +39,21 @@ class ProductCard extends StatelessWidget {
     final isOutOfStock = stock <= 0;
     final isLowStock = stock >= 1 && stock <= 3;
 
-    final stockPill = isOutOfStock
-        ? const StatusPill(label: 'Habis', tone: StatusTone.danger)
+    final stockText = isOutOfStock
+        ? 'Habis'
         : isLowStock
-            ? StatusPill(
-                label: 'Sisa $stock',
-                tone: StatusTone.warning,
-                tabular: true,
-              )
-            : StatusPill(
-                label: 'Stok $stock',
-                tone: StatusTone.neutral,
-                tabular: true,
-              );
+            ? 'Sisa $stock'
+            : 'Stok $stock';
+    final stockColor = isOutOfStock
+        ? AppColors.danger
+        : isLowStock
+            ? AppColors.warning
+            : AppColors.textMuted;
 
     final borderColor = inCartQty > 0
         ? AppColors.brandPrimary
         : isBundle
-            ? AppColors.brandAccent.withValues(alpha: 0.45)
+            ? AppColors.brandAccent
             : AppColors.border;
 
     return Opacity(
@@ -69,58 +65,73 @@ class ProductCard extends StatelessWidget {
           onTap: isOutOfStock ? null : onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: EdgeInsets.all(compact ? 10 : 14),
+            padding: EdgeInsets.all(compact ? 11 : 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: borderColor,
-                width: inCartQty > 0 ? 1.5 : 1,
+                width: inCartQty > 0 ? 1.5 : (isBundle ? 1.2 : 1),
               ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top row: category / bundle tag + cart badge
+                // Top row: Category / Bundling pill on left, Stock text on right (Penpot 02)
                 Row(
                   children: [
-                    Flexible(
-                      child: isBundle
-                          ? const StatusPill(
-                              label: 'BUNDLING',
-                              tone: StatusTone.accent,
-                              icon: FontAwesomeIcons.layerGroup,
-                            )
-                          : StatusPill(
-                              label: categoryLabel,
-                              tone: StatusTone.neutral,
-                            ),
-                    ),
-                    const SizedBox(width: 4),
-                    if (inCartQty > 0)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: compact ? 6 : 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.brandPrimary,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '$inCartQty×',
-                          style: AppTextStyles.label.copyWith(
-                            color: Colors.white,
-                            fontSize: compact ? 10 : null,
-                            fontFeatures: AppTextStyles.tabular,
-                          ),
-                        ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: isBundle
+                            ? Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.brandAccentSoft,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'Bundling',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.label.copyWith(
+                                    color: AppColors.brandAccent,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                categoryLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11.5,
+                                ),
+                              ),
                       ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      stockText,
+                      style: AppTextStyles.captionMedium.copyWith(
+                        color: stockColor,
+                        fontSize: 11.5,
+                        fontWeight: (isLowStock || isOutOfStock)
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        fontFeatures: AppTextStyles.tabular,
+                      ),
+                    ),
                   ],
                 ),
 
-                SizedBox(height: compact ? 6 : 8),
+                SizedBox(height: compact ? 8 : 10),
 
-                // Name + Description (flexible so card never overflows vertically)
+                // Name + Description
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,17 +141,18 @@ class ProductCard extends StatelessWidget {
                         maxLines: compact ? 1 : 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.h3.copyWith(
-                          fontSize: compact ? 13 : 14,
+                          fontSize: compact ? 13 : 14.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       if (subtitle.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
                           subtitle,
-                          maxLines: compact ? 1 : 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.textSecondary,
+                            color: AppColors.textMuted,
                             fontSize: compact ? 10.5 : 11.5,
                           ),
                         ),
@@ -149,18 +161,9 @@ class ProductCard extends StatelessWidget {
                   ),
                 ),
 
-                if (isBundle && savingsAmount > 0) ...[
-                  const SizedBox(height: 4),
-                  StatusPill(
-                    label: 'Hemat ${formatRupiah(savingsAmount)}',
-                    tone: StatusTone.success,
-                    tabular: true,
-                  ),
-                ],
-
                 const SizedBox(height: 8),
 
-                // Bottom row: Price + Stock badge
+                // Bottom row: Price on left + Soft square "+" button on right
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -175,15 +178,58 @@ class ProductCard extends StatelessWidget {
                                   ? AppTextStyles.priceSmall
                                   : AppTextStyles.priceMedium)
                               .copyWith(
-                            color: orderType == OrderType.online
-                                ? AppColors.online
-                                : AppColors.brandPrimary,
+                            fontWeight: FontWeight.w700,
+                            color: isOutOfStock
+                                ? AppColors.textMuted
+                                : orderType == OrderType.online
+                                    ? AppColors.online
+                                    : AppColors.textPrimary,
                           ),
                         ),
                       ),
                     ),
+                    if (inCartQty > 0) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.brandPrimary,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '$inCartQty×',
+                          style: AppTextStyles.label.copyWith(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontFeatures: AppTextStyles.tabular,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(width: 6),
-                    stockPill,
+                    Container(
+                      width: compact ? 30 : 32,
+                      height: compact ? 30 : 32,
+                      decoration: BoxDecoration(
+                        color: isOutOfStock
+                            ? AppColors.surfaceSubtle
+                            : AppColors.brandAccentSoft,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      alignment: Alignment.center,
+                      child: FaIcon(
+                        isOutOfStock
+                            ? FontAwesomeIcons.xmark
+                            : FontAwesomeIcons.plus,
+                        size: 12,
+                        color: isOutOfStock
+                            ? AppColors.textMuted
+                            : AppColors.brandAccent,
+                      ),
+                    ),
                   ],
                 ),
               ],

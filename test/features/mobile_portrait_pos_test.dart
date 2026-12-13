@@ -79,7 +79,7 @@ void main() {
 
       await tester.tap(find.text('Lihat Keranjang'));
       await tester.pumpAndSettle();
-      expect(find.text('Keranjang'), findsOneWidget);
+      expect(find.text('Pesanan'), findsOneWidget);
       expect(find.text('Cash'), findsOneWidget);
       expect(find.text('QRIS'), findsOneWidget);
 

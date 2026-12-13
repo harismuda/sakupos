@@ -13,7 +13,7 @@ import '../../../data/repositories/catalog_repository.dart';
 import '../pos_controller.dart';
 import 'product_card.dart';
 
-const int kCatalogPageSize = 6;
+const int kCatalogPageSize = 9;
 
 class CatalogPanel extends ConsumerStatefulWidget {
   const CatalogPanel({super.key});
@@ -102,24 +102,26 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
         ref.read(posControllerProvider.notifier).setSearchQuery(value);
       },
       decoration: InputDecoration(
-        hintText: 'Cari menu, minuman, atau paket bundling...',
+        hintText: 'Cari menu atau bundling..',
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         prefixIcon: const Padding(
-          padding: EdgeInsets.only(left: 14, right: 10),
+          padding: EdgeInsets.only(left: 12, right: 8),
           child: FaIcon(
             FontAwesomeIcons.magnifyingGlass,
-            size: 15,
+            size: 14,
             color: AppColors.textMuted,
           ),
         ),
         prefixIconConstraints: const BoxConstraints(
-          minWidth: 40,
-          minHeight: 40,
+          minWidth: 36,
+          minHeight: 38,
         ),
         suffixIcon: posState.searchQuery.isNotEmpty
             ? IconButton(
                 icon: const FaIcon(
                   FontAwesomeIcons.xmark,
-                  size: 14,
+                  size: 13,
                   color: AppColors.textMuted,
                 ),
                 onPressed: () {
@@ -165,91 +167,128 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
             ),
           ),
 
-        // Search & Category filter header
+        // Search & Category filter header (synced with Penpot 02)
         Padding(
           padding: EdgeInsets.fromLTRB(
             isCompactMobile ? 12 : 20,
             isCompactMobile ? 10 : 14,
             isCompactMobile ? 12 : 20,
-            isCompactMobile ? 8 : 10,
+            isCompactMobile ? 8 : 12,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (isCompactMobile) ...[
-                OrderTypeToggle(
-                  value: posState.orderType,
-                  expand: true,
-                  onChanged: (type) {
-                    ref.read(posControllerProvider.notifier).setOrderType(type);
-                  },
-                ),
-                const SizedBox(height: 8),
-                searchField,
-              ] else
-                Row(
+          child: isCompactMobile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: searchField),
-                    const SizedBox(width: 12),
                     OrderTypeToggle(
                       value: posState.orderType,
+                      expand: true,
                       onChanged: (type) {
                         ref
                             .read(posControllerProvider.notifier)
                             .setOrderType(type);
                       },
                     ),
-                  ],
-                ),
-              const SizedBox(height: 10),
-
-              // Filter Pills: Semua | Categories... | Bundling
-              SizedBox(
-                height: 40,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _CategoryPill(
-                      label: 'Semua',
-                      selected: selectedCat == null,
-                      onTap: () {
-                        setState(() => _currentPage = 0);
-                        ref
-                            .read(posControllerProvider.notifier)
-                            .selectCategory(null);
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    for (final cat in categories) ...[
-                      _CategoryPill(
-                        label: cat.name,
-                        selected: selectedCat == cat.id,
-                        onTap: () {
-                          setState(() => _currentPage = 0);
-                          ref
-                              .read(posControllerProvider.notifier)
-                              .selectCategory(cat.id);
-                        },
+                    const SizedBox(height: 8),
+                    searchField,
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 38,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _CategoryPill(
+                            label: 'Semua',
+                            selected: selectedCat == null,
+                            onTap: () {
+                              setState(() => _currentPage = 0);
+                              ref
+                                  .read(posControllerProvider.notifier)
+                                  .selectCategory(null);
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          for (final cat in categories) ...[
+                            _CategoryPill(
+                              label: cat.name,
+                              selected: selectedCat == cat.id,
+                              onTap: () {
+                                setState(() => _currentPage = 0);
+                                ref
+                                    .read(posControllerProvider.notifier)
+                                    .selectCategory(cat.id);
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          _CategoryPill(
+                            label: 'Bundling',
+                            selected: selectedCat == kCategoryFilterBundling,
+                            onTap: () {
+                              setState(() => _currentPage = 0);
+                              ref
+                                  .read(posControllerProvider.notifier)
+                                  .selectCategory(kCategoryFilterBundling);
+                            },
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                    ],
-                    _CategoryPill(
-                      label: 'Bundling',
-                      icon: FontAwesomeIcons.layerGroup,
-                      selected: selectedCat == kCategoryFilterBundling,
-                      isAccent: true,
-                      onTap: () {
-                        setState(() => _currentPage = 0);
-                        ref
-                            .read(posControllerProvider.notifier)
-                            .selectCategory(kCategoryFilterBundling);
-                      },
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 38,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            _CategoryPill(
+                              label: 'Semua',
+                              selected: selectedCat == null,
+                              onTap: () {
+                                setState(() => _currentPage = 0);
+                                ref
+                                    .read(posControllerProvider.notifier)
+                                    .selectCategory(null);
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            for (final cat in categories) ...[
+                              _CategoryPill(
+                                label: cat.name,
+                                selected: selectedCat == cat.id,
+                                onTap: () {
+                                  setState(() => _currentPage = 0);
+                                  ref
+                                      .read(posControllerProvider.notifier)
+                                      .selectCategory(cat.id);
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            _CategoryPill(
+                              label: 'Bundling',
+                              selected: selectedCat == kCategoryFilterBundling,
+                              onTap: () {
+                                setState(() => _currentPage = 0);
+                                ref
+                                    .read(posControllerProvider.notifier)
+                                    .selectCategory(kCategoryFilterBundling);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    SizedBox(
+                      width: 260,
+                      height: 38,
+                      child: searchField,
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
 
         // Catalog Grid (6 items per page = 3x2)
@@ -300,7 +339,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                             crossAxisCount: cols,
                             crossAxisSpacing: compactCard ? 10 : 12,
                             mainAxisSpacing: compactCard ? 10 : 12,
-                            mainAxisExtent: compactCard ? 168 : 196,
+                            mainAxisExtent: compactCard ? 156 : 164,
                           ),
                           itemCount: pageItemCount,
                           itemBuilder: (context, pageIndex) {
@@ -551,21 +590,16 @@ class _CategoryPill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.icon,
-    this.isAccent = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final FaIconData? icon;
-  final bool isAccent;
 
   @override
   Widget build(BuildContext context) {
-    final activeBg = isAccent ? AppColors.brandAccent : AppColors.brandPrimary;
     return Material(
-      color: selected ? activeBg : AppColors.surface,
+      color: selected ? AppColors.brandPrimary : AppColors.surface,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -576,29 +610,16 @@ class _CategoryPill extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? activeBg : AppColors.border,
+              color: selected ? AppColors.brandPrimary : AppColors.border,
               width: 1,
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                FaIcon(
-                  icon,
-                  size: 12,
-                  color: selected ? Colors.white : AppColors.brandAccent,
-                ),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: AppTextStyles.captionMedium.copyWith(
-                  color: selected ? Colors.white : AppColors.textPrimary,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            style: AppTextStyles.captionMedium.copyWith(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
           ),
         ),
       ),

@@ -148,18 +148,13 @@ class _CartPanelState extends ConsumerState<CartPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Cart Header
+          // Cart Header (synced with Penpot 02)
           Container(
             padding: EdgeInsets.fromLTRB(
               widget.isBottomSheet ? 16 : 20,
+              14,
+              widget.isBottomSheet ? 10 : 18,
               12,
-              widget.isBottomSheet ? 10 : 16,
-              12,
-            ),
-            decoration: const BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: AppColors.border, width: 1),
-              ),
             ),
             child: Row(
               children: [
@@ -168,29 +163,74 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                     children: [
                       Flexible(
                         child: Text(
-                          'Keranjang',
+                          'Pesanan',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.h2.copyWith(
-                            fontSize: widget.isBottomSheet ? 16 : null,
+                            fontSize: widget.isBottomSheet ? 16 : 18,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      StatusPill(
-                        label: '${posState.totalItemCount} item',
-                        tone: posState.items.isEmpty
-                            ? StatusTone.neutral
-                            : posState.orderType == OrderType.online
-                                ? StatusTone.online
-                                : StatusTone.accent,
-                        tabular: true,
+                      const SizedBox(width: 8),
+                      Tooltip(
+                        message: posState.hasActiveTable
+                            ? 'Pesanan Dine In untuk ${posState.activeTableName}'
+                            : 'Ketuk untuk ganti Dine In / Online',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: posState.hasActiveTable
+                              ? null
+                              : () {
+                                  final next =
+                                      posState.orderType == OrderType.dineIn
+                                          ? OrderType.online
+                                          : OrderType.dineIn;
+                                  ref
+                                      .read(posControllerProvider.notifier)
+                                      .setOrderType(next);
+                                },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: posState.orderType == OrderType.online
+                                  ? AppColors.onlineSoft
+                                  : AppColors.surfaceSubtle,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: posState.orderType == OrderType.online
+                                    ? AppColors.online.withValues(alpha: 0.3)
+                                    : AppColors.border,
+                              ),
+                            ),
+                            child: Text(
+                              posState.hasActiveTable
+                                  ? 'Dine In · ${posState.activeTableName}'
+                                  : posState.isEditingSavedOrder &&
+                                          posState.activeSavedOrderLabel != null
+                                      ? '${posState.orderType.label} · ${posState.activeSavedOrderLabel}'
+                                      : posState.orderType.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.captionMedium.copyWith(
+                                fontSize: 11,
+                                color: posState.orderType == OrderType.online
+                                    ? AppColors.online
+                                    : AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 if (posState.items.isNotEmpty)
-                  TextButton.icon(
+                  TextButton(
                     onPressed: _confirmClearCart,
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
@@ -200,16 +240,12 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    icon: const FaIcon(
-                      FontAwesomeIcons.trash,
-                      size: 11,
-                      color: AppColors.danger,
-                    ),
-                    label: Text(
+                    child: Text(
                       'Kosongkan',
                       style: AppTextStyles.captionMedium.copyWith(
                         color: AppColors.danger,
-                        fontSize: widget.isBottomSheet ? 11.5 : null,
+                        fontWeight: FontWeight.w600,
+                        fontSize: widget.isBottomSheet ? 11.5 : 12.5,
                       ),
                     ),
                   ),
@@ -419,84 +455,84 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  children: [
-                                    if (item.itemType == 'bundle') ...[
-                                      const StatusPill(
-                                        label: 'PAKET',
-                                        tone: StatusTone.accent,
-                                      ),
-                                      const SizedBox(width: 6),
-                                    ],
-                                    Expanded(
-                                      child: Text(
-                                        item.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTextStyles.bodySemiBold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
                                 Text(
-                                  '${formatRupiah(unitPrice)} × ${item.qty}',
-                                  style: AppTextStyles.numericCaption,
+                                  item.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.bodySemiBold.copyWith(
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  formatRupiah(unitPrice),
+                                  style: AppTextStyles.numericCaption.copyWith(
+                                    color: AppColors.textMuted,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 8),
 
-                          // Stepper (- qty +)
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _QtyIconButton(
-                                  icon: FontAwesomeIcons.minus,
-                                  onTap: () => ref
-                                      .read(posControllerProvider.notifier)
-                                      .decrementItem(item.key),
-                                ),
-                                SizedBox(
-                                  width: 28,
-                                  child: Text(
-                                    '${item.qty}',
-                                    textAlign: TextAlign.center,
-                                    style: AppTextStyles.numericBody.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                          // Stepper (- qty +) matching Penpot 02
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _QtyIconButton(
+                                icon: FontAwesomeIcons.minus,
+                                onTap: () => ref
+                                    .read(posControllerProvider.notifier)
+                                    .decrementItem(item.key),
+                              ),
+                              SizedBox(
+                                width: 26,
+                                child: Text(
+                                  '${item.qty}',
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.numericBody.copyWith(
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                _QtyIconButton(
-                                  icon: FontAwesomeIcons.plus,
-                                  accent: true,
-                                  onTap: () {
-                                    final err = ref
-                                        .read(posControllerProvider.notifier)
-                                        .incrementItem(item.key, liveStockMap);
-                                    if (err != null) _showStockWarning(err);
-                                  },
-                                ),
-                              ],
-                            ),
+                              ),
+                              _QtyIconButton(
+                                icon: FontAwesomeIcons.plus,
+                                onTap: () {
+                                  final err = ref
+                                      .read(posControllerProvider.notifier)
+                                      .incrementItem(item.key, liveStockMap);
+                                  if (err != null) _showStockWarning(err);
+                                },
+                              ),
+                            ],
                           ),
 
                           const SizedBox(width: 10),
 
                           // Line total
-                          SizedBox(
-                            width: 86,
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 72),
                             child: Text(
                               formatRupiah(lineTotal),
                               textAlign: TextAlign.right,
-                              style: AppTextStyles.priceSmall,
+                              style: AppTextStyles.priceSmall.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: () => ref
+                                .read(posControllerProvider.notifier)
+                                .removeItem(item.key),
+                            child: const Padding(
+                              padding: EdgeInsets.all(5),
+                              child: FaIcon(
+                                FontAwesomeIcons.trash,
+                                size: 12,
+                                color: AppColors.textMuted,
+                              ),
                             ),
                           ),
                         ],
@@ -505,11 +541,11 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                   ),
           ),
 
-          // Discount & Totals Footer
+          // Discount & Totals Footer (synced with Penpot 02)
           Container(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
             decoration: const BoxDecoration(
-              color: AppColors.surfaceHover,
+              color: AppColors.surface,
               border: Border(
                 top: BorderSide(color: AppColors.border, width: 1),
               ),
@@ -881,30 +917,32 @@ class _QtyIconButton extends StatelessWidget {
   const _QtyIconButton({
     required this.icon,
     required this.onTap,
-    this.accent = false,
   });
 
   final FaIconData icon;
   final VoidCallback onTap;
-  final bool accent;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    return Material(
+      color: AppColors.surfaceSubtle,
       borderRadius: BorderRadius.circular(6),
-      child: Container(
-        width: 34,
-        height: 36,
-        decoration: BoxDecoration(
-          color: accent ? AppColors.brandAccentSoft : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        alignment: Alignment.center,
-        child: FaIcon(
-          icon,
-          size: 11,
-          color: accent ? AppColors.brandAccent : AppColors.textPrimary,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.border),
+          ),
+          alignment: Alignment.center,
+          child: FaIcon(
+            icon,
+            size: 10,
+            color: AppColors.textPrimary,
+          ),
         ),
       ),
     );
