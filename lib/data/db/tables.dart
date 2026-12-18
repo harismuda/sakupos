@@ -92,6 +92,7 @@ class TransactionItems extends Table {
   IntColumn get unitPrice => integer()();
   IntColumn get qty => integer()();
   IntColumn get lineTotal => integer()();
+  TextColumn get note => text().withDefault(const Constant(''))();
 }
 
 class Expenses extends Table {
@@ -178,4 +179,5 @@ class SavedOrderItems extends Table {
   TextColumn get itemName => text()();
   IntColumn get unitPrice => integer()();
   IntColumn get qty => integer()();
+  TextColumn get note => text().withDefault(const Constant(''))();
 }

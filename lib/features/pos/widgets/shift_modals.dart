@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -15,6 +16,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/touch_button.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/backup_repository.dart';
+import '../../../data/repositories/saved_order_repository.dart';
 import '../../../data/repositories/shift_repository.dart';
 import '../../auth/auth_controller.dart';
 
@@ -367,6 +369,15 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
 
   Future<void> _submitClose() async {
     if (_submitting) return;
+    final pendingBills =
+        ref.read(savedOrdersProvider).value ?? const <SavedOrderWithItems>[];
+    if (pendingBills.isNotEmpty) {
+      setState(
+        () => _error =
+            'Tidak bisa tutup shift: selesaikan atau batalkan ${pendingBills.length} Open Bill terlebih dahulu.',
+      );
+      return;
+    }
     final actual = _parsedActualCash;
     if (actual == null || actual < 0) {
       setState(
@@ -411,6 +422,19 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
   Widget build(BuildContext context) {
     final closed = _closedShift;
     final isCompact = isCompactMobileContext(context);
+    final pendingBills =
+        ref.watch(savedOrdersProvider).value ?? const <SavedOrderWithItems>[];
+    final hasPendingBills = pendingBills.isNotEmpty;
+    final pendingTotal = pendingBills.fold<int>(
+      0,
+      (sum, bill) => sum + bill.totalAmount,
+    );
+    final previewLabels = pendingBills
+        .take(3)
+        .map((b) => b.order.label)
+        .join(', ');
+    final extraCount = pendingBills.length > 3 ? pendingBills.length - 3 : 0;
+
     return Dialog(
       insetPadding: isCompact
           ? const EdgeInsets.all(12)
@@ -474,6 +498,79 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                     ),
                     const SizedBox(height: 16),
 
+                    if (hasPendingBills) ...[
+                      Container(
+                        key: const Key('close_shift_pending_bills_banner'),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.dangerSoft,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppColors.danger.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 2),
+                                  child: FaIcon(
+                                    FontAwesomeIcons.triangleExclamation,
+                                    size: 14,
+                                    color: AppColors.danger,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Masih ada ${pendingBills.length} transaksi gantung (Open Bill)',
+                                        style: AppTextStyles.bodySemiBold
+                                            .copyWith(color: AppColors.danger),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '$previewLabels${extraCount > 0 ? ' +$extraCount lainnya' : ''} • Total ${formatRupiah(pendingTotal)}. Selesaikan pembayaran atau batalkan pesanan dulu sebelum menutup shift.',
+                                        style: AppTextStyles.caption.copyWith(
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TouchButton(
+                                key: const Key('close_shift_go_tables_btn'),
+                                label: 'Lihat Daftar Meja',
+                                icon: FontAwesomeIcons.chair,
+                                variant: TouchButtonVariant.outline,
+                                minHeight: 36,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  context.go('/pos/tables');
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -511,7 +608,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       onChanged: (_) => setState(() => _error = null),
-                      onSubmitted: (_) => _submitClose(),
+                      onSubmitted: hasPendingBills ? null : (_) => _submitClose(),
                       style: AppTextStyles.h2.copyWith(
                         fontFeatures: AppTextStyles.tabular,
                       ),
@@ -586,7 +683,8 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                                   variant: TouchButtonVariant.primary,
                                   expanded: true,
                                   loading: _submitting,
-                                  onPressed: _submitClose,
+                                  onPressed:
+                                      hasPendingBills ? null : _submitClose,
                                 ),
                               ),
                             ],
@@ -608,7 +706,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                               icon: FontAwesomeIcons.check,
                               variant: TouchButtonVariant.primary,
                               loading: _submitting,
-                              onPressed: _submitClose,
+                              onPressed: hasPendingBills ? null : _submitClose,
                             ),
                           ],
                         );

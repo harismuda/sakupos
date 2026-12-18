@@ -237,6 +237,7 @@ class _BillPreviewModalState extends ConsumerState<_BillPreviewModal> {
                             qty: item.qty,
                             lineTotal: item.lineTotal,
                             isBundle: item.itemType == 'bundle',
+                            note: item.note,
                           ),
                         )
                         .toList();

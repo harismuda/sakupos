@@ -29,6 +29,7 @@ class CheckoutLineInput {
     required this.itemName,
     required this.unitPrice,
     required this.qty,
+    this.note = '',
   });
 
   final String itemType;
@@ -36,6 +37,7 @@ class CheckoutLineInput {
   final String itemName;
   final int unitPrice;
   final int qty;
+  final String note;
 
   int get lineTotal => unitPrice * qty;
 }
@@ -234,6 +236,7 @@ class PosRepository {
                   unitPrice: line.unitPrice,
                   qty: line.qty,
                   lineTotal: line.lineTotal,
+                  note: Value(line.note.trim()),
                 ),
               )
               .toList(),

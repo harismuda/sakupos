@@ -14,6 +14,7 @@ class ReceiptBillLine {
     required this.qty,
     required this.lineTotal,
     this.isBundle = false,
+    this.note = '',
   });
 
   final String itemName;
@@ -21,6 +22,7 @@ class ReceiptBillLine {
   final int qty;
   final int lineTotal;
   final bool isBundle;
+  final String note;
 }
 
 /// Reusable 100% offline thermal-style receipt preview widget (58mm or 80mm).
@@ -416,6 +418,17 @@ class _BillItemRow extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
+              if (item.note.trim().isNotEmpty) ...[
+                const SizedBox(height: 1),
+                Text(
+                  'Catatan: ${item.note.trim()}',
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 11,
+                    fontStyle: FontStyle.italic,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

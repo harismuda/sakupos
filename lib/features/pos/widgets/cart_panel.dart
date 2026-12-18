@@ -111,6 +111,135 @@ class _CartPanelState extends ConsumerState<CartPanel> {
         );
   }
 
+  Future<void> _showItemNoteDialog(CartItem item) async {
+    final ctrl = TextEditingController(text: item.note);
+    const presets = [
+      'Less Sugar',
+      'No Ice',
+      'Es Dipisah',
+      'Pedas',
+      'Tidak Pedas',
+    ];
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => Dialog(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Catatan Item', style: AppTextStyles.h3),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption,
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final preset in presets)
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () {
+                            final current = ctrl.text.trim();
+                            final next = current.isEmpty
+                                ? preset
+                                : current
+                                        .toLowerCase()
+                                        .contains(preset.toLowerCase())
+                                    ? current
+                                    : '$current, $preset';
+                            ctrl.text = next.length > 60
+                                ? next.substring(0, 60)
+                                : next;
+                            ctrl.selection = TextSelection.fromPosition(
+                              TextPosition(offset: ctrl.text.length),
+                            );
+                            setDialogState(() {});
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceSubtle,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Text(
+                              preset,
+                              style: AppTextStyles.captionMedium,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const Key('cart_item_note_field'),
+                    controller: ctrl,
+                    autofocus: true,
+                    maxLength: 60,
+                    onSubmitted: (v) => Navigator.of(ctx).pop(v),
+                    decoration: const InputDecoration(
+                      hintText: 'Contoh: less sugar, es dipisah...',
+                      counterText: '',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      if (item.note.isNotEmpty) ...[
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(''),
+                          child: Text(
+                            'Hapus',
+                            style: AppTextStyles.captionMedium.copyWith(
+                              color: AppColors.danger,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                      ],
+                      TouchButton(
+                        label: 'Batal',
+                        variant: TouchButtonVariant.outline,
+                        minHeight: 40,
+                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                      const SizedBox(width: 8),
+                      TouchButton(
+                        key: const Key('cart_item_note_save_btn'),
+                        label: 'Simpan',
+                        variant: TouchButtonVariant.primary,
+                        minHeight: 40,
+                        onPressed: () => Navigator.of(ctx).pop(ctrl.text),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    ctrl.dispose();
+    if (result != null && mounted) {
+      ref.read(posControllerProvider.notifier).updateItemNote(item.key, result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final posState = ref.watch(posControllerProvider);
@@ -299,25 +428,67 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.bodySemiBold.copyWith(
-                                    fontSize: 13.5,
-                                  ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(6),
+                              onTap: () => _showItemNoteDialog(item),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.bodySemiBold.copyWith(
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      formatRupiah(unitPrice),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.numericCaption
+                                          .copyWith(
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      children: [
+                                        FaIcon(
+                                          FontAwesomeIcons.noteSticky,
+                                          size: 10,
+                                          color: item.note.isNotEmpty
+                                              ? AppColors.brandAccent
+                                              : AppColors.textMuted,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Expanded(
+                                          child: Text(
+                                            item.note.isNotEmpty
+                                                ? item.note
+                                                : 'Tambah catatan',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style:
+                                                AppTextStyles.caption.copyWith(
+                                              fontSize: 11,
+                                              fontStyle: item.note.isNotEmpty
+                                                  ? FontStyle.italic
+                                                  : FontStyle.normal,
+                                              color: item.note.isNotEmpty
+                                                  ? AppColors.brandAccent
+                                                  : AppColors.textMuted,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  formatRupiah(unitPrice),
-                                  style: AppTextStyles.numericCaption.copyWith(
-                                    color: AppColors.textMuted,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
