@@ -12,6 +12,7 @@ class SavedOrderLineInput {
     required this.itemName,
     required this.unitPrice,
     required this.qty,
+    this.note = '',
   });
 
   final String itemType; // 'product' | 'bundle'
@@ -19,6 +20,7 @@ class SavedOrderLineInput {
   final String itemName;
   final int unitPrice;
   final int qty;
+  final String note;
 }
 
 class SavedOrderWithItems {
@@ -185,6 +187,7 @@ class SavedOrderRepository {
                   itemName: line.itemName,
                   unitPrice: line.unitPrice,
                   qty: line.qty,
+                  note: Value(line.note.trim()),
                 ),
               )
               .toList(),

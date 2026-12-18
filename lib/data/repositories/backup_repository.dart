@@ -16,6 +16,34 @@ const String kDefaultStoreTagline = 'Mini POS & CMS';
 const String kDefaultInvoicePrefix = 'INV';
 const String kDefaultReceiptFooter = 'Terima kasih atas kunjungan Anda!';
 const String kDefaultBillPaperWidth = '58mm';
+const String kSettingLastBackupAt = 'last_backup_at';
+const String kSettingBackupReminderSnoozedUntil =
+    'backup_reminder_snoozed_until';
+
+/// Pure rule deciding whether the periodic `.sqlite` backup reminder should
+/// be shown to the Admin (Issue #34).
+bool isBackupReminderDue({
+  required int transactionCount,
+  DateTime? firstTransactionAt,
+  DateTime? lastBackupAt,
+  DateTime? snoozedUntil,
+  DateTime? now,
+}) {
+  if (transactionCount <= 0) return false;
+  final current = now ?? DateTime.now();
+  if (snoozedUntil != null && current.isBefore(snoozedUntil)) {
+    return false;
+  }
+  if (lastBackupAt != null) {
+    return current.difference(lastBackupAt).inDays >= 7;
+  }
+  if (transactionCount >= 20) return true;
+  if (firstTransactionAt != null &&
+      current.difference(firstTransactionAt).inDays >= 7) {
+    return true;
+  }
+  return false;
+}
 
 class PrinterSettings {
   const PrinterSettings({
@@ -392,7 +420,48 @@ class BackupRepository {
     }
 
     await shareBackupFile(backupPath, 'Backup Database ${brand.storeName}');
+    await markBackupCompleted();
     return backupPath;
+  }
+
+  /// Records a completed backup timestamp and clears any active reminder snooze.
+  Future<void> markBackupCompleted([DateTime? timestamp]) async {
+    final when = (timestamp ?? DateTime.now()).toIso8601String();
+    await setSetting(kSettingLastBackupAt, when);
+    await setSetting(kSettingBackupReminderSnoozedUntil, '');
+  }
+
+  /// Snoozes the periodic backup reminder for [duration] (default 3 days).
+  Future<void> snoozeBackupReminder({
+    Duration duration = const Duration(days: 3),
+    DateTime? now,
+  }) async {
+    final until = (now ?? DateTime.now()).add(duration).toIso8601String();
+    await setSetting(kSettingBackupReminderSnoozedUntil, until);
+  }
+
+  /// Watches whether the Admin should be reminded to back up the `.sqlite` DB.
+  Stream<bool> watchBackupReminderDue() {
+    return _db.select(_db.appSettings).watch().asyncMap((rows) async {
+      final map = {for (final r in rows) r.key: r.value};
+      final lastBackupAt = DateTime.tryParse(map[kSettingLastBackupAt] ?? '');
+      final snoozedUntil = DateTime.tryParse(
+        map[kSettingBackupReminderSnoozedUntil] ?? '',
+      );
+      final txs = await _db.select(_db.transactions).get();
+      DateTime? firstTxAt;
+      for (final tx in txs) {
+        if (firstTxAt == null || tx.createdAt.isBefore(firstTxAt)) {
+          firstTxAt = tx.createdAt;
+        }
+      }
+      return isBackupReminderDue(
+        transactionCount: txs.length,
+        firstTransactionAt: firstTxAt,
+        lastBackupAt: lastBackupAt,
+        snoozedUntil: snoozedUntil,
+      );
+    });
   }
 
   /// Validates and restores a local `.sqlite` backup file, then reopens [AppDatabase].
@@ -546,4 +615,8 @@ final displayModeProvider = StreamProvider<DisplayModeOverride>((ref) {
 
 final printerSettingsProvider = StreamProvider<PrinterSettings>((ref) {
   return ref.watch(backupRepositoryProvider).watchPrinterSettings();
+});
+
+final backupReminderDueProvider = StreamProvider<bool>((ref) {
+  return ref.watch(backupRepositoryProvider).watchBackupReminderDue();
 });

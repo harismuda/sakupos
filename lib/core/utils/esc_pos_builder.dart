@@ -326,6 +326,9 @@ Uint8List buildTransactionReceiptBytes({
         ? '${item.itemName} [Paket]'
         : item.itemName;
     b.line(title);
+    if (item.note.trim().isNotEmpty) {
+      b.line('  Catatan: ${item.note.trim()}');
+    }
     b.row(
       '  ${item.qty} x ${formatRupiah(item.unitPrice)}',
       formatRupiah(item.lineTotal),

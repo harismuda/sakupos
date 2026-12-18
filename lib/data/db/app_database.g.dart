@@ -3622,6 +3622,16 @@ class $TransactionItemsTable extends TransactionItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3632,6 +3642,7 @@ class $TransactionItemsTable extends TransactionItems
     unitPrice,
     qty,
     lineTotal,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3707,6 +3718,12 @@ class $TransactionItemsTable extends TransactionItems
     } else if (isInserting) {
       context.missing(_lineTotalMeta);
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -3748,6 +3765,10 @@ class $TransactionItemsTable extends TransactionItems
         DriftSqlType.int,
         data['${effectivePrefix}line_total'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
     );
   }
 
@@ -3766,6 +3787,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
   final int unitPrice;
   final int qty;
   final int lineTotal;
+  final String note;
   const TransactionItem({
     required this.id,
     required this.transactionId,
@@ -3775,6 +3797,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
     required this.unitPrice,
     required this.qty,
     required this.lineTotal,
+    required this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3787,6 +3810,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
     map['unit_price'] = Variable<int>(unitPrice);
     map['qty'] = Variable<int>(qty);
     map['line_total'] = Variable<int>(lineTotal);
+    map['note'] = Variable<String>(note);
     return map;
   }
 
@@ -3800,6 +3824,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
       unitPrice: Value(unitPrice),
       qty: Value(qty),
       lineTotal: Value(lineTotal),
+      note: Value(note),
     );
   }
 
@@ -3817,6 +3842,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
       unitPrice: serializer.fromJson<int>(json['unitPrice']),
       qty: serializer.fromJson<int>(json['qty']),
       lineTotal: serializer.fromJson<int>(json['lineTotal']),
+      note: serializer.fromJson<String>(json['note']),
     );
   }
   @override
@@ -3831,6 +3857,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
       'unitPrice': serializer.toJson<int>(unitPrice),
       'qty': serializer.toJson<int>(qty),
       'lineTotal': serializer.toJson<int>(lineTotal),
+      'note': serializer.toJson<String>(note),
     };
   }
 
@@ -3843,6 +3870,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
     int? unitPrice,
     int? qty,
     int? lineTotal,
+    String? note,
   }) => TransactionItem(
     id: id ?? this.id,
     transactionId: transactionId ?? this.transactionId,
@@ -3852,6 +3880,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
     unitPrice: unitPrice ?? this.unitPrice,
     qty: qty ?? this.qty,
     lineTotal: lineTotal ?? this.lineTotal,
+    note: note ?? this.note,
   );
   TransactionItem copyWithCompanion(TransactionItemsCompanion data) {
     return TransactionItem(
@@ -3865,6 +3894,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       qty: data.qty.present ? data.qty.value : this.qty,
       lineTotal: data.lineTotal.present ? data.lineTotal.value : this.lineTotal,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -3878,7 +3908,8 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
           ..write('itemName: $itemName, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('qty: $qty, ')
-          ..write('lineTotal: $lineTotal')
+          ..write('lineTotal: $lineTotal, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -3893,6 +3924,7 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
     unitPrice,
     qty,
     lineTotal,
+    note,
   );
   @override
   bool operator ==(Object other) =>
@@ -3905,7 +3937,8 @@ class TransactionItem extends DataClass implements Insertable<TransactionItem> {
           other.itemName == this.itemName &&
           other.unitPrice == this.unitPrice &&
           other.qty == this.qty &&
-          other.lineTotal == this.lineTotal);
+          other.lineTotal == this.lineTotal &&
+          other.note == this.note);
 }
 
 class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
@@ -3917,6 +3950,7 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
   final Value<int> unitPrice;
   final Value<int> qty;
   final Value<int> lineTotal;
+  final Value<String> note;
   const TransactionItemsCompanion({
     this.id = const Value.absent(),
     this.transactionId = const Value.absent(),
@@ -3926,6 +3960,7 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
     this.unitPrice = const Value.absent(),
     this.qty = const Value.absent(),
     this.lineTotal = const Value.absent(),
+    this.note = const Value.absent(),
   });
   TransactionItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -3936,6 +3971,7 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
     required int unitPrice,
     required int qty,
     required int lineTotal,
+    this.note = const Value.absent(),
   }) : transactionId = Value(transactionId),
        itemType = Value(itemType),
        refId = Value(refId),
@@ -3952,6 +3988,7 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
     Expression<int>? unitPrice,
     Expression<int>? qty,
     Expression<int>? lineTotal,
+    Expression<String>? note,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3962,6 +3999,7 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
       if (unitPrice != null) 'unit_price': unitPrice,
       if (qty != null) 'qty': qty,
       if (lineTotal != null) 'line_total': lineTotal,
+      if (note != null) 'note': note,
     });
   }
 
@@ -3974,6 +4012,7 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
     Value<int>? unitPrice,
     Value<int>? qty,
     Value<int>? lineTotal,
+    Value<String>? note,
   }) {
     return TransactionItemsCompanion(
       id: id ?? this.id,
@@ -3984,6 +4023,7 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
       unitPrice: unitPrice ?? this.unitPrice,
       qty: qty ?? this.qty,
       lineTotal: lineTotal ?? this.lineTotal,
+      note: note ?? this.note,
     );
   }
 
@@ -4014,6 +4054,9 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
     if (lineTotal.present) {
       map['line_total'] = Variable<int>(lineTotal.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     return map;
   }
 
@@ -4027,7 +4070,8 @@ class TransactionItemsCompanion extends UpdateCompanion<TransactionItem> {
           ..write('itemName: $itemName, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('qty: $qty, ')
-          ..write('lineTotal: $lineTotal')
+          ..write('lineTotal: $lineTotal, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -7004,6 +7048,16 @@ class $SavedOrderItemsTable extends SavedOrderItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7013,6 +7067,7 @@ class $SavedOrderItemsTable extends SavedOrderItems
     itemName,
     unitPrice,
     qty,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7080,6 +7135,12 @@ class $SavedOrderItemsTable extends SavedOrderItems
     } else if (isInserting) {
       context.missing(_qtyMeta);
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -7117,6 +7178,10 @@ class $SavedOrderItemsTable extends SavedOrderItems
         DriftSqlType.int,
         data['${effectivePrefix}qty'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
     );
   }
 
@@ -7134,6 +7199,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
   final String itemName;
   final int unitPrice;
   final int qty;
+  final String note;
   const SavedOrderItem({
     required this.id,
     required this.savedOrderId,
@@ -7142,6 +7208,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
     required this.itemName,
     required this.unitPrice,
     required this.qty,
+    required this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7153,6 +7220,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
     map['item_name'] = Variable<String>(itemName);
     map['unit_price'] = Variable<int>(unitPrice);
     map['qty'] = Variable<int>(qty);
+    map['note'] = Variable<String>(note);
     return map;
   }
 
@@ -7165,6 +7233,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
       itemName: Value(itemName),
       unitPrice: Value(unitPrice),
       qty: Value(qty),
+      note: Value(note),
     );
   }
 
@@ -7181,6 +7250,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
       itemName: serializer.fromJson<String>(json['itemName']),
       unitPrice: serializer.fromJson<int>(json['unitPrice']),
       qty: serializer.fromJson<int>(json['qty']),
+      note: serializer.fromJson<String>(json['note']),
     );
   }
   @override
@@ -7194,6 +7264,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
       'itemName': serializer.toJson<String>(itemName),
       'unitPrice': serializer.toJson<int>(unitPrice),
       'qty': serializer.toJson<int>(qty),
+      'note': serializer.toJson<String>(note),
     };
   }
 
@@ -7205,6 +7276,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
     String? itemName,
     int? unitPrice,
     int? qty,
+    String? note,
   }) => SavedOrderItem(
     id: id ?? this.id,
     savedOrderId: savedOrderId ?? this.savedOrderId,
@@ -7213,6 +7285,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
     itemName: itemName ?? this.itemName,
     unitPrice: unitPrice ?? this.unitPrice,
     qty: qty ?? this.qty,
+    note: note ?? this.note,
   );
   SavedOrderItem copyWithCompanion(SavedOrderItemsCompanion data) {
     return SavedOrderItem(
@@ -7225,6 +7298,7 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
       itemName: data.itemName.present ? data.itemName.value : this.itemName,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       qty: data.qty.present ? data.qty.value : this.qty,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -7237,14 +7311,23 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
           ..write('refId: $refId, ')
           ..write('itemName: $itemName, ')
           ..write('unitPrice: $unitPrice, ')
-          ..write('qty: $qty')
+          ..write('qty: $qty, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, savedOrderId, itemType, refId, itemName, unitPrice, qty);
+  int get hashCode => Object.hash(
+    id,
+    savedOrderId,
+    itemType,
+    refId,
+    itemName,
+    unitPrice,
+    qty,
+    note,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7255,7 +7338,8 @@ class SavedOrderItem extends DataClass implements Insertable<SavedOrderItem> {
           other.refId == this.refId &&
           other.itemName == this.itemName &&
           other.unitPrice == this.unitPrice &&
-          other.qty == this.qty);
+          other.qty == this.qty &&
+          other.note == this.note);
 }
 
 class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
@@ -7266,6 +7350,7 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
   final Value<String> itemName;
   final Value<int> unitPrice;
   final Value<int> qty;
+  final Value<String> note;
   const SavedOrderItemsCompanion({
     this.id = const Value.absent(),
     this.savedOrderId = const Value.absent(),
@@ -7274,6 +7359,7 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
     this.itemName = const Value.absent(),
     this.unitPrice = const Value.absent(),
     this.qty = const Value.absent(),
+    this.note = const Value.absent(),
   });
   SavedOrderItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -7283,6 +7369,7 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
     required String itemName,
     required int unitPrice,
     required int qty,
+    this.note = const Value.absent(),
   }) : savedOrderId = Value(savedOrderId),
        itemType = Value(itemType),
        refId = Value(refId),
@@ -7297,6 +7384,7 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
     Expression<String>? itemName,
     Expression<int>? unitPrice,
     Expression<int>? qty,
+    Expression<String>? note,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -7306,6 +7394,7 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
       if (itemName != null) 'item_name': itemName,
       if (unitPrice != null) 'unit_price': unitPrice,
       if (qty != null) 'qty': qty,
+      if (note != null) 'note': note,
     });
   }
 
@@ -7317,6 +7406,7 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
     Value<String>? itemName,
     Value<int>? unitPrice,
     Value<int>? qty,
+    Value<String>? note,
   }) {
     return SavedOrderItemsCompanion(
       id: id ?? this.id,
@@ -7326,6 +7416,7 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
       itemName: itemName ?? this.itemName,
       unitPrice: unitPrice ?? this.unitPrice,
       qty: qty ?? this.qty,
+      note: note ?? this.note,
     );
   }
 
@@ -7353,6 +7444,9 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
     if (qty.present) {
       map['qty'] = Variable<int>(qty.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     return map;
   }
 
@@ -7365,7 +7459,8 @@ class SavedOrderItemsCompanion extends UpdateCompanion<SavedOrderItem> {
           ..write('refId: $refId, ')
           ..write('itemName: $itemName, ')
           ..write('unitPrice: $unitPrice, ')
-          ..write('qty: $qty')
+          ..write('qty: $qty, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -10436,6 +10531,7 @@ typedef $$TransactionItemsTableCreateCompanionBuilder =
       required int unitPrice,
       required int qty,
       required int lineTotal,
+      Value<String> note,
     });
 typedef $$TransactionItemsTableUpdateCompanionBuilder =
     TransactionItemsCompanion Function({
@@ -10447,6 +10543,7 @@ typedef $$TransactionItemsTableUpdateCompanionBuilder =
       Value<int> unitPrice,
       Value<int> qty,
       Value<int> lineTotal,
+      Value<String> note,
     });
 
 final class $$TransactionItemsTableReferences
@@ -10521,6 +10618,11 @@ class $$TransactionItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$TransactionsTableFilterComposer get transactionId {
     final $$TransactionsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -10589,6 +10691,11 @@ class $$TransactionItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TransactionsTableOrderingComposer get transactionId {
     final $$TransactionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10642,6 +10749,9 @@ class $$TransactionItemsTableAnnotationComposer
 
   GeneratedColumn<int> get lineTotal =>
       $composableBuilder(column: $table.lineTotal, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $$TransactionsTableAnnotationComposer get transactionId {
     final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
@@ -10705,6 +10815,7 @@ class $$TransactionItemsTableTableManager
                 Value<int> unitPrice = const Value.absent(),
                 Value<int> qty = const Value.absent(),
                 Value<int> lineTotal = const Value.absent(),
+                Value<String> note = const Value.absent(),
               }) => TransactionItemsCompanion(
                 id: id,
                 transactionId: transactionId,
@@ -10714,6 +10825,7 @@ class $$TransactionItemsTableTableManager
                 unitPrice: unitPrice,
                 qty: qty,
                 lineTotal: lineTotal,
+                note: note,
               ),
           createCompanionCallback:
               ({
@@ -10725,6 +10837,7 @@ class $$TransactionItemsTableTableManager
                 required int unitPrice,
                 required int qty,
                 required int lineTotal,
+                Value<String> note = const Value.absent(),
               }) => TransactionItemsCompanion.insert(
                 id: id,
                 transactionId: transactionId,
@@ -10734,6 +10847,7 @@ class $$TransactionItemsTableTableManager
                 unitPrice: unitPrice,
                 qty: qty,
                 lineTotal: lineTotal,
+                note: note,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -12866,6 +12980,7 @@ typedef $$SavedOrderItemsTableCreateCompanionBuilder =
       required String itemName,
       required int unitPrice,
       required int qty,
+      Value<String> note,
     });
 typedef $$SavedOrderItemsTableUpdateCompanionBuilder =
     SavedOrderItemsCompanion Function({
@@ -12876,6 +12991,7 @@ typedef $$SavedOrderItemsTableUpdateCompanionBuilder =
       Value<String> itemName,
       Value<int> unitPrice,
       Value<int> qty,
+      Value<String> note,
     });
 
 final class $$SavedOrderItemsTableReferences
@@ -12945,6 +13061,11 @@ class $$SavedOrderItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$SavedOrdersTableFilterComposer get savedOrderId {
     final $$SavedOrdersTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -13008,6 +13129,11 @@ class $$SavedOrderItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SavedOrdersTableOrderingComposer get savedOrderId {
     final $$SavedOrdersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13058,6 +13184,9 @@ class $$SavedOrderItemsTableAnnotationComposer
 
   GeneratedColumn<int> get qty =>
       $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $$SavedOrdersTableAnnotationComposer get savedOrderId {
     final $$SavedOrdersTableAnnotationComposer composer = $composerBuilder(
@@ -13120,6 +13249,7 @@ class $$SavedOrderItemsTableTableManager
                 Value<String> itemName = const Value.absent(),
                 Value<int> unitPrice = const Value.absent(),
                 Value<int> qty = const Value.absent(),
+                Value<String> note = const Value.absent(),
               }) => SavedOrderItemsCompanion(
                 id: id,
                 savedOrderId: savedOrderId,
@@ -13128,6 +13258,7 @@ class $$SavedOrderItemsTableTableManager
                 itemName: itemName,
                 unitPrice: unitPrice,
                 qty: qty,
+                note: note,
               ),
           createCompanionCallback:
               ({
@@ -13138,6 +13269,7 @@ class $$SavedOrderItemsTableTableManager
                 required String itemName,
                 required int unitPrice,
                 required int qty,
+                Value<String> note = const Value.absent(),
               }) => SavedOrderItemsCompanion.insert(
                 id: id,
                 savedOrderId: savedOrderId,
@@ -13146,6 +13278,7 @@ class $$SavedOrderItemsTableTableManager
                 itemName: itemName,
                 unitPrice: unitPrice,
                 qty: qty,
+                note: note,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -31,6 +31,7 @@ class CartItem {
     required this.priceOnline,
     required this.qty,
     required this.components,
+    this.note = '',
   });
 
   final String itemType;
@@ -40,6 +41,7 @@ class CartItem {
   final int priceOnline;
   final int qty;
   final List<CartComponentUsage> components;
+  final String note;
 
   String get key => '$itemType:$refId';
 
@@ -54,6 +56,7 @@ class CartItem {
     int? priceOnline,
     int? qty,
     List<CartComponentUsage>? components,
+    String? note,
   }) {
     return CartItem(
       itemType: itemType,
@@ -63,6 +66,7 @@ class CartItem {
       priceOnline: priceOnline ?? this.priceOnline,
       qty: qty ?? this.qty,
       components: components ?? this.components,
+      note: note ?? this.note,
     );
   }
 }
@@ -381,6 +385,15 @@ class PosController extends Notifier<PosState> {
     );
   }
 
+  void updateItemNote(String key, String note) {
+    final idx = state.items.indexWhere((e) => e.key == key);
+    if (idx < 0) return;
+    final clean = note.trim();
+    final updated = [...state.items];
+    updated[idx] = updated[idx].copyWith(note: clean);
+    state = state.copyWith(items: updated);
+  }
+
   void clearCart() {
     state = state.copyWith(
       items: const [],
@@ -448,6 +461,7 @@ class PosController extends Notifier<PosState> {
               itemName: i.name,
               unitPrice: i.unitPrice(state.orderType),
               qty: i.qty,
+              note: i.note,
             ),
           )
           .toList();
@@ -494,6 +508,7 @@ class PosController extends Notifier<PosState> {
             itemName: i.name,
             unitPrice: i.unitPrice(state.orderType),
             qty: i.qty,
+            note: i.note,
           ),
         )
         .toList();
@@ -540,6 +555,7 @@ class PosController extends Notifier<PosState> {
             priceDineIn: b?.bundle.priceDineIn ?? line.unitPrice,
             priceOnline: b?.bundle.priceOnline ?? line.unitPrice,
             qty: line.qty,
+            note: line.note,
             components: b != null
                 ? b.components
                     .map(
@@ -563,6 +579,7 @@ class PosController extends Notifier<PosState> {
             priceDineIn: p?.priceDineIn ?? line.unitPrice,
             priceOnline: p?.priceOnline ?? line.unitPrice,
             qty: line.qty,
+            note: line.note,
             components: [
               CartComponentUsage(
                 productId: line.refId,

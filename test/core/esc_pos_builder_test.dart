@@ -38,6 +38,7 @@ void main() {
         unitPrice: 20000,
         qty: 2,
         lineTotal: 40000,
+        note: '',
       ),
       const TransactionItem(
         id: 2,
@@ -48,6 +49,7 @@ void main() {
         unitPrice: 5000,
         qty: 1,
         lineTotal: 5000,
+        note: '',
       ),
     ];
 

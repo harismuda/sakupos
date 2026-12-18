@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -74,6 +74,10 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(diningTables);
             await m.addColumn(savedOrders, savedOrders.tableId);
             await seedDefaultDiningTables(this);
+          }
+          if (from < 7) {
+            await m.addColumn(transactionItems, transactionItems.note);
+            await m.addColumn(savedOrderItems, savedOrderItems.note);
           }
         },
         beforeOpen: (details) async {

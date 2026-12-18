@@ -13,9 +13,11 @@ import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/order_type_toggle.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/touch_button.dart';
+import '../../data/repositories/backup_repository.dart';
 import '../../data/repositories/saved_order_repository.dart';
 import '../../data/repositories/shift_repository.dart';
 import '../../data/repositories/table_repository.dart';
+import '../auth/auth_controller.dart';
 import 'pos_controller.dart';
 import 'widgets/pos_top_bar.dart';
 import 'widgets/shift_modals.dart';
@@ -121,6 +123,9 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
         ref.watch(savedOrdersProvider).value ?? const <SavedOrderWithItems>[];
     final shiftAsync = ref.watch(activeShiftProvider);
     final needsOpening = shiftAsync.hasValue && shiftAsync.value == null;
+    final isAdmin = ref.watch(authControllerProvider).session?.isAdmin ?? false;
+    final showBackupReminder =
+        isAdmin && (ref.watch(backupReminderDueProvider).value ?? false);
     final isCompact = isCompactMobileContext(context);
 
     final emptyCount = allTables.where((t) => !t.isOccupied).length;
@@ -200,6 +205,73 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                       vertical: 4,
                     ),
                     onPressed: () => showOpenShiftModal(context),
+                  ),
+                ],
+              ),
+            ),
+          if (showBackupReminder)
+            Container(
+              key: const Key('backup_reminder_banner'),
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 12 : 20,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.infoSoft,
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppColors.info.withValues(alpha: 0.28),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const FaIcon(
+                    FontAwesomeIcons.database,
+                    size: 13,
+                    color: AppColors.info,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isCompact
+                          ? 'Belum backup data .sqlite.'
+                          : 'Sudah lama belum backup data. Simpan file .sqlite agar data usaha tetap aman.',
+                      style: AppTextStyles.captionMedium.copyWith(
+                        color: AppColors.info,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  TextButton(
+                    onPressed: () => ref
+                        .read(backupRepositoryProvider)
+                        .snoozeBackupReminder(),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Nanti',
+                      style: AppTextStyles.captionMedium.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  TouchButton(
+                    label: isCompact ? 'Backup' : 'Backup Sekarang',
+                    variant: TouchButtonVariant.info,
+                    minHeight: 32,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    onPressed: () => context.go('/cms/settings'),
                   ),
                 ],
               ),
