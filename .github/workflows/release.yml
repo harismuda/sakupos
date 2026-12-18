@@ -272,31 +272,53 @@ jobs:
           ls -lh "release-assets/${APK_NAME}" "release-assets/${WIN_NAME}"
           mkdir -p release-assets/primary release-assets/legacy
 
-          COMMITS=$(git log -n 8 --pretty=format:"- %s (%h)" --no-merges)
-
-          {
-            echo "## SakuPOS - Mini POS & CMS ${REL_TAG}"
-            echo ""
-            echo "### Perubahan terbaru:"
-            echo "${COMMITS}"
-            echo ""
-            echo "### Cara Update / Instal:"
-            echo "- **Tablet/HP Android:** Unduh \`${APK_NAME}\` lalu instal langsung (data SQLite lokal tetap aman)."
-            echo "- **Windows Desktop (x64 Portable):** Unduh \`${WIN_NAME}\`, ekstrak folder-nya, lalu jalankan \`SakuPOS.exe\` (database & aset tersimpan portable di folder \`data\\\` di sebelah \`.exe\`)."
-          } > release_notes.md
-
+          COMMITS=$(git log -n 8 --pretty=format:"- %s" --no-merges)
           PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           export APK_NAME WIN_NAME COMMITS PUBLISHED_AT
 
           python3 - <<'EOF'
-          import json, os
+          import json, os, re
 
           ver = os.environ["REL_VERSION"]
           tag = os.environ["REL_TAG"]
           apk = os.environ["APK_NAME"]
           win = os.environ["WIN_NAME"]
-          commits = os.environ["COMMITS"]
+          raw_commits = os.environ["COMMITS"]
           published_at = os.environ["PUBLISHED_AT"]
+
+          def extract_changelog_section(version):
+              if not os.path.exists("CHANGELOG.md"):
+                  return ""
+              with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+                  content = f.read()
+              pattern = rf"^##\s+\[?v?{re.escape(version)}\]?[^\n]*\n(.*?)(?=^##\s+|\Z)"
+              match = re.search(pattern, content, flags=re.MULTILINE | re.DOTALL)
+              return match.group(1).strip() if match else ""
+
+          def clean_commit_fallback(raw):
+              cleaned = []
+              for line in raw.splitlines():
+                  text = line.strip()
+                  if not text:
+                      continue
+                  if re.search(r"chore\((deps|github)\):", text, flags=re.IGNORECASE):
+                      continue
+                  text = re.sub(r"^-\s*(feat|fix|style|refactor|perf|docs|chore)(\([^)]*\))?:\s*", "- ", text, flags=re.IGNORECASE)
+                  cleaned.append(text)
+              return "\n".join(cleaned) if cleaned else "- Perbaikan stabilitas dan peningkatan performa."
+
+          changelog_notes = extract_changelog_section(ver) or clean_commit_fallback(raw_commits)
+
+          release_md = (
+              f"## SakuPOS - Mini POS & CMS {tag}\n\n"
+              f"### Yang Baru di {tag}:\n"
+              f"{changelog_notes}\n\n"
+              f"### Cara Update / Instal:\n"
+              f"- **Tablet/HP Android:** Unduh `{apk}` lalu instal langsung (data SQLite lokal tetap aman).\n"
+              f"- **Windows Desktop (x64 Portable):** Unduh `{win}`, ekstrak folder-nya, lalu jalankan `SakuPOS.exe` (database & aset tersimpan portable di folder `data\\` di sebelah `.exe`).\n"
+          )
+          with open("release_notes.md", "w", encoding="utf-8") as f:
+              f.write(release_md)
 
           def write_manifest(repo, path):
               manifest = {
@@ -307,7 +329,7 @@ jobs:
                   "windows_name": win,
                   "windows_url": f"https://github.com/{repo}/releases/download/{tag}/{win}",
                   "release_url": f"https://github.com/{repo}/releases/tag/{tag}",
-                  "notes": commits,
+                  "notes": changelog_notes,
                   "published_at": published_at,
               }
               with open(path, "w", encoding="utf-8") as f:
