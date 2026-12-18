@@ -632,6 +632,57 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     loading: _busyRestore,
                     onPressed: _restoreDatabase,
                   ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 14 : 18,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: AppColors.infoSoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: const FaIcon(
+                            FontAwesomeIcons.bell,
+                            size: 15,
+                            color: AppColors.info,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Pengingat Backup Berkala',
+                                style: AppTextStyles.bodySemiBold,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Tampilkan pengingat backup .sqlite setiap 7 hari atau 20 transaksi.',
+                                style: AppTextStyles.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Switch.adaptive(
+                          key: const Key('backup_reminder_toggle'),
+                          value: ref.watch(backupReminderEnabledProvider).value ??
+                              true,
+                          activeTrackColor: AppColors.brandPrimary,
+                          onChanged: (enabled) => ref
+                              .read(backupRepositoryProvider)
+                              .setBackupReminderEnabled(enabled),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
 

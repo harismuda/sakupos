@@ -19,6 +19,7 @@ const String kDefaultBillPaperWidth = '58mm';
 const String kSettingLastBackupAt = 'last_backup_at';
 const String kSettingBackupReminderSnoozedUntil =
     'backup_reminder_snoozed_until';
+const String kSettingBackupReminderEnabled = 'backup_reminder_enabled';
 
 /// Pure rule deciding whether the periodic `.sqlite` backup reminder should
 /// be shown to the Admin (Issue #34).
@@ -440,10 +441,33 @@ class BackupRepository {
     await setSetting(kSettingBackupReminderSnoozedUntil, until);
   }
 
+  /// Enables or disables the periodic `.sqlite` backup reminder banner.
+  Future<void> setBackupReminderEnabled(bool enabled) async {
+    await setSetting(kSettingBackupReminderEnabled, enabled ? 'true' : 'false');
+  }
+
+  /// Watches whether the periodic backup reminder toggle is enabled (default true).
+  Stream<bool> watchBackupReminderEnabled() {
+    return _db.select(_db.appSettings).watch().map((rows) {
+      for (final r in rows) {
+        if (r.key == kSettingBackupReminderEnabled) {
+          return r.value.trim().toLowerCase() != 'false';
+        }
+      }
+      return true;
+    });
+  }
+
   /// Watches whether the Admin should be reminded to back up the `.sqlite` DB.
   Stream<bool> watchBackupReminderDue() {
     return _db.select(_db.appSettings).watch().asyncMap((rows) async {
       final map = {for (final r in rows) r.key: r.value};
+      if ((map[kSettingBackupReminderEnabled] ?? 'true')
+              .trim()
+              .toLowerCase() ==
+          'false') {
+        return false;
+      }
       final lastBackupAt = DateTime.tryParse(map[kSettingLastBackupAt] ?? '');
       final snoozedUntil = DateTime.tryParse(
         map[kSettingBackupReminderSnoozedUntil] ?? '',
@@ -619,4 +643,8 @@ final printerSettingsProvider = StreamProvider<PrinterSettings>((ref) {
 
 final backupReminderDueProvider = StreamProvider<bool>((ref) {
   return ref.watch(backupRepositoryProvider).watchBackupReminderDue();
+});
+
+final backupReminderEnabledProvider = StreamProvider<bool>((ref) {
+  return ref.watch(backupRepositoryProvider).watchBackupReminderEnabled();
 });
