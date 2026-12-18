@@ -18,23 +18,13 @@ Aplikasi kasir (**Point of Sale**) & manajemen toko (**CMS**) yang dirancang **1
 
 ## Fitur Utama
 
-- **100% Offline-First (SQLite Lokal):** Semua data menu, stok, shift kasir, transaksi, pengeluaran, dan laporan tersimpan aman di perangkat (**HP Android Portrait**, **Tablet Android Landscape**, **Windows Desktop**, & **Web**).
-- **Adaptif HP & Tablet + Mode Tampilan Manual:** Otomatis menyesuaikan tampilan **HP Portrait** (katalog 2 kolom + bottom cart sheet) dan **Tablet Landscape** (split-view kasir), dilengkapi pengaturan **Mode Tampilan** (`Otomatis` / `HP (Portrait)` / `Tablet (Landscape)`) di Pengaturan serta tombol pindah cepat di layar orientasi.
-- **Wizard Onboarding 30 Detik:** Setup awal nama toko, PIN Admin 6 digit kustom, serta pilihan mulai dengan **Data Contoh UMKM** (bisa dihapus 1-klik kapan saja) atau katalog kosong.
-- **Opening & Blind Closing Shift Kasir:** Wajib buka shift dengan modal awal laci kasir sebelum transaksi, tutup shift secara *blind closing*, rekap otomatis **Z-Report** lengkap dengan perhitungan selisih kas (*pas/lebih/kurang*), dan riwayat shift tercatat di CMS.
-- **Pembayaran Cash & QRIS Offline:** Numpad layar sentuh + dukungan keyboard fisik desktop, pecahan cepat (`Uang Pas`, `Rp 10.000`, `Rp 20.000`, `Rp 50.000`, `Rp 100.000`), hitung kembalian otomatis, dan tampilan gambar QRIS merchant offline.
-- **Cetak Struk Thermal ESC/POS (58mm/80mm) & Preview Bill PNG:** Cetak struk langsung **100% offline** ke printer thermal Bluetooth di **Android** maupun printer USB/Bluetooth/LAN di **Windows Desktop** (lengkap dengan **Test Print**, **Auto-Print setelah Bayar**, dan cetak ulang dari Riwayat), atau gunakan **Offline Preview Bill & Export PNG** (berlogo toko + watermark SakuPOS) jika tanpa printer.
-- **Manajemen Stok Atomik & Bundling:** Pemotongan stok produk satuan maupun komponen paket bundling secara atomik (*ACID transaction*) serta dukungan **Void Bill** (otorisasi PIN Admin + opsi kembalikan stok otomatis).
-- **Multi-Brand / White-Label & Template Struk:** Ubah logo, nama toko/aplikasi, tagline, prefix nomor nota, kustomisasi **Template Struk dengan Live Preview**, hingga pembuatan **Shortcut Beranda Android** memakai logo & nama usaha sendiri langsung dari menu Pengaturan.
-- **Keamanan PIN Persisten & Lapor Masalah In-App:** Proteksi *lockout* 5x salah PIN secara persisten untuk Login & Void Admin, sanitasi formula pada ekspor CSV, serta form **Laporkan Bug / Usul Fitur** langsung dari dalam aplikasi.
-- **CMS Lengkap (Khusus Admin):**
-  - Kategori & Menu (harga Dine In & Online, stok, hapus produk aman)
-  - Paket Bundling (hapus paket aman)
-  - Diskon (persen / nominal + izin akses Staff)
-  - Catatan Pengeluaran Harian
-  - Laporan Keuangan (omzet, pengeluaran, laba bersih, breakdown Cash/QRIS & Dine In/Online, **Riwayat Shift Kasir**, export CSV)
-  - Manajemen **User & PIN** 6 digit (Admin & Staff)
-  - **Pengaturan** modular (Identitas & Logo Brand, Template Struk, **Printer Thermal ESC/POS**, **Mode Tampilan HP/Tablet**, Gambar QRIS, Backup/Restore `.sqlite`, Cek Update, Lapor Bug/Usul Fitur)
+- **100% Offline-First (SQLite Lokal):** Semua data menu, meja, stok, shift kasir, transaksi, pengeluaran, dan laporan tersimpan aman di perangkat (**Android HP & Tablet**, **Windows Desktop**, & **Web**) tanpa internet maupun biaya langganan.
+- **Kasir Lengkap untuk UMKM F&B:** Manajemen Meja (*Dine In*), *Take Away*, *Order Online*, *Open Bill* (simpan & lanjutkan pesanan), catatan per item, dual pricing, bundling, diskon, pembayaran Cash & QRIS, serta *Void Bill*.
+- **Shift Kasir & Laporan Keuangan:** Wajib buka shift sebelum transaksi, tutup shift (*blind closing*) dengan **Z-Report** & rekap setoran laci kasir, laporan laba/rugi harian, catatan pengeluaran, dan ekspor CSV.
+- **Cetak Struk Thermal ESC/POS (58mm/80mm) & Preview Bill PNG:** Cetak struk & Z-Report langsung secara offline via Bluetooth (Android) atau USB/Bluetooth/LAN (Windows), lengkap dengan kustomisasi template struk & logo toko.
+- **Adaptif, Aman & Multi-Brand:** Tampilan adaptif HP Portrait & Tablet Landscape, Wizard Onboarding 30 detik, proteksi PIN 6 digit (Admin & Staff), backup/restore `.sqlite` + pengingat berkala, serta kustomisasi brand sendiri.
+
+> **Riwayat Fitur & Pembaruan Terbaru:** Lihat daftar lengkap perubahan tiap versi di **[CHANGELOG.md](CHANGELOG.md)** atau halaman **[GitHub Releases](https://github.com/harismuda/sakupos/releases)**.
 
 ## Akses Awal (Install Baru)
 
@@ -62,7 +52,7 @@ Rilis resmi **Android APK** & **Windows Desktop (.zip)** tersedia di:
 
 ## Menjalankan Secara Lokal
 
-Prasyarat: **Flutter 3.47.1** (Dart 3.13.1).
+Prasyarat: **Flutter SDK (stable)**.
 
 ```bash
 # 1. Install dependencies
@@ -81,7 +71,7 @@ flutter test
 
 ## Tech Stack
 
-- **Framework:** Flutter (`3.47.1`) & Dart (`3.13.1`)
+- **Framework:** Flutter & Dart
 - **Database Lokal:** Drift (`drift` + `drift_flutter`) SQLite
 - **State Management:** Riverpod (`flutter_riverpod`)
 - **Routing:** GoRouter (`go_router`)
