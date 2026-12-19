@@ -604,7 +604,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                '${entry.table.area} · ${entry.table.capacity} kursi',
+                '${entry.table.area} · ${entry.table.capacity} ${AppStrings.of(context).isEn ? 'seats' : 'kursi'}',
                 style: AppTextStyles.caption,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -620,13 +620,17 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StatusPill(
-                label: occupied ? 'Terisi · Open Bill' : 'Kosong',
+                label: occupied
+                    ? (AppStrings.of(context).isEn
+                        ? 'Occupied · Open Bill'
+                        : 'Terisi · Open Bill')
+                    : AppStrings.of(context).available,
                 tone: occupied ? StatusTone.accent : StatusTone.success,
               ),
               Text(
                 occupied && bill != null
-                    ? '${bill.totalQty} item · Total ${formatRupiah(bill.totalAmount)} · Masuk ${formatWaktu(bill.order.createdAt)}'
-                    : 'Tersedia untuk pelanggan baru',
+                    ? '${bill.totalQty} item · Total ${formatRupiah(bill.totalAmount)} · ${AppStrings.of(context).isEn ? 'In' : 'Masuk'} ${formatWaktu(bill.order.createdAt)}'
+                    : AppStrings.of(context).availableForNewGuest,
                 style: occupied
                     ? AppTextStyles.bodySemiBold
                     : AppTextStyles.caption,
@@ -697,7 +701,9 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                   ),
                   const SizedBox(width: 6),
                   StatusPill(
-                    label: occupied ? 'Open Bill' : 'Kosong',
+                    label: occupied
+                        ? 'Open Bill'
+                        : AppStrings.of(context).available,
                     tone: occupied ? StatusTone.accent : StatusTone.success,
                   ),
                 ],
@@ -1025,7 +1031,8 @@ class _UnassignedBillsCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'PESANAN TERSIMPAN: ONLINE & TAKE AWAY (${bills.length})',
+                    AppStrings.of(context)
+                        .savedOnlineTakeAwayHeader(bills.length),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.captionMedium.copyWith(
@@ -1160,7 +1167,7 @@ class _UnassignedBillsCard extends StatelessWidget {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            'Disimpan ${formatWaktu(saved.order.updatedAt)}',
+                                            '${AppStrings.of(context).isEn ? 'Saved' : 'Disimpan'} ${formatWaktu(saved.order.updatedAt)}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTextStyles.caption,
@@ -1199,7 +1206,7 @@ class _UnassignedBillsCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               _TableRowCta(
-                                label: 'Lanjut Bill',
+                                label: AppStrings.of(context).resumeBill,
                                 occupied: true,
                                 showChevron: true,
                                 onPressed: () => onOpenBill(saved),

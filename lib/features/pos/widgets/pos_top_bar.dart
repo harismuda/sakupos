@@ -258,7 +258,7 @@ class PosTopBar extends ConsumerWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'Ganti User',
+                        s.switchUser,
                         style: AppTextStyles.bodyMedium.copyWith(
                           color: AppColors.danger,
                         ),
@@ -383,8 +383,8 @@ class PosTopBar extends ConsumerWidget {
           // Primary operational CTA (Shift status)
           TouchButton(
             label: activeShift == null
-                ? (isWide ? 'Buka Shift' : 'Buka')
-                : (isWide ? 'Tutup Shift' : 'Shift'),
+                ? (isWide ? s.openShift : (s.isEn ? 'Open' : 'Buka'))
+                : (isWide ? s.closeShift : 'Shift'),
             icon: activeShift == null
                 ? FontAwesomeIcons.cashRegister
                 : FontAwesomeIcons.lock,
@@ -455,7 +455,7 @@ class PosTopBar extends ConsumerWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'Ganti User',
+                        s.switchUser,
                         style: AppTextStyles.bodyMedium.copyWith(
                           color: AppColors.danger,
                         ),

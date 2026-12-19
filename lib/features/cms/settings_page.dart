@@ -554,7 +554,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.print,
                     iconBg: AppColors.brandAccentSoft,
                     iconColor: AppColors.brandAccent,
-                    title: 'Printer Thermal (ESC/POS)',
+                    title: AppStrings.of(context).thermalPrinterTitle,
                     subtitle: printer.hasPrinter
                         ? '${printer.printerName} • Auto-print ${printer.autoPrint ? 'aktif' : 'nonaktif'}'
                         : (supportsBluetoothThermalPrinter
@@ -566,7 +566,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ? StatusTone.success
                           : StatusTone.neutral,
                     ),
-                    actionLabel: 'Atur Printer',
+                    actionLabel: AppStrings.of(context).setPrinter,
                     actionIcon: FontAwesomeIcons.print,
                     onPressed: _openPrinterModal,
                   ),
@@ -589,7 +589,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ? StatusTone.neutral
                           : StatusTone.success,
                     ),
-                    actionLabel: 'Atur Tampilan',
+                    actionLabel: AppStrings.of(context).setDisplay,
                     onPressed: () => _openDisplayModeModal(displayMode),
                   ),
                   Builder(
@@ -649,7 +649,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       label: hasQrisFile ? 'Aktif' : 'Default',
                       tone: hasQrisFile ? StatusTone.success : StatusTone.neutral,
                     ),
-                    actionLabel: 'Atur QRIS',
+                    actionLabel: AppStrings.of(context).setQris,
                     actionIcon: FontAwesomeIcons.qrcode,
                     onPressed: _openQrisModal,
                   ),
@@ -742,7 +742,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.arrowsRotate,
                     iconBg: AppColors.infoSoft,
                     iconColor: AppColors.info,
-                    title: 'Pembaruan Aplikasi',
+                    title: AppStrings.of(context).appUpdateTitle,
                     subtitle: updateState.availableUpdate != null
                         ? 'Versi baru v${updateState.availableUpdate!.latestVersion} siap diunduh.'
                         : 'Versi saat ini v${updateState.currentVersion} (opsional saat online).',
@@ -774,7 +774,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     subtitle: errCount > 0
                         ? '$errCount log error lokal siap dilampirkan otomatis.'
                         : 'Kirim laporan kendala langsung dari aplikasi.',
-                    actionLabel: 'Laporkan',
+                    actionLabel: AppStrings.of(context).reportBtn,
                     onPressed: () => showIssueReportModal(
                       context,
                       appVersion: updateState.currentVersion,
