@@ -520,7 +520,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const SizedBox(height: 24),
 
               // Group 1: Identitas & Tampilan Toko
-              _SettingsSectionLabel(title: 'Identitas & Tampilan'),
+              _SettingsSectionLabel(
+                  title: AppStrings.of(context).settingsSectionBrand),
               const SizedBox(height: 8),
               _SettingsGroupCard(
                 children: [
@@ -702,12 +703,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pengingat Backup Berkala',
+                                AppStrings.of(context).backupReminderTitle,
                                 style: AppTextStyles.bodySemiBold,
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Tampilkan pengingat backup .sqlite setiap 7 hari atau 20 transaksi.',
+                                AppStrings.of(context).backupReminderDesc,
                                 style: AppTextStyles.caption,
                               ),
                             ],
@@ -732,7 +733,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const SizedBox(height: 22),
 
               // Group 3: Aplikasi & Bantuan
-              _SettingsSectionLabel(title: 'Aplikasi & Bantuan'),
+              _SettingsSectionLabel(
+                  title: AppStrings.of(context).settingsSectionApp),
               const SizedBox(height: 8),
               _SettingsGroupCard(
                 children: [

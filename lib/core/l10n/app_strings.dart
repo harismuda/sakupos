@@ -167,4 +167,59 @@ class AppStrings {
   String get englishDesc => isEn
       ? 'International English interface'
       : 'Tampilan antarmuka Bahasa Inggris';
+
+  // Settings Page Sections & Tiles
+  String get settingsTitle => isEn ? 'Settings' : 'Pengaturan';
+  String get settingsSectionBrand =>
+      isEn ? 'Brand & Display' : 'Identitas & Tampilan';
+  String get settingsSectionData =>
+      isEn ? 'Transactions & Data' : 'Transaksi & Data';
+  String get settingsSectionApp =>
+      isEn ? 'App & Support' : 'Aplikasi & Bantuan';
+  String get storeBrandTitle =>
+      isEn ? 'Store Identity & Logo' : 'Identitas & Logo Brand';
+  String get setBrand => isEn ? 'Edit Brand' : 'Atur Brand';
+  String get billTemplateTitle =>
+      isEn ? 'Receipt Template & Preview' : 'Template Struk & Preview Bill';
+  String get setTemplate => isEn ? 'Edit Template' : 'Atur Template';
+  String get thermalPrinterTitle =>
+      isEn ? 'Thermal Printer (ESC/POS)' : 'Printer Thermal (ESC/POS)';
+  String get setPrinter => isEn ? 'Set Printer' : 'Atur Printer';
+  String get displayModeTitle =>
+      isEn ? 'Display Mode (Phone / Tablet)' : 'Mode Tampilan (HP / Tablet)';
+  String get setDisplay => isEn ? 'Set Display' : 'Atur Tampilan';
+  String get qrisTitle => isEn ? 'Static Merchant QRIS' : 'QRIS Statis Merchant';
+  String get setQris => isEn ? 'Set QRIS' : 'Atur QRIS';
+  String get backupDbTitle =>
+      isEn ? 'Backup Database (.sqlite)' : 'Backup Database (.sqlite)';
+  String get restoreDbTitle =>
+      isEn ? 'Restore Database (.sqlite)' : 'Restore Database (.sqlite)';
+  String get backupReminderTitle =>
+      isEn ? 'Periodic Backup Reminder' : 'Pengingat Backup Berkala';
+  String get backupReminderDesc => isEn
+      ? 'Show .sqlite backup reminder every 7 days or 20 transactions.'
+      : 'Tampilkan pengingat backup .sqlite setiap 7 hari atau 20 transaksi.';
+  String get appUpdateTitle => isEn ? 'App Updates' : 'Pembaruan Aplikasi';
+  String get checkUpdate => isEn ? 'Check Update' : 'Cek Update';
+  String get reportBugTitle =>
+      isEn ? 'Report Bug / Request Feature' : 'Laporkan Bug / Usul Fitur';
+  String get reportBtn => isEn ? 'Report' : 'Laporkan';
+
+  // Shift & Payment Modals
+  String get openShiftModalTitle =>
+      isEn ? 'Open Cashier Shift (Opening)' : 'Buka Shift Kasir (Opening)';
+  String get openingCashLabel =>
+      isEn ? 'Opening Drawer Cash (Rp)' : 'Modal Awal Laci (Rp)';
+  String get closeShiftModalTitle =>
+      isEn ? 'Close Cashier Shift (Blind Closing)' : 'Tutup Shift Kasir (Blind Closing)';
+  String get actualCashLabel =>
+      isEn ? 'Actual Physical Cash in Drawer (Rp)' : 'Total Uang Fisik di Laci (Rp)';
+  String get confirmCloseShift =>
+      isEn ? 'Confirm & Close Shift' : 'Konfirmasi & Tutup Shift';
+  String get cashPaymentTitle => isEn ? 'Cash Payment' : 'Pembayaran Tunai';
+  String get qrisPaymentTitle => isEn ? 'QRIS Payment' : 'Pembayaran QRIS';
+  String get exactCash => isEn ? 'Exact Cash' : 'Uang Pas';
+  String get changeLabel => isEn ? 'Change' : 'Kembalian';
+  String get confirmPayment =>
+      isEn ? 'Confirm Payment' : 'Konfirmasi Pembayaran';
 }

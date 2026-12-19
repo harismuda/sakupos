@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -172,7 +173,8 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Buka Shift Kasir (Opening)', style: AppTextStyles.h2),
+                        Text(AppStrings.of(context).openShiftModalTitle,
+                            style: AppTextStyles.h2),
                         Text(
                           'Kasir: ${session?.name ?? '-'} • Catat modal awal di laci kas',
                           style: AppTextStyles.caption,
@@ -193,7 +195,8 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
               ),
               const SizedBox(height: 18),
 
-              Text('Modal Awal Laci (Rp)', style: AppTextStyles.captionMedium),
+              Text(AppStrings.of(context).openingCashLabel,
+                  style: AppTextStyles.captionMedium),
               const SizedBox(height: 6),
               TextField(
                 controller: _cashCtrl,
@@ -474,7 +477,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Tutup Shift Kasir (Blind Closing)',
+                                AppStrings.of(context).closeShiftModalTitle,
                                 style: AppTextStyles.h2,
                               ),
                               Text(
@@ -598,7 +601,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                     const SizedBox(height: 16),
 
                     Text(
-                      'Total Uang Fisik di Laci (Rp)',
+                      AppStrings.of(context).actualCashLabel,
                       style: AppTextStyles.captionMedium,
                     ),
                     const SizedBox(height: 6),
@@ -702,7 +705,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                             ),
                             const SizedBox(width: 10),
                             TouchButton(
-                              label: 'Konfirmasi & Tutup Shift',
+                              label: AppStrings.of(context).confirmCloseShift,
                               icon: FontAwesomeIcons.check,
                               variant: TouchButtonVariant.primary,
                               loading: _submitting,
