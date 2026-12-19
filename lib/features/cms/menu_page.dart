@@ -123,7 +123,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
       message: isEn
           ? 'This menu will be permanently deleted from the catalog. Past transaction history remains safe.'
           : 'Menu akan dihapus permanen dari katalog. Riwayat transaksi lama tetap tersimpan aman.',
-      confirmLabel: 'Ya, Hapus Menu',
+      confirmLabel: isEn ? 'Yes, Delete Menu' : 'Ya, Hapus Menu',
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -1043,7 +1043,7 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                 Expanded(
                   flex: 2,
                   child: TouchButton(
-                    label: isEdit ? 'Simpan Perubahan' : (AppStrings.of(context).isEn ? 'Save Menu' : 'Simpan Menu'),
+                    label: isEdit ? (AppStrings.of(context).isEn ? 'Save Changes' : 'Simpan Perubahan') : (AppStrings.of(context).isEn ? 'Save Menu' : 'Simpan Menu'),
                     icon: FontAwesomeIcons.check,
                     variant: TouchButtonVariant.accent,
                     expanded: true,
