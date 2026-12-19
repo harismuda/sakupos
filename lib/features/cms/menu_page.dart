@@ -166,7 +166,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 children: [
                   Text(AppStrings.of(context).cmsMenu, style: AppTextStyles.h1),
                   Text(
-                    'Kelola produk, stok harian, dan tarif Dual Pricing (Dine In & Online)',
+                    AppStrings.of(context).isEn
+                        ? 'Manage products, daily stock, and Dual Pricing (Dine In & Online)'
+                        : 'Kelola produk, stok harian, dan tarif Dual Pricing (Dine In & Online)',
                     style: AppTextStyles.caption,
                   ),
                 ],
@@ -236,7 +238,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Data contoh UMKM sedang aktif. Hapus kapan saja saat siap pakai menu asli.',
+                          AppStrings.of(context).isEn
+                              ? 'Sample UMKM data is active. Remove anytime when ready to use your real menu.'
+                              : 'Data contoh UMKM sedang aktif. Hapus kapan saja saat siap pakai menu asli.',
                           style: AppTextStyles.captionMedium.copyWith(
                             color: AppColors.info,
                           ),
@@ -246,7 +250,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   ),
                   TouchButton(
                     key: const Key('clear_sample_data_btn'),
-                    label: 'Hapus Data Contoh',
+                    label: AppStrings.of(context).isEn
+                        ? 'Clear Sample Data'
+                        : 'Hapus Data Contoh',
                     icon: FontAwesomeIcons.trash,
                     variant: TouchButtonVariant.outline,
                     minHeight: 36,
@@ -267,10 +273,12 @@ class _MenuPageState extends ConsumerState<MenuPage> {
           if (isCompact) ...[
             TextField(
               onChanged: (v) => setState(() => _search = v),
-              decoration: const InputDecoration(
-                hintText: 'Cari nama menu...',
+              decoration: InputDecoration(
+                hintText: AppStrings.of(context).isEn
+                    ? 'Search menu name...'
+                    : 'Cari nama menu...',
                 fillColor: AppColors.surface,
-                prefixIcon: Padding(
+                prefixIcon: const Padding(
                   padding: EdgeInsets.only(left: 12, right: 8),
                   child: FaIcon(
                     FontAwesomeIcons.magnifyingGlass,
@@ -278,7 +286,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                     color: AppColors.textMuted,
                   ),
                 ),
-                prefixIconConstraints: BoxConstraints(
+                prefixIconConstraints: const BoxConstraints(
                   minWidth: 36,
                   minHeight: 36,
                 ),
@@ -291,7 +299,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   _FilterChipButton(
-                    label: 'Semua (${products.length})',
+                    label: '${AppStrings.of(context).allShort} (${products.length})',
                     selected: _selectedCategoryId == null,
                     onTap: () => setState(() => _selectedCategoryId = null),
                   ),
@@ -316,10 +324,12 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   width: 280,
                   child: TextField(
                     onChanged: (v) => setState(() => _search = v),
-                    decoration: const InputDecoration(
-                      hintText: 'Cari nama menu...',
+                    decoration: InputDecoration(
+                      hintText: AppStrings.of(context).isEn
+                          ? 'Search menu name...'
+                          : 'Cari nama menu...',
                       fillColor: AppColors.surface,
-                      prefixIcon: Padding(
+                      prefixIcon: const Padding(
                         padding: EdgeInsets.only(left: 12, right: 8),
                         child: FaIcon(
                           FontAwesomeIcons.magnifyingGlass,
@@ -327,7 +337,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                           color: AppColors.textMuted,
                         ),
                       ),
-                      prefixIconConstraints: BoxConstraints(
+                      prefixIconConstraints: const BoxConstraints(
                         minWidth: 36,
                         minHeight: 36,
                       ),
@@ -335,7 +345,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   ),
                 ),
                 _FilterChipButton(
-                  label: 'Semua (${products.length})',
+                  label: '${AppStrings.of(context).allShort} (${products.length})',
                   selected: _selectedCategoryId == null,
                   onTap: () => setState(() => _selectedCategoryId = null),
                 ),
@@ -497,20 +507,39 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                             ),
                             dataRowMinHeight: 58,
                             dataRowMaxHeight: 68,
-                            columns: const [
-                              DataColumn(label: Text('Menu')),
-                              DataColumn(label: Text('Kategori')),
-                              DataColumn(label: Text('Stok'), numeric: true),
+                            columns: [
+                              const DataColumn(label: Text('Menu')),
                               DataColumn(
-                                label: Text('Harga Dine In'),
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Category'
+                                    : 'Kategori'),
+                              ),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Stock'
+                                    : 'Stok'),
                                 numeric: true,
                               ),
                               DataColumn(
-                                label: Text('Harga Online'),
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Dine In Price'
+                                    : 'Harga Dine In'),
                                 numeric: true,
                               ),
-                              DataColumn(label: Text('Aktif')),
-                              DataColumn(label: Text('Aksi')),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Online Price'
+                                    : 'Harga Online'),
+                                numeric: true,
+                              ),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).active),
+                              ),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Action'
+                                    : 'Aksi'),
+                              ),
                             ],
                             rows: [
                               for (final item in filtered)
