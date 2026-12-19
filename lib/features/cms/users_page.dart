@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/screen_layout.dart';
@@ -71,7 +72,8 @@ class _UsersPageState extends ConsumerState<UsersPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('User & PIN', style: AppTextStyles.h1),
+                  Text(AppStrings.of(context).cmsUsers,
+                      style: AppTextStyles.h1),
                   const SizedBox(height: 2),
                   Text(
                     'Kelola akun kasir (Staff) dan System Administrator. Setiap akun aktif wajib memiliki PIN 6 digit unik.',
@@ -80,7 +82,9 @@ class _UsersPageState extends ConsumerState<UsersPage> {
                 ],
               ),
               TouchButton(
-                label: 'Tambah User',
+                label: AppStrings.of(context).isEn
+                    ? 'Add User'
+                    : 'Tambah User',
                 icon: FontAwesomeIcons.plus,
                 variant: TouchButtonVariant.accent,
                 onPressed: () => _openUserEditor(),

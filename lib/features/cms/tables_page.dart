@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/screen_layout.dart';
@@ -392,7 +393,12 @@ class _TablesPageState extends ConsumerState<TablesPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Manajemen Meja', style: AppTextStyles.h1),
+                      Text(
+                        AppStrings.of(context).isEn
+                            ? 'Table Management'
+                            : 'Manajemen Meja',
+                        style: AppTextStyles.h1,
+                      ),
                       if (!isCompact)
                         Text(
                           'Atur daftar meja, kapasitas kursi, dan area layanan Dine In.',
@@ -401,7 +407,11 @@ class _TablesPageState extends ConsumerState<TablesPage> {
                     ],
                   ),
                   TouchButton(
-                    label: isCompact ? 'Meja' : 'Tambah Meja',
+                    label: isCompact
+                        ? AppStrings.of(context).cmsTables
+                        : (AppStrings.of(context).isEn
+                            ? 'Add Table'
+                            : 'Tambah Meja'),
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
                     onPressed: () {

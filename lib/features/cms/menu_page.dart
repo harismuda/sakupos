@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -163,7 +164,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Kategori & Menu', style: AppTextStyles.h1),
+                  Text(AppStrings.of(context).cmsMenu, style: AppTextStyles.h1),
                   Text(
                     'Kelola produk, stok harian, dan tarif Dual Pricing (Dine In & Online)',
                     style: AppTextStyles.caption,
@@ -175,7 +176,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 runSpacing: 8,
                 children: [
                   TouchButton(
-                    label: 'Kelola Kategori',
+                    label: AppStrings.of(context).isEn
+                        ? 'Manage Categories'
+                        : 'Kelola Kategori',
                     icon: FontAwesomeIcons.sliders,
                     variant: TouchButtonVariant.outline,
                     minHeight: isCompact ? 40 : 44,
@@ -186,7 +189,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                     onPressed: _openCategoryManager,
                   ),
                   TouchButton(
-                    label: 'Tambah Menu',
+                    label: AppStrings.of(context).isEn
+                        ? 'Add Menu'
+                        : 'Tambah Menu',
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
                     minHeight: isCompact ? 40 : 44,

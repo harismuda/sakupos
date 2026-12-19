@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -85,7 +86,12 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Pengeluaran Operasional', style: AppTextStyles.h1),
+                  Text(
+                    AppStrings.of(context).isEn
+                        ? 'Operational Expenses'
+                        : 'Pengeluaran Operasional',
+                    style: AppTextStyles.h1,
+                  ),
                   Text(
                     'Catat biaya bahan baku, packaging, dan operasional harian kafe.',
                     style: AppTextStyles.caption,
@@ -93,7 +99,9 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
                 ],
               ),
               TouchButton(
-                label: 'Catat Pengeluaran',
+                label: AppStrings.of(context).isEn
+                    ? 'Record Expense'
+                    : 'Catat Pengeluaran',
                 icon: FontAwesomeIcons.plus,
                 variant: TouchButtonVariant.accent,
                 minHeight: isCompact ? 40 : 44,

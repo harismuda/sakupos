@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -104,7 +105,8 @@ class BundlingPage extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Menu Bundling', style: AppTextStyles.h1),
+                  Text(AppStrings.of(context).cmsBundling,
+                      style: AppTextStyles.h1),
                   Text(
                     'Buat paket hemat dari kombinasi menu; stok paket otomatis mengikuti komponen.',
                     style: AppTextStyles.caption,
@@ -112,7 +114,9 @@ class BundlingPage extends ConsumerWidget {
                 ],
               ),
               TouchButton(
-                label: 'Tambah Paket',
+                label: AppStrings.of(context).isEn
+                    ? 'Add Bundle'
+                    : 'Tambah Paket',
                 icon: FontAwesomeIcons.plus,
                 variant: TouchButtonVariant.accent,
                 onPressed: () => _openEditor(context, products),

@@ -511,7 +511,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Pengaturan', style: AppTextStyles.h1),
+              Text(AppStrings.of(context).settingsTitle,
+                  style: AppTextStyles.h1),
               const SizedBox(height: 4),
               Text(
                 'Kelola identitas toko, pembayaran QRIS, cadangan data, dan pembaruan aplikasi.',
