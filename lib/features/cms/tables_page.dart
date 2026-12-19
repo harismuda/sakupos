@@ -273,22 +273,32 @@ class _TablesPageState extends ConsumerState<TablesPage> {
           ),
         ),
         const SizedBox(height: 12),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text('Status Meja Aktif', style: AppTextStyles.bodySemiBold),
-          subtitle: Text(
-            'Meja nonaktif tidak muncul di kasir.',
-            style: AppTextStyles.caption,
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              AppStrings.of(context).isEn
+                  ? 'Active Table Status'
+                  : 'Status Meja Aktif',
+              style: AppTextStyles.bodySemiBold,
+            ),
+            subtitle: Text(
+              AppStrings.of(context).isEn
+                  ? 'Inactive tables are hidden on the cashier screen.'
+                  : 'Meja nonaktif tidak muncul di kasir.',
+              style: AppTextStyles.caption,
+            ),
+            value: _isActive,
+            onChanged: (v) {
+              setState(() => _isActive = v);
+              onStateChanged?.call();
+            },
           ),
-          value: _isActive,
-          onChanged: (v) {
-            setState(() => _isActive = v);
-            onStateChanged?.call();
-          },
         ),
         const SizedBox(height: 16),
         TouchButton(
-          label: 'Simpan Meja',
+          label: AppStrings.of(context).isEn ? 'Save Table' : 'Simpan Meja',
           icon: FontAwesomeIcons.check,
           variant: TouchButtonVariant.accent,
           expanded: true,
