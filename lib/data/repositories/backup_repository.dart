@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/utils/apk_installer.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/image_validator.dart';
@@ -441,6 +442,23 @@ class BackupRepository {
     await setSetting(kSettingBackupReminderSnoozedUntil, until);
   }
 
+  /// Persists the selected app display language (`'id'` or `'en'`).
+  Future<void> setAppLocale(AppLocale locale) async {
+    await setSetting(kSettingAppLocale, locale.code);
+  }
+
+  /// Watches the active app display language (defaults to Indonesian).
+  Stream<AppLocale> watchAppLocale() {
+    return _db.select(_db.appSettings).watch().map((rows) {
+      for (final r in rows) {
+        if (r.key == kSettingAppLocale) {
+          return AppLocale.parse(r.value);
+        }
+      }
+      return AppLocale.id;
+    });
+  }
+
   /// Enables or disables the periodic `.sqlite` backup reminder banner.
   Future<void> setBackupReminderEnabled(bool enabled) async {
     await setSetting(kSettingBackupReminderEnabled, enabled ? 'true' : 'false');
@@ -647,4 +665,8 @@ final backupReminderDueProvider = StreamProvider<bool>((ref) {
 
 final backupReminderEnabledProvider = StreamProvider<bool>((ref) {
   return ref.watch(backupRepositoryProvider).watchBackupReminderEnabled();
+});
+
+final appLocaleProvider = StreamProvider<AppLocale>((ref) {
+  return ref.watch(backupRepositoryProvider).watchAppLocale();
 });

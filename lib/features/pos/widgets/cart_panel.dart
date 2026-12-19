@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -263,6 +264,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     }
 
     final discountErr = posState.discountError;
+    final s = AppStrings.of(context);
 
     return Container(
       color: AppColors.surface,
@@ -284,7 +286,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                     children: [
                       Flexible(
                         child: Text(
-                          'Pesanan',
+                          s.orderTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.h2.copyWith(
@@ -396,7 +398,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'Keranjang masih kosong',
+                            s.emptyCartTitle,
                             textAlign: TextAlign.center,
                             style: AppTextStyles.h3.copyWith(
                               color: AppColors.textSecondary,
@@ -404,7 +406,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Ketuk menu atau paket bundling untuk mulai transaksi.',
+                            s.emptyCartSub,
                             textAlign: TextAlign.center,
                             style: AppTextStyles.caption,
                           ),
@@ -581,7 +583,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                       color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 6),
-                    Text('Diskon', style: AppTextStyles.captionMedium),
+                    Text(s.discount, style: AppTextStyles.captionMedium),
                     const Spacer(),
                     if (discountErr != null)
                       StatusPill(
@@ -797,7 +799,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Total Bayar',
+                      s.totalDue,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.h3,
@@ -821,8 +823,8 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 // Save Order (Open Bill) button - saves without deducting stock
                 TouchButton(
                   label: posState.isEditingSavedOrder
-                      ? 'Update Pesanan'
-                      : 'Simpan Pesanan',
+                      ? s.updateOrder
+                      : s.saveOrder,
                   icon: FontAwesomeIcons.bookmark,
                   variant: TouchButtonVariant.outline,
                   minHeight: 42,

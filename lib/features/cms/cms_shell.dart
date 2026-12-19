@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/screen_layout.dart';
@@ -15,54 +16,54 @@ import '../auth/auth_controller.dart';
 class _CmsNavItem {
   const _CmsNavItem({
     required this.route,
-    required this.label,
+    required this.labelBuilder,
     required this.icon,
   });
 
   final String route;
-  final String label;
+  final String Function(AppStrings s) labelBuilder;
   final FaIconData icon;
 }
 
-const List<_CmsNavItem> _cmsNavItems = [
+final List<_CmsNavItem> _cmsNavItems = [
   _CmsNavItem(
     route: '/cms/menu',
-    label: 'Kategori & Menu',
+    labelBuilder: (s) => s.cmsMenu,
     icon: FontAwesomeIcons.boxOpen,
   ),
   _CmsNavItem(
     route: '/cms/bundling',
-    label: 'Menu Bundling',
+    labelBuilder: (s) => s.cmsBundling,
     icon: FontAwesomeIcons.layerGroup,
   ),
   _CmsNavItem(
     route: '/cms/tables',
-    label: 'Meja',
+    labelBuilder: (s) => s.cmsTables,
     icon: FontAwesomeIcons.chair,
   ),
   _CmsNavItem(
     route: '/cms/discounts',
-    label: 'Diskon',
+    labelBuilder: (s) => s.cmsDiscounts,
     icon: FontAwesomeIcons.tag,
   ),
   _CmsNavItem(
     route: '/cms/expenses',
-    label: 'Pengeluaran',
+    labelBuilder: (s) => s.cmsExpenses,
     icon: FontAwesomeIcons.receipt,
   ),
   _CmsNavItem(
     route: '/cms/reports',
-    label: 'Laporan Keuangan',
+    labelBuilder: (s) => s.isEn ? 'Financial Reports' : 'Laporan Keuangan',
     icon: FontAwesomeIcons.chartLine,
   ),
   _CmsNavItem(
     route: '/cms/users',
-    label: 'User & PIN',
+    labelBuilder: (s) => s.cmsUsers,
     icon: FontAwesomeIcons.users,
   ),
   _CmsNavItem(
     route: '/cms/settings',
-    label: 'Pengaturan',
+    labelBuilder: (s) => s.cmsSettings,
     icon: FontAwesomeIcons.gear,
   ),
 ];
@@ -110,7 +111,7 @@ class CmsShell extends ConsumerWidget {
                 ),
                 const SizedBox(height: 18),
                 TouchButton(
-                  label: 'Kembali ke Kasir',
+                  label: AppStrings.of(context).backToCashier,
                   icon: FontAwesomeIcons.arrowLeft,
                   onPressed: () => context.go('/pos/tables'),
                 ),
@@ -150,12 +151,13 @@ class CmsShell extends ConsumerWidget {
       );
     }
 
+    final s = AppStrings.of(context);
     final activeTitle = _cmsNavItems
         .firstWhere(
           (i) => currentLocation.startsWith(i.route),
           orElse: () => _cmsNavItems.first,
         )
-        .label;
+        .labelBuilder(s);
 
     final isCompactMobile = isCompactMobileContext(context);
 
@@ -182,7 +184,7 @@ class CmsShell extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.only(right: isCompactMobile ? 10 : 12),
             child: TouchButton(
-              label: 'Kasir',
+              label: s.isEn ? 'Cashier' : 'Kasir',
               icon: FontAwesomeIcons.arrowLeft,
               variant: TouchButtonVariant.outline,
               minHeight: 38,
@@ -339,7 +341,7 @@ class _SidebarTile extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  item.label,
+                  item.labelBuilder(AppStrings.of(context)),
                   style: AppTextStyles.bodyMedium.copyWith(
                     fontSize: 13.5,
                     color: selected ? Colors.white : AppColors.textPrimary,

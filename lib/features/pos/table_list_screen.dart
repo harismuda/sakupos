@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -126,6 +127,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
     final isAdmin = ref.watch(authControllerProvider).session?.isAdmin ?? false;
     final showBackupReminder =
         isAdmin && (ref.watch(backupReminderDueProvider).value ?? false);
+    final s = AppStrings.of(context);
     final isCompact = isCompactMobileContext(context);
 
     final emptyCount = allTables.where((t) => !t.isOccupied).length;
@@ -287,10 +289,10 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                     children: [
                       // Header (+ Desktop/Tablet Quick Actions)
                       if (isCompact) ...[
-                        Text('Daftar Meja', style: AppTextStyles.h1),
+                        Text(s.tableList, style: AppTextStyles.h1),
                         const SizedBox(height: 2),
                         Text(
-                          'Pilih meja untuk Dine In atau tanpa meja',
+                          s.tableListSubtitleCompact,
                           style: AppTextStyles.caption,
                         ),
                       ] else
@@ -301,10 +303,10 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Daftar Meja', style: AppTextStyles.h1),
+                                  Text(s.tableList, style: AppTextStyles.h1),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Pilih meja untuk Dine In, lanjutkan Open Bill aktif, atau buat pesanan tanpa meja.',
+                                    s.tableListSubtitle,
                                     style: AppTextStyles.caption,
                                   ),
                                 ],
@@ -317,14 +319,14 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   _OutlinedTealButton(
-                                    label: 'Order Online',
+                                    label: s.orderOnline,
                                     onPressed: () =>
                                         _startWithoutTable(OrderType.online),
                                   ),
                                   const SizedBox(width: 10),
                                   _EspressoPrimaryButton(
                                     key: const Key('table_list_take_away_btn'),
-                                    label: '+ Pesanan Tanpa Meja (Take Away)',
+                                    label: s.takeAwayBtn,
                                     showChevron: true,
                                     onPressed: () =>
                                         _startWithoutTable(OrderType.dineIn),

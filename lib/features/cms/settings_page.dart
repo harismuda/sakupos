@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/apk_installer.dart';
@@ -225,138 +226,171 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             constraints: const BoxConstraints(maxWidth: 440),
             child: SingleChildScrollView(
               padding: EdgeInsets.all(compact ? 16 : 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+              child: Consumer(
+                builder: (ctx, dialogRef, _) {
+                  final currentLocale =
+                      dialogRef.watch(appLocaleProvider).value ?? AppLocale.id;
+                  final s = AppStrings.fromLocale(currentLocale);
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.infoSoft,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: const FaIcon(
-                          FontAwesomeIcons.globe,
-                          size: 16,
-                          color: AppColors.info,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Bahasa Aplikasi', style: AppTextStyles.h2),
-                            Text(
-                              'Pilih bahasa tampilan kasir dan CMS.',
-                              style: AppTextStyles.caption,
+                      Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: AppColors.infoSoft,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const FaIcon(
-                          FontAwesomeIcons.xmark,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                        onPressed: () => Navigator.of(ctx).pop(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Bahasa Indonesia (Active)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.brandPrimary,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Bahasa Indonesia',
-                                style: AppTextStyles.bodySemiBold,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Bahasa utama aplikasi (Default)',
-                                style: AppTextStyles.caption,
-                              ),
-                            ],
+                            alignment: Alignment.center,
+                            child: const FaIcon(
+                              FontAwesomeIcons.globe,
+                              size: 16,
+                              color: AppColors.info,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        const StatusPill(
-                          label: 'Aktif',
-                          tone: StatusTone.success,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(s.appLanguageTitle,
+                                    style: AppTextStyles.h2),
+                                Text(
+                                  s.appLanguageSubtitle,
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: const FaIcon(
+                              FontAwesomeIcons.xmark,
+                              size: 16,
+                              color: AppColors.textSecondary,
+                            ),
+                            onPressed: () => Navigator.of(ctx).pop(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
 
-                  // English (Coming Soon)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceHover,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                      // Bahasa Indonesia
+                      InkWell(
+                        key: const Key('language_option_id'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => dialogRef
+                            .read(backupRepositoryProvider)
+                            .setAppLocale(AppLocale.id),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: currentLocale == AppLocale.id
+                                ? AppColors.surface
+                                : AppColors.surfaceHover,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: currentLocale == AppLocale.id
+                                  ? AppColors.brandPrimary
+                                  : AppColors.border,
+                              width: currentLocale == AppLocale.id ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
                             children: [
-                              Text(
-                                'English',
-                                style: AppTextStyles.bodySemiBold.copyWith(
-                                  color: AppColors.textSecondary,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Bahasa Indonesia',
+                                      style: AppTextStyles.bodySemiBold,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      s.indonesianDesc,
+                                      style: AppTextStyles.caption,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Dukungan Bahasa Inggris sedang dalam pengembangan.',
-                                style: AppTextStyles.caption,
-                              ),
+                              const SizedBox(width: 8),
+                              if (currentLocale == AppLocale.id)
+                                StatusPill(
+                                  label: s.active,
+                                  tone: StatusTone.success,
+                                ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const StatusPill(
-                          label: 'Coming Soon',
-                          tone: StatusTone.warning,
+                      ),
+                      const SizedBox(height: 10),
+
+                      // English
+                      InkWell(
+                        key: const Key('language_option_en'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => dialogRef
+                            .read(backupRepositoryProvider)
+                            .setAppLocale(AppLocale.en),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: currentLocale == AppLocale.en
+                                ? AppColors.surface
+                                : AppColors.surfaceHover,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: currentLocale == AppLocale.en
+                                  ? AppColors.brandPrimary
+                                  : AppColors.border,
+                              width: currentLocale == AppLocale.en ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'English',
+                                      style: AppTextStyles.bodySemiBold,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      s.englishDesc,
+                                      style: AppTextStyles.caption,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (currentLocale == AppLocale.en)
+                                StatusPill(
+                                  label: s.active,
+                                  tone: StatusTone.success,
+                                ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TouchButton(
-                        label: 'Tutup',
-                        variant: TouchButtonVariant.primary,
-                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TouchButton(
+                            label: s.close,
+                            variant: TouchButtonVariant.primary,
+                            onPressed: () => Navigator.of(ctx).pop(),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
+                  );
+                },
               ),
             ),
           ),
@@ -557,18 +591,27 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     actionLabel: 'Atur Tampilan',
                     onPressed: () => _openDisplayModeModal(displayMode),
                   ),
-                  _SettingsActionTile(
-                    icon: FontAwesomeIcons.globe,
-                    iconBg: AppColors.infoSoft,
-                    iconColor: AppColors.info,
-                    title: 'Bahasa Aplikasi',
-                    subtitle: 'Bahasa Indonesia (English: Coming Soon)',
-                    badge: const StatusPill(
-                      label: 'ID',
-                      tone: StatusTone.neutral,
-                    ),
-                    actionLabel: 'Atur Bahasa',
-                    onPressed: _openLanguageModal,
+                  Builder(
+                    builder: (ctx) {
+                      final activeLocale =
+                          ref.watch(appLocaleProvider).value ?? AppLocale.id;
+                      final s = AppStrings.of(ctx);
+                      return _SettingsActionTile(
+                        icon: FontAwesomeIcons.globe,
+                        iconBg: AppColors.infoSoft,
+                        iconColor: AppColors.info,
+                        title: s.appLanguageTitle,
+                        subtitle: activeLocale.displayName,
+                        badge: StatusPill(
+                          label: activeLocale.code.toUpperCase(),
+                          tone: activeLocale == AppLocale.en
+                              ? StatusTone.info
+                              : StatusTone.neutral,
+                        ),
+                        actionLabel: s.setLanguage,
+                        onPressed: _openLanguageModal,
+                      );
+                    },
                   ),
                   if (supportsHomeShortcut)
                     _SettingsActionTile(
