@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -135,7 +136,8 @@ class _QrisPaymentModalState extends ConsumerState<QrisPaymentModal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Pembayaran QRIS', style: AppTextStyles.h2),
+                        Text(AppStrings.of(context).qrisPaymentTitle,
+                            style: AppTextStyles.h2),
                         Text(
                           'Nota: $_invoicePreview',
                           style: AppTextStyles.numericCaption,
@@ -265,7 +267,7 @@ class _QrisPaymentModalState extends ConsumerState<QrisPaymentModal> {
                 children: [
                   Expanded(
                     child: TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       expanded: true,
                       onPressed:
@@ -276,7 +278,9 @@ class _QrisPaymentModalState extends ConsumerState<QrisPaymentModal> {
                   Expanded(
                     flex: 2,
                     child: TouchButton(
-                      label: 'Pembayaran Diterima',
+                      label: AppStrings.of(context).isEn
+                          ? 'Payment Received'
+                          : 'Pembayaran Diterima',
                       icon: FontAwesomeIcons.check,
                       variant: TouchButtonVariant.info,
                       expanded: true,

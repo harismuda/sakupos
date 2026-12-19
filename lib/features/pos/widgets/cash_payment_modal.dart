@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -166,7 +167,10 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
         const SizedBox(height: 14),
 
         // Uang Diterima Display
-        Text('Uang Diterima', style: AppTextStyles.captionMedium),
+        Text(
+          AppStrings.of(context).isEn ? 'Cash Received' : 'Uang Diterima',
+          style: AppTextStyles.captionMedium,
+        ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -211,7 +215,7 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
           runSpacing: 8,
           children: [
             _QuickCashChip(
-              label: 'Uang Pas',
+              label: AppStrings.of(context).exactCash,
               highlight: true,
               onTap: () => _setAmount(widget.totalAmount),
             ),
@@ -252,7 +256,9 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                _isSufficient ? 'Kembalian' : 'Kurang',
+                _isSufficient
+                    ? AppStrings.of(context).changeLabel
+                    : (AppStrings.of(context).isEn ? 'Short' : 'Kurang'),
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: _isSufficient
                       ? AppColors.success
@@ -364,7 +370,8 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Pembayaran Cash (Tunai)', style: AppTextStyles.h2),
+                        Text(AppStrings.of(context).cashPaymentTitle,
+                            style: AppTextStyles.h2),
                         Text(
                           'Masukkan nominal uang yang diterima dari pelanggan',
                           style: AppTextStyles.caption,
@@ -406,7 +413,7 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
                   if (isCompact)
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: _submitting
@@ -416,7 +423,7 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
                     )
                   else
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: _submitting
                           ? null
@@ -427,7 +434,9 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
                     Expanded(
                       flex: 2,
                       child: TouchButton(
-                        label: 'Konfirmasi & Selesai',
+                        label: AppStrings.of(context).isEn
+    ? 'Confirm & Finish'
+    : 'Konfirmasi & Selesai',
                         icon: FontAwesomeIcons.check,
                         variant: TouchButtonVariant.success,
                         expanded: true,
@@ -437,7 +446,9 @@ class _CashPaymentModalState extends ConsumerState<CashPaymentModal> {
                     )
                   else
                     TouchButton(
-                      label: 'Konfirmasi & Selesai',
+                      label: AppStrings.of(context).isEn
+    ? 'Confirm & Finish'
+    : 'Konfirmasi & Selesai',
                       icon: FontAwesomeIcons.check,
                       variant: TouchButtonVariant.success,
                       loading: _submitting,
