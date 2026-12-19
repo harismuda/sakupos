@@ -515,7 +515,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   style: AppTextStyles.h1),
               const SizedBox(height: 4),
               Text(
-                'Kelola identitas toko, pembayaran QRIS, cadangan data, dan pembaruan aplikasi.',
+                AppStrings.of(context).isEn
+                    ? 'Manage store identity, QRIS payment, local backups, and app updates.'
+                    : 'Kelola identitas toko, pembayaran QRIS, cadangan data, dan pembaruan aplikasi.',
                 style: AppTextStyles.caption,
               ),
               const SizedBox(height: 24),
@@ -528,10 +530,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 children: [
                   _SettingsActionTile(
                     leading: _BrandMiniPreview(brand: brand),
-                    title: 'Identitas & Branding Aplikasi',
+                    title: AppStrings.of(context).isEn
+                        ? 'Store Identity & Branding'
+                        : 'Identitas & Branding Aplikasi',
                     subtitle:
                         '${brand.storeName} • ${brand.storeTagline} • Prefix ${brand.invoicePrefix}',
-                    actionLabel: 'Atur Brand',
+                    actionLabel: AppStrings.of(context).setBrand,
                     actionIcon: FontAwesomeIcons.pen,
                     onPressed: _openBrandModal,
                   ),
@@ -539,15 +543,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.receipt,
                     iconBg: AppColors.brandAccentSoft,
                     iconColor: AppColors.brandAccent,
-                    title: 'Template Struk & Preview Bill',
-                    subtitle:
-                        'Format ${brand.billPaperWidth} • Logo ${brand.billShowLogo ? 'tampil' : 'sembunyi'} (mengikuti logo brand) • Auto-preview ${brand.billAutoPreview ? 'aktif' : 'nonaktif'}',
+                    title: AppStrings.of(context).billTemplateTitle,
+                    subtitle: AppStrings.of(context).isEn
+                        ? 'Format ${brand.billPaperWidth} • Logo ${brand.billShowLogo ? 'shown' : 'hidden'} • Auto-preview ${brand.billAutoPreview ? 'on' : 'off'}'
+                        : 'Format ${brand.billPaperWidth} • Logo ${brand.billShowLogo ? 'tampil' : 'sembunyi'} (mengikuti logo brand) • Auto-preview ${brand.billAutoPreview ? 'aktif' : 'nonaktif'}',
                     badge: StatusPill(
                       label: brand.billPaperWidth,
                       tone: StatusTone.neutral,
                       tabular: true,
                     ),
-                    actionLabel: 'Atur Bill',
+                    actionLabel: AppStrings.of(context).isEn
+                        ? 'Edit Bill'
+                        : 'Atur Bill',
                     actionIcon: FontAwesomeIcons.receipt,
                     onPressed: _openBillTemplateModal,
                   ),
@@ -557,12 +564,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     iconColor: AppColors.brandAccent,
                     title: AppStrings.of(context).thermalPrinterTitle,
                     subtitle: printer.hasPrinter
-                        ? '${printer.printerName} • Auto-print ${printer.autoPrint ? 'aktif' : 'nonaktif'}'
+                        ? '${printer.printerName} • Auto-print ${printer.autoPrint ? (AppStrings.of(context).isEn ? 'on' : 'aktif') : (AppStrings.of(context).isEn ? 'off' : 'nonaktif')}'
                         : (supportsBluetoothThermalPrinter
-                            ? 'Belum ada printer dipilih (Bluetooth Android / USB & Bluetooth Windows, 58mm / 80mm).'
-                            : 'Cetak langsung tersedia di Android & Windows (fallback ke Preview Bill / PNG di Web).'),
+                            ? (AppStrings.of(context).isEn
+                                ? 'No printer selected yet (Android Bluetooth / Windows USB & Bluetooth, 58mm / 80mm).'
+                                : 'Belum ada printer dipilih (Bluetooth Android / USB & Bluetooth Windows, 58mm / 80mm).')
+                            : (AppStrings.of(context).isEn
+                                ? 'Direct printing is available on Android & Windows (falls back to Preview Bill / PNG on Web).'
+                                : 'Cetak langsung tersedia di Android & Windows (fallback ke Preview Bill / PNG di Web).')),
                     badge: StatusPill(
-                      label: printer.hasPrinter ? 'Terhubung' : 'Belum Atur',
+                      label: printer.hasPrinter
+                          ? (AppStrings.of(context).isEn
+                              ? 'Connected'
+                              : 'Terhubung')
+                          : (AppStrings.of(context).isEn
+                              ? 'Not Set'
+                              : 'Belum Atur'),
                       tone: printer.hasPrinter
                           ? StatusTone.success
                           : StatusTone.neutral,
@@ -575,17 +592,28 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.tabletScreenButton,
                     iconBg: AppColors.infoSoft,
                     iconColor: AppColors.info,
-                    title: 'Mode Tampilan',
+                    title: AppStrings.of(context).isEn
+                        ? 'Display Mode'
+                        : 'Mode Tampilan',
                     subtitle: switch (displayMode) {
-                      DisplayModeOverride.auto =>
-                        'Otomatis menyesuaikan layar HP (Portrait) atau Tablet (Landscape).',
-                      DisplayModeOverride.phone =>
-                        'Dipaksa menggunakan Mode HP (Portrait).',
-                      DisplayModeOverride.tablet =>
-                        'Dipaksa menggunakan Mode Tablet (Landscape).',
+                      DisplayModeOverride.auto => AppStrings.of(context).isEn
+                          ? 'Automatically adapts to Phone (Portrait) or Tablet (Landscape).'
+                          : 'Otomatis menyesuaikan layar HP (Portrait) atau Tablet (Landscape).',
+                      DisplayModeOverride.phone => AppStrings.of(context).isEn
+                          ? 'Forced to Phone Mode (Portrait).'
+                          : 'Dipaksa menggunakan Mode HP (Portrait).',
+                      DisplayModeOverride.tablet => AppStrings.of(context).isEn
+                          ? 'Forced to Tablet Mode (Landscape).'
+                          : 'Dipaksa menggunakan Mode Tablet (Landscape).',
                     },
                     badge: StatusPill(
-                      label: displayMode.shortBadge,
+                      label: AppStrings.of(context).isEn
+                          ? switch (displayMode) {
+                              DisplayModeOverride.auto => 'Auto',
+                              DisplayModeOverride.phone => 'Phone',
+                              DisplayModeOverride.tablet => 'Tablet',
+                            }
+                          : displayMode.shortBadge,
                       tone: displayMode == DisplayModeOverride.auto
                           ? StatusTone.neutral
                           : StatusTone.success,
@@ -632,7 +660,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const SizedBox(height: 22),
 
               // Group 2: Pembayaran & Data Lokal
-              _SettingsSectionLabel(title: 'Pembayaran & Data Lokal'),
+              _SettingsSectionLabel(
+                title: AppStrings.of(context).isEn
+                    ? 'Payments & Local Data'
+                    : 'Pembayaran & Data Lokal',
+              ),
               const SizedBox(height: 8),
               _SettingsGroupCard(
                 children: [
@@ -640,14 +672,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.qrcode,
                     iconBg: AppColors.infoSoft,
                     iconColor: AppColors.info,
-                    title: 'QRIS Merchant Offline',
+                    title: AppStrings.of(context).isEn
+                        ? 'Offline Merchant QRIS'
+                        : 'QRIS Merchant Offline',
                     subtitle: brand.qrisNmid.isNotEmpty
                         ? 'NMID: ${brand.qrisNmid}'
                         : (hasQrisFile
-                            ? 'Gambar QRIS custom tersimpan di perangkat.'
-                            : 'Belum ada gambar QRIS custom (menggunakan placeholder).'),
+                            ? (AppStrings.of(context).isEn
+                                ? 'Custom QRIS image saved on this device.'
+                                : 'Gambar QRIS custom tersimpan di perangkat.')
+                            : (AppStrings.of(context).isEn
+                                ? 'No custom QRIS image yet (using placeholder).'
+                                : 'Belum ada gambar QRIS custom (menggunakan placeholder).')),
                     badge: StatusPill(
-                      label: hasQrisFile ? 'Aktif' : 'Default',
+                      label: hasQrisFile
+                          ? AppStrings.of(context).active
+                          : 'Default',
                       tone: hasQrisFile ? StatusTone.success : StatusTone.neutral,
                     ),
                     actionLabel: AppStrings.of(context).setQris,
@@ -659,8 +699,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     iconBg: AppColors.brandAccentSoft,
                     iconColor: AppColors.brandAccent,
                     title: 'Backup Database (.sqlite)',
-                    subtitle:
-                        'Simpan salinan penuh menu, transaksi, dan laporan secara offline.',
+                    subtitle: AppStrings.of(context).isEn
+                        ? 'Save a full offline copy of menu, transactions, and reports.'
+                        : 'Simpan salinan penuh menu, transaksi, dan laporan secara offline.',
                     actionLabel: 'Backup',
                     actionVariant: TouchButtonVariant.accent,
                     loading: _busyBackup,
@@ -671,8 +712,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     iconBg: AppColors.surfaceSubtle,
                     iconColor: AppColors.textSecondary,
                     title: 'Restore Database (.sqlite)',
-                    subtitle:
-                        'Pulihkan seluruh data toko dari file cadangan .sqlite sebelumnya.',
+                    subtitle: AppStrings.of(context).isEn
+                        ? 'Restore all store data from a previous .sqlite backup file.'
+                        : 'Pulihkan seluruh data toko dari file cadangan .sqlite sebelumnya.',
                     actionLabel: 'Restore',
                     loading: _busyRestore,
                     onPressed: _restoreDatabase,

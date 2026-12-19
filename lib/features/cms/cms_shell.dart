@@ -289,7 +289,7 @@ class _CmsSidebar extends StatelessWidget {
           ),
           const Divider(height: 20),
           TouchButton(
-            label: 'Kembali ke Kasir',
+            label: AppStrings.of(context).backToCashier,
             icon: FontAwesomeIcons.arrowLeft,
             variant: TouchButtonVariant.outline,
             expanded: true,
