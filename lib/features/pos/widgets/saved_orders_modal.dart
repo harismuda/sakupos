@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -98,7 +99,9 @@ class _SaveOrderLabelDialogState extends State<_SaveOrderLabelDialog> {
                         Text(
                           widget.isUpdating
                               ? 'Perbarui Pesanan Tersimpan'
-                              : 'Simpan Pesanan (Open Bill)',
+                              : (AppStrings.of(context).isEn
+                                  ? 'Save Order (Open Bill)'
+                                  : 'Simpan Pesanan (Open Bill)'),
                           style: AppTextStyles.h2,
                         ),
                         Text(
@@ -131,7 +134,7 @@ class _SaveOrderLabelDialogState extends State<_SaveOrderLabelDialog> {
                 children: [
                   Expanded(
                     child: TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       expanded: true,
                       onPressed: () => Navigator.of(context).pop(null),
@@ -141,7 +144,9 @@ class _SaveOrderLabelDialogState extends State<_SaveOrderLabelDialog> {
                   Expanded(
                     flex: 2,
                     child: TouchButton(
-                      label: widget.isUpdating ? 'Update Pesanan' : 'Simpan Pesanan',
+                      label: widget.isUpdating
+                          ? AppStrings.of(context).updateOrder
+                          : AppStrings.of(context).saveOrder,
                       icon: FontAwesomeIcons.bookmark,
                       variant: TouchButtonVariant.primary,
                       expanded: true,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -85,7 +86,12 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Pengeluaran Operasional', style: AppTextStyles.h1),
+                  Text(
+                    AppStrings.of(context).isEn
+                        ? 'Operational Expenses'
+                        : 'Pengeluaran Operasional',
+                    style: AppTextStyles.h1,
+                  ),
                   Text(
                     'Catat biaya bahan baku, packaging, dan operasional harian kafe.',
                     style: AppTextStyles.caption,
@@ -93,7 +99,9 @@ class _ExpensesPageState extends ConsumerState<ExpensesPage> {
                 ],
               ),
               TouchButton(
-                label: 'Catat Pengeluaran',
+                label: AppStrings.of(context).isEn
+                    ? 'Record Expense'
+                    : 'Catat Pengeluaran',
                 icon: FontAwesomeIcons.plus,
                 variant: TouchButtonVariant.accent,
                 minHeight: isCompact ? 40 : 44,
@@ -592,7 +600,9 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
             children: [
               Text(
                 widget.existing == null
-                    ? 'Catat Pengeluaran'
+                    ? (AppStrings.of(context).isEn
+                        ? 'Record Expense'
+                        : 'Catat Pengeluaran')
                     : 'Edit Pengeluaran',
                 style: AppTextStyles.h2,
               ),
@@ -688,7 +698,7 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: () => Navigator.of(context).pop(),
@@ -697,7 +707,7 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: TouchButton(
-                        label: 'Simpan',
+                        label: AppStrings.of(context).save,
                         icon: FontAwesomeIcons.check,
                         variant: TouchButtonVariant.accent,
                         expanded: true,
@@ -712,13 +722,13 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(width: 10),
                     TouchButton(
-                      label: 'Simpan',
+                      label: AppStrings.of(context).save,
                       icon: FontAwesomeIcons.check,
                       variant: TouchButtonVariant.accent,
                       loading: _saving,

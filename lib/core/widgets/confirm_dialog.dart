@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/screen_layout.dart';
@@ -9,10 +10,14 @@ Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Ya, Lanjutkan',
-  String cancelLabel = 'Batal',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) async {
+  final s = AppStrings.of(context);
+  final effectiveConfirm =
+      confirmLabel ?? (s.isEn ? 'Yes, Continue' : 'Ya, Lanjutkan');
+  final effectiveCancel = cancelLabel ?? s.cancel;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) {
@@ -43,7 +48,7 @@ Future<bool> showConfirmDialog(
                     children: [
                       Expanded(
                         child: TouchButton(
-                          label: cancelLabel,
+                          label: effectiveCancel,
                           variant: TouchButtonVariant.outline,
                           expanded: true,
                           onPressed: () => Navigator.of(ctx).pop(false),
@@ -53,7 +58,7 @@ Future<bool> showConfirmDialog(
                       Expanded(
                         flex: 2,
                         child: TouchButton(
-                          label: confirmLabel,
+                          label: effectiveConfirm,
                           variant: destructive
                               ? TouchButtonVariant.danger
                               : TouchButtonVariant.primary,
@@ -68,13 +73,13 @@ Future<bool> showConfirmDialog(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TouchButton(
-                        label: cancelLabel,
+                        label: effectiveCancel,
                         variant: TouchButtonVariant.outline,
                         onPressed: () => Navigator.of(ctx).pop(false),
                       ),
                       const SizedBox(width: 10),
                       TouchButton(
-                        label: confirmLabel,
+                        label: effectiveConfirm,
                         variant: destructive
                             ? TouchButtonVariant.danger
                             : TouchButtonVariant.primary,

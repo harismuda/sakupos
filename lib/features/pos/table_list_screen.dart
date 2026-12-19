@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -126,6 +127,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
     final isAdmin = ref.watch(authControllerProvider).session?.isAdmin ?? false;
     final showBackupReminder =
         isAdmin && (ref.watch(backupReminderDueProvider).value ?? false);
+    final s = AppStrings.of(context);
     final isCompact = isCompactMobileContext(context);
 
     final emptyCount = allTables.where((t) => !t.isOccupied).length;
@@ -188,8 +190,8 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                   Expanded(
                     child: Text(
                       isCompact
-                          ? 'Buka shift sebelum membuat pesanan.'
-                          : 'Shift kasir belum dibuka. Buka shift terlebih dahulu sebelum membuat pesanan.',
+                          ? s.shiftNotOpenBannerCompact
+                          : s.shiftNotOpenBanner,
                       style: AppTextStyles.captionMedium.copyWith(
                         color: AppColors.warning,
                       ),
@@ -197,7 +199,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                   ),
                   const SizedBox(width: 8),
                   TouchButton(
-                    label: isCompact ? 'Buka Shift' : 'Buka Shift Sekarang',
+                    label: isCompact ? s.openShift : s.openShiftNow,
                     variant: TouchButtonVariant.accent,
                     minHeight: 34,
                     padding: const EdgeInsets.symmetric(
@@ -235,8 +237,8 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                   Expanded(
                     child: Text(
                       isCompact
-                          ? 'Belum backup data .sqlite.'
-                          : 'Sudah lama belum backup data. Simpan file .sqlite agar data usaha tetap aman.',
+                          ? s.backupReminderBannerCompact
+                          : s.backupReminderBanner,
                       style: AppTextStyles.captionMedium.copyWith(
                         color: AppColors.info,
                       ),
@@ -256,7 +258,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      'Nanti',
+                      s.later,
                       style: AppTextStyles.captionMedium.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -264,7 +266,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                   ),
                   const SizedBox(width: 6),
                   TouchButton(
-                    label: isCompact ? 'Backup' : 'Backup Sekarang',
+                    label: isCompact ? 'Backup' : s.backupNow,
                     variant: TouchButtonVariant.info,
                     minHeight: 32,
                     padding: const EdgeInsets.symmetric(
@@ -287,10 +289,10 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                     children: [
                       // Header (+ Desktop/Tablet Quick Actions)
                       if (isCompact) ...[
-                        Text('Daftar Meja', style: AppTextStyles.h1),
+                        Text(s.tableList, style: AppTextStyles.h1),
                         const SizedBox(height: 2),
                         Text(
-                          'Pilih meja untuk Dine In atau tanpa meja',
+                          s.tableListSubtitleCompact,
                           style: AppTextStyles.caption,
                         ),
                       ] else
@@ -301,10 +303,10 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Daftar Meja', style: AppTextStyles.h1),
+                                  Text(s.tableList, style: AppTextStyles.h1),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Pilih meja untuk Dine In, lanjutkan Open Bill aktif, atau buat pesanan tanpa meja.',
+                                    s.tableListSubtitle,
                                     style: AppTextStyles.caption,
                                   ),
                                 ],
@@ -317,14 +319,14 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   _OutlinedTealButton(
-                                    label: 'Order Online',
+                                    label: s.orderOnline,
                                     onPressed: () =>
                                         _startWithoutTable(OrderType.online),
                                   ),
                                   const SizedBox(width: 10),
                                   _EspressoPrimaryButton(
                                     key: const Key('table_list_take_away_btn'),
-                                    label: '+ Pesanan Tanpa Meja (Take Away)',
+                                    label: s.takeAwayBtn,
                                     showChevron: true,
                                     onPressed: () =>
                                         _startWithoutTable(OrderType.dineIn),
@@ -350,14 +352,14 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                             children: [
                               _EspressoFilterPill(
                                 label: isCompact
-                                    ? 'Semua (${allTables.length})'
-                                    : 'Semua Meja (${allTables.length})',
+                                    ? '${s.allShort} (${allTables.length})'
+                                    : '${s.allTables} (${allTables.length})',
                                 selected: _filter == _TableFilter.all,
                                 onTap: () =>
                                     setState(() => _filter = _TableFilter.all),
                               ),
                               _EspressoFilterPill(
-                                label: 'Kosong ($emptyCount)',
+                                label: '${s.available} ($emptyCount)',
                                 selected: _filter == _TableFilter.empty,
                                 onTap: () => setState(
                                     () => _filter = _TableFilter.empty),
@@ -365,7 +367,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                               _EspressoFilterPill(
                                 label: isCompact
                                     ? 'Open Bill ($occupiedCount)'
-                                    : 'Terisi / Open Bill ($occupiedCount)',
+                                    : '${s.occupiedOpenBill} ($occupiedCount)',
                                 selected: _filter == _TableFilter.occupied,
                                 onTap: () => setState(
                                     () => _filter = _TableFilter.occupied),
@@ -378,9 +380,9 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                               child: TextField(
                                 onChanged: (v) =>
                                     setState(() => _searchQuery = v),
-                                decoration: const InputDecoration(
-                                  hintText: 'Cari nomor atau area meja...',
-                                  prefixIcon: Icon(Icons.search, size: 18),
+                                decoration: InputDecoration(
+                                  hintText: s.searchTableHint,
+                                  prefixIcon: const Icon(Icons.search, size: 18),
                                   isDense: true,
                                 ),
                               ),
@@ -432,7 +434,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                     SizedBox(
                                       width: 238,
                                       child: Text(
-                                        'MEJA & AREA',
+                                        s.colTableArea,
                                         style: AppTextStyles.captionMedium
                                             .copyWith(
                                           fontSize: 11,
@@ -443,7 +445,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                     ),
                                     Expanded(
                                       child: Text(
-                                        'STATUS & RINGKASAN BILL',
+                                        s.colStatusSummary,
                                         style: AppTextStyles.captionMedium
                                             .copyWith(
                                           fontSize: 11,
@@ -453,7 +455,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'AKSI',
+                                      s.colAction,
                                       style:
                                           AppTextStyles.captionMedium.copyWith(
                                         fontSize: 11,
@@ -602,7 +604,7 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                '${entry.table.area} · ${entry.table.capacity} kursi',
+                '${entry.table.area} · ${entry.table.capacity} ${AppStrings.of(context).isEn ? 'seats' : 'kursi'}',
                 style: AppTextStyles.caption,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -618,13 +620,17 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StatusPill(
-                label: occupied ? 'Terisi · Open Bill' : 'Kosong',
+                label: occupied
+                    ? (AppStrings.of(context).isEn
+                        ? 'Occupied · Open Bill'
+                        : 'Terisi · Open Bill')
+                    : AppStrings.of(context).available,
                 tone: occupied ? StatusTone.accent : StatusTone.success,
               ),
               Text(
                 occupied && bill != null
-                    ? '${bill.totalQty} item · Total ${formatRupiah(bill.totalAmount)} · Masuk ${formatWaktu(bill.order.createdAt)}'
-                    : 'Tersedia untuk pelanggan baru',
+                    ? '${bill.totalQty} item · Total ${formatRupiah(bill.totalAmount)} · ${AppStrings.of(context).isEn ? 'In' : 'Masuk'} ${formatWaktu(bill.order.createdAt)}'
+                    : AppStrings.of(context).availableForNewGuest,
                 style: occupied
                     ? AppTextStyles.bodySemiBold
                     : AppTextStyles.caption,
@@ -644,7 +650,9 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           const SizedBox(width: 8),
         ],
         _TableRowCta(
-          label: occupied ? 'Lanjut Input Menu' : 'Pilih & Input Menu',
+          label: occupied
+              ? AppStrings.of(context).resumeOrder
+              : AppStrings.of(context).selectAndOrder,
           occupied: occupied,
           showChevron: true,
           onPressed: () => _openTable(entry),
@@ -693,7 +701,9 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
                   ),
                   const SizedBox(width: 6),
                   StatusPill(
-                    label: occupied ? 'Open Bill' : 'Kosong',
+                    label: occupied
+                        ? 'Open Bill'
+                        : AppStrings.of(context).available,
                     tone: occupied ? StatusTone.accent : StatusTone.success,
                   ),
                 ],
@@ -723,7 +733,9 @@ class _TableListScreenState extends ConsumerState<TableListScreen> {
           const SizedBox(width: 6),
         ],
         _TableRowCta(
-          label: occupied ? 'Lanjut' : 'Pilih',
+          label: occupied
+              ? AppStrings.of(context).resumeShort
+              : AppStrings.of(context).selectShort,
           occupied: occupied,
           showChevron: false,
           compact: true,
@@ -1019,7 +1031,8 @@ class _UnassignedBillsCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'PESANAN TERSIMPAN: ONLINE & TAKE AWAY (${bills.length})',
+                    AppStrings.of(context)
+                        .savedOnlineTakeAwayHeader(bills.length),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.captionMedium.copyWith(
@@ -1154,7 +1167,7 @@ class _UnassignedBillsCard extends StatelessWidget {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            'Disimpan ${formatWaktu(saved.order.updatedAt)}',
+                                            '${AppStrings.of(context).isEn ? 'Saved' : 'Disimpan'} ${formatWaktu(saved.order.updatedAt)}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTextStyles.caption,
@@ -1193,7 +1206,7 @@ class _UnassignedBillsCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               _TableRowCta(
-                                label: 'Lanjut Bill',
+                                label: AppStrings.of(context).resumeBill,
                                 occupied: true,
                                 showChevron: true,
                                 onPressed: () => onOpenBill(saved),

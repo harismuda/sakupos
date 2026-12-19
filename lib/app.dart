@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/l10n/app_strings.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_text_styles.dart';
 import 'core/theme/app_theme.dart';
@@ -153,6 +154,7 @@ class _SeporsiAppState extends ConsumerState<SeporsiApp> {
     final brandAsync = ref.watch(brandSettingsProvider);
     final displayMode =
         ref.watch(displayModeProvider).value ?? DisplayModeOverride.auto;
+    final appLocale = ref.watch(appLocaleProvider).value ?? AppLocale.id;
     final brand = brandAsync.value ?? const BrandSettings();
     final appTitle = '${brand.storeName} - ${brand.storeTagline}';
 
@@ -168,7 +170,7 @@ class _SeporsiAppState extends ConsumerState<SeporsiApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
       routerConfig: router,
-      locale: const Locale('id', 'ID'),
+      locale: appLocale.flutterLocale,
       supportedLocales: const [
         Locale('id', 'ID'),
         Locale('en', 'US'),

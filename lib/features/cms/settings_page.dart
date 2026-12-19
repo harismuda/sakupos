@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/apk_installer.dart';
@@ -225,138 +226,171 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             constraints: const BoxConstraints(maxWidth: 440),
             child: SingleChildScrollView(
               padding: EdgeInsets.all(compact ? 16 : 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+              child: Consumer(
+                builder: (ctx, dialogRef, _) {
+                  final currentLocale =
+                      dialogRef.watch(appLocaleProvider).value ?? AppLocale.id;
+                  final s = AppStrings.fromLocale(currentLocale);
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.infoSoft,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: const FaIcon(
-                          FontAwesomeIcons.globe,
-                          size: 16,
-                          color: AppColors.info,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Bahasa Aplikasi', style: AppTextStyles.h2),
-                            Text(
-                              'Pilih bahasa tampilan kasir dan CMS.',
-                              style: AppTextStyles.caption,
+                      Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: AppColors.infoSoft,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const FaIcon(
-                          FontAwesomeIcons.xmark,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                        onPressed: () => Navigator.of(ctx).pop(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Bahasa Indonesia (Active)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.brandPrimary,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Bahasa Indonesia',
-                                style: AppTextStyles.bodySemiBold,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Bahasa utama aplikasi (Default)',
-                                style: AppTextStyles.caption,
-                              ),
-                            ],
+                            alignment: Alignment.center,
+                            child: const FaIcon(
+                              FontAwesomeIcons.globe,
+                              size: 16,
+                              color: AppColors.info,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        const StatusPill(
-                          label: 'Aktif',
-                          tone: StatusTone.success,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(s.appLanguageTitle,
+                                    style: AppTextStyles.h2),
+                                Text(
+                                  s.appLanguageSubtitle,
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: const FaIcon(
+                              FontAwesomeIcons.xmark,
+                              size: 16,
+                              color: AppColors.textSecondary,
+                            ),
+                            onPressed: () => Navigator.of(ctx).pop(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
 
-                  // English (Coming Soon)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceHover,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                      // Bahasa Indonesia
+                      InkWell(
+                        key: const Key('language_option_id'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => dialogRef
+                            .read(backupRepositoryProvider)
+                            .setAppLocale(AppLocale.id),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: currentLocale == AppLocale.id
+                                ? AppColors.surface
+                                : AppColors.surfaceHover,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: currentLocale == AppLocale.id
+                                  ? AppColors.brandPrimary
+                                  : AppColors.border,
+                              width: currentLocale == AppLocale.id ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
                             children: [
-                              Text(
-                                'English',
-                                style: AppTextStyles.bodySemiBold.copyWith(
-                                  color: AppColors.textSecondary,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Bahasa Indonesia',
+                                      style: AppTextStyles.bodySemiBold,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      s.indonesianDesc,
+                                      style: AppTextStyles.caption,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Dukungan Bahasa Inggris sedang dalam pengembangan.',
-                                style: AppTextStyles.caption,
-                              ),
+                              const SizedBox(width: 8),
+                              if (currentLocale == AppLocale.id)
+                                StatusPill(
+                                  label: s.active,
+                                  tone: StatusTone.success,
+                                ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const StatusPill(
-                          label: 'Coming Soon',
-                          tone: StatusTone.warning,
+                      ),
+                      const SizedBox(height: 10),
+
+                      // English
+                      InkWell(
+                        key: const Key('language_option_en'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => dialogRef
+                            .read(backupRepositoryProvider)
+                            .setAppLocale(AppLocale.en),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: currentLocale == AppLocale.en
+                                ? AppColors.surface
+                                : AppColors.surfaceHover,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: currentLocale == AppLocale.en
+                                  ? AppColors.brandPrimary
+                                  : AppColors.border,
+                              width: currentLocale == AppLocale.en ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'English',
+                                      style: AppTextStyles.bodySemiBold,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      s.englishDesc,
+                                      style: AppTextStyles.caption,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (currentLocale == AppLocale.en)
+                                StatusPill(
+                                  label: s.active,
+                                  tone: StatusTone.success,
+                                ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TouchButton(
-                        label: 'Tutup',
-                        variant: TouchButtonVariant.primary,
-                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TouchButton(
+                            label: s.close,
+                            variant: TouchButtonVariant.primary,
+                            onPressed: () => Navigator.of(ctx).pop(),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
+                  );
+                },
               ),
             ),
           ),
@@ -477,25 +511,31 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Pengaturan', style: AppTextStyles.h1),
+              Text(AppStrings.of(context).settingsTitle,
+                  style: AppTextStyles.h1),
               const SizedBox(height: 4),
               Text(
-                'Kelola identitas toko, pembayaran QRIS, cadangan data, dan pembaruan aplikasi.',
+                AppStrings.of(context).isEn
+                    ? 'Manage store identity, QRIS payment, local backups, and app updates.'
+                    : 'Kelola identitas toko, pembayaran QRIS, cadangan data, dan pembaruan aplikasi.',
                 style: AppTextStyles.caption,
               ),
               const SizedBox(height: 24),
 
               // Group 1: Identitas & Tampilan Toko
-              _SettingsSectionLabel(title: 'Identitas & Tampilan'),
+              _SettingsSectionLabel(
+                  title: AppStrings.of(context).settingsSectionBrand),
               const SizedBox(height: 8),
               _SettingsGroupCard(
                 children: [
                   _SettingsActionTile(
                     leading: _BrandMiniPreview(brand: brand),
-                    title: 'Identitas & Branding Aplikasi',
+                    title: AppStrings.of(context).isEn
+                        ? 'Store Identity & Branding'
+                        : 'Identitas & Branding Aplikasi',
                     subtitle:
                         '${brand.storeName} • ${brand.storeTagline} • Prefix ${brand.invoicePrefix}',
-                    actionLabel: 'Atur Brand',
+                    actionLabel: AppStrings.of(context).setBrand,
                     actionIcon: FontAwesomeIcons.pen,
                     onPressed: _openBrandModal,
                   ),
@@ -503,15 +543,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.receipt,
                     iconBg: AppColors.brandAccentSoft,
                     iconColor: AppColors.brandAccent,
-                    title: 'Template Struk & Preview Bill',
-                    subtitle:
-                        'Format ${brand.billPaperWidth} • Logo ${brand.billShowLogo ? 'tampil' : 'sembunyi'} (mengikuti logo brand) • Auto-preview ${brand.billAutoPreview ? 'aktif' : 'nonaktif'}',
+                    title: AppStrings.of(context).billTemplateTitle,
+                    subtitle: AppStrings.of(context).isEn
+                        ? 'Format ${brand.billPaperWidth} • Logo ${brand.billShowLogo ? 'shown' : 'hidden'} • Auto-preview ${brand.billAutoPreview ? 'on' : 'off'}'
+                        : 'Format ${brand.billPaperWidth} • Logo ${brand.billShowLogo ? 'tampil' : 'sembunyi'} (mengikuti logo brand) • Auto-preview ${brand.billAutoPreview ? 'aktif' : 'nonaktif'}',
                     badge: StatusPill(
                       label: brand.billPaperWidth,
                       tone: StatusTone.neutral,
                       tabular: true,
                     ),
-                    actionLabel: 'Atur Bill',
+                    actionLabel: AppStrings.of(context).isEn
+                        ? 'Edit Bill'
+                        : 'Atur Bill',
                     actionIcon: FontAwesomeIcons.receipt,
                     onPressed: _openBillTemplateModal,
                   ),
@@ -519,19 +562,29 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.print,
                     iconBg: AppColors.brandAccentSoft,
                     iconColor: AppColors.brandAccent,
-                    title: 'Printer Thermal (ESC/POS)',
+                    title: AppStrings.of(context).thermalPrinterTitle,
                     subtitle: printer.hasPrinter
-                        ? '${printer.printerName} • Auto-print ${printer.autoPrint ? 'aktif' : 'nonaktif'}'
+                        ? '${printer.printerName} • Auto-print ${printer.autoPrint ? (AppStrings.of(context).isEn ? 'on' : 'aktif') : (AppStrings.of(context).isEn ? 'off' : 'nonaktif')}'
                         : (supportsBluetoothThermalPrinter
-                            ? 'Belum ada printer dipilih (Bluetooth Android / USB & Bluetooth Windows, 58mm / 80mm).'
-                            : 'Cetak langsung tersedia di Android & Windows (fallback ke Preview Bill / PNG di Web).'),
+                            ? (AppStrings.of(context).isEn
+                                ? 'No printer selected yet (Android Bluetooth / Windows USB & Bluetooth, 58mm / 80mm).'
+                                : 'Belum ada printer dipilih (Bluetooth Android / USB & Bluetooth Windows, 58mm / 80mm).')
+                            : (AppStrings.of(context).isEn
+                                ? 'Direct printing is available on Android & Windows (falls back to Preview Bill / PNG on Web).'
+                                : 'Cetak langsung tersedia di Android & Windows (fallback ke Preview Bill / PNG di Web).')),
                     badge: StatusPill(
-                      label: printer.hasPrinter ? 'Terhubung' : 'Belum Atur',
+                      label: printer.hasPrinter
+                          ? (AppStrings.of(context).isEn
+                              ? 'Connected'
+                              : 'Terhubung')
+                          : (AppStrings.of(context).isEn
+                              ? 'Not Set'
+                              : 'Belum Atur'),
                       tone: printer.hasPrinter
                           ? StatusTone.success
                           : StatusTone.neutral,
                     ),
-                    actionLabel: 'Atur Printer',
+                    actionLabel: AppStrings.of(context).setPrinter,
                     actionIcon: FontAwesomeIcons.print,
                     onPressed: _openPrinterModal,
                   ),
@@ -539,36 +592,56 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.tabletScreenButton,
                     iconBg: AppColors.infoSoft,
                     iconColor: AppColors.info,
-                    title: 'Mode Tampilan',
+                    title: AppStrings.of(context).isEn
+                        ? 'Display Mode'
+                        : 'Mode Tampilan',
                     subtitle: switch (displayMode) {
-                      DisplayModeOverride.auto =>
-                        'Otomatis menyesuaikan layar HP (Portrait) atau Tablet (Landscape).',
-                      DisplayModeOverride.phone =>
-                        'Dipaksa menggunakan Mode HP (Portrait).',
-                      DisplayModeOverride.tablet =>
-                        'Dipaksa menggunakan Mode Tablet (Landscape).',
+                      DisplayModeOverride.auto => AppStrings.of(context).isEn
+                          ? 'Automatically adapts to Phone (Portrait) or Tablet (Landscape).'
+                          : 'Otomatis menyesuaikan layar HP (Portrait) atau Tablet (Landscape).',
+                      DisplayModeOverride.phone => AppStrings.of(context).isEn
+                          ? 'Forced to Phone Mode (Portrait).'
+                          : 'Dipaksa menggunakan Mode HP (Portrait).',
+                      DisplayModeOverride.tablet => AppStrings.of(context).isEn
+                          ? 'Forced to Tablet Mode (Landscape).'
+                          : 'Dipaksa menggunakan Mode Tablet (Landscape).',
                     },
                     badge: StatusPill(
-                      label: displayMode.shortBadge,
+                      label: AppStrings.of(context).isEn
+                          ? switch (displayMode) {
+                              DisplayModeOverride.auto => 'Auto',
+                              DisplayModeOverride.phone => 'Phone',
+                              DisplayModeOverride.tablet => 'Tablet',
+                            }
+                          : displayMode.shortBadge,
                       tone: displayMode == DisplayModeOverride.auto
                           ? StatusTone.neutral
                           : StatusTone.success,
                     ),
-                    actionLabel: 'Atur Tampilan',
+                    actionLabel: AppStrings.of(context).setDisplay,
                     onPressed: () => _openDisplayModeModal(displayMode),
                   ),
-                  _SettingsActionTile(
-                    icon: FontAwesomeIcons.globe,
-                    iconBg: AppColors.infoSoft,
-                    iconColor: AppColors.info,
-                    title: 'Bahasa Aplikasi',
-                    subtitle: 'Bahasa Indonesia (English: Coming Soon)',
-                    badge: const StatusPill(
-                      label: 'ID',
-                      tone: StatusTone.neutral,
-                    ),
-                    actionLabel: 'Atur Bahasa',
-                    onPressed: _openLanguageModal,
+                  Builder(
+                    builder: (ctx) {
+                      final activeLocale =
+                          ref.watch(appLocaleProvider).value ?? AppLocale.id;
+                      final s = AppStrings.of(ctx);
+                      return _SettingsActionTile(
+                        icon: FontAwesomeIcons.globe,
+                        iconBg: AppColors.infoSoft,
+                        iconColor: AppColors.info,
+                        title: s.appLanguageTitle,
+                        subtitle: activeLocale.displayName,
+                        badge: StatusPill(
+                          label: activeLocale.code.toUpperCase(),
+                          tone: activeLocale == AppLocale.en
+                              ? StatusTone.info
+                              : StatusTone.neutral,
+                        ),
+                        actionLabel: s.setLanguage,
+                        onPressed: _openLanguageModal,
+                      );
+                    },
                   ),
                   if (supportsHomeShortcut)
                     _SettingsActionTile(
@@ -587,7 +660,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const SizedBox(height: 22),
 
               // Group 2: Pembayaran & Data Lokal
-              _SettingsSectionLabel(title: 'Pembayaran & Data Lokal'),
+              _SettingsSectionLabel(
+                title: AppStrings.of(context).isEn
+                    ? 'Payments & Local Data'
+                    : 'Pembayaran & Data Lokal',
+              ),
               const SizedBox(height: 8),
               _SettingsGroupCard(
                 children: [
@@ -595,17 +672,25 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.qrcode,
                     iconBg: AppColors.infoSoft,
                     iconColor: AppColors.info,
-                    title: 'QRIS Merchant Offline',
+                    title: AppStrings.of(context).isEn
+                        ? 'Offline Merchant QRIS'
+                        : 'QRIS Merchant Offline',
                     subtitle: brand.qrisNmid.isNotEmpty
                         ? 'NMID: ${brand.qrisNmid}'
                         : (hasQrisFile
-                            ? 'Gambar QRIS custom tersimpan di perangkat.'
-                            : 'Belum ada gambar QRIS custom (menggunakan placeholder).'),
+                            ? (AppStrings.of(context).isEn
+                                ? 'Custom QRIS image saved on this device.'
+                                : 'Gambar QRIS custom tersimpan di perangkat.')
+                            : (AppStrings.of(context).isEn
+                                ? 'No custom QRIS image yet (using placeholder).'
+                                : 'Belum ada gambar QRIS custom (menggunakan placeholder).')),
                     badge: StatusPill(
-                      label: hasQrisFile ? 'Aktif' : 'Default',
+                      label: hasQrisFile
+                          ? AppStrings.of(context).active
+                          : 'Default',
                       tone: hasQrisFile ? StatusTone.success : StatusTone.neutral,
                     ),
-                    actionLabel: 'Atur QRIS',
+                    actionLabel: AppStrings.of(context).setQris,
                     actionIcon: FontAwesomeIcons.qrcode,
                     onPressed: _openQrisModal,
                   ),
@@ -614,8 +699,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     iconBg: AppColors.brandAccentSoft,
                     iconColor: AppColors.brandAccent,
                     title: 'Backup Database (.sqlite)',
-                    subtitle:
-                        'Simpan salinan penuh menu, transaksi, dan laporan secara offline.',
+                    subtitle: AppStrings.of(context).isEn
+                        ? 'Save a full offline copy of menu, transactions, and reports.'
+                        : 'Simpan salinan penuh menu, transaksi, dan laporan secara offline.',
                     actionLabel: 'Backup',
                     actionVariant: TouchButtonVariant.accent,
                     loading: _busyBackup,
@@ -626,8 +712,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     iconBg: AppColors.surfaceSubtle,
                     iconColor: AppColors.textSecondary,
                     title: 'Restore Database (.sqlite)',
-                    subtitle:
-                        'Pulihkan seluruh data toko dari file cadangan .sqlite sebelumnya.',
+                    subtitle: AppStrings.of(context).isEn
+                        ? 'Restore all store data from a previous .sqlite backup file.'
+                        : 'Pulihkan seluruh data toko dari file cadangan .sqlite sebelumnya.',
                     actionLabel: 'Restore',
                     loading: _busyRestore,
                     onPressed: _restoreDatabase,
@@ -659,12 +746,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pengingat Backup Berkala',
+                                AppStrings.of(context).backupReminderTitle,
                                 style: AppTextStyles.bodySemiBold,
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Tampilkan pengingat backup .sqlite setiap 7 hari atau 20 transaksi.',
+                                AppStrings.of(context).backupReminderDesc,
                                 style: AppTextStyles.caption,
                               ),
                             ],
@@ -689,7 +776,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const SizedBox(height: 22),
 
               // Group 3: Aplikasi & Bantuan
-              _SettingsSectionLabel(title: 'Aplikasi & Bantuan'),
+              _SettingsSectionLabel(
+                  title: AppStrings.of(context).settingsSectionApp),
               const SizedBox(height: 8),
               _SettingsGroupCard(
                 children: [
@@ -697,7 +785,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: FontAwesomeIcons.arrowsRotate,
                     iconBg: AppColors.infoSoft,
                     iconColor: AppColors.info,
-                    title: 'Pembaruan Aplikasi',
+                    title: AppStrings.of(context).appUpdateTitle,
                     subtitle: updateState.availableUpdate != null
                         ? 'Versi baru v${updateState.availableUpdate!.latestVersion} siap diunduh.'
                         : 'Versi saat ini v${updateState.currentVersion} (opsional saat online).',
@@ -729,7 +817,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     subtitle: errCount > 0
                         ? '$errCount log error lokal siap dilampirkan otomatis.'
                         : 'Kirim laporan kendala langsung dari aplikasi.',
-                    actionLabel: 'Laporkan',
+                    actionLabel: AppStrings.of(context).reportBtn,
                     onPressed: () => showIssueReportModal(
                       context,
                       appVersion: updateState.currentVersion,
@@ -1311,7 +1399,7 @@ class _BrandSettingsDialogState extends ConsumerState<_BrandSettingsDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: _busyBrand
@@ -1337,7 +1425,7 @@ class _BrandSettingsDialogState extends ConsumerState<_BrandSettingsDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: _busyBrand
                           ? null
@@ -1575,7 +1663,7 @@ class _QrisSettingsDialogState extends ConsumerState<_QrisSettingsDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: _savingNmid
@@ -1601,7 +1689,7 @@ class _QrisSettingsDialogState extends ConsumerState<_QrisSettingsDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: _savingNmid
                           ? null
@@ -2052,7 +2140,7 @@ class _BillTemplateSettingsDialogState
                   if (isStackedTabs)
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: _busySave
@@ -2062,7 +2150,7 @@ class _BillTemplateSettingsDialogState
                     )
                   else
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: _busySave
                           ? null

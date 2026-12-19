@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -91,28 +92,38 @@ class _MenuPageState extends ConsumerState<MenuPage> {
   }
 
   Future<void> _confirmClearSampleData() async {
+    final isEn = AppStrings.of(context).isEn;
     final ok = await showConfirmDialog(
       context,
-      title: 'Hapus Semua Data Contoh?',
-      message:
-          'Menu, kategori, bundling, dan diskon contoh bawaan onboarding akan dihapus. Menu asli yang Anda tambahkan sendiri tetap aman.',
-      confirmLabel: 'Ya, Hapus Data Contoh',
+      title: isEn ? 'Clear All Sample Data?' : 'Hapus Semua Data Contoh?',
+      message: isEn
+          ? 'Onboarding sample menu, categories, bundles, and discounts will be removed. Items you added yourself stay safe.'
+          : 'Menu, kategori, bundling, dan diskon contoh bawaan onboarding akan dihapus. Menu asli yang Anda tambahkan sendiri tetap aman.',
+      confirmLabel: isEn ? 'Yes, Clear Sample Data' : 'Ya, Hapus Data Contoh',
       destructive: true,
     );
     if (!ok || !mounted) return;
     await ref.read(onboardingRepositoryProvider).clearSampleData();
     if (mounted) {
-      _showSnack('Data contoh berhasil dihapus. Katalog siap diisi menu asli!');
+      _showSnack(
+        isEn
+            ? 'Sample data cleared. Ready for your real menu!'
+            : 'Data contoh berhasil dihapus. Katalog siap diisi menu asli!',
+      );
     }
   }
 
   Future<void> _deleteProduct(Product product) async {
+    final isEn = AppStrings.of(context).isEn;
     final ok = await showConfirmDialog(
       context,
-      title: 'Hapus Menu "${product.name}"?',
-      message:
-          'Menu akan dihapus permanen dari katalog. Riwayat transaksi lama tetap tersimpan aman.',
-      confirmLabel: 'Ya, Hapus Menu',
+      title: isEn
+          ? 'Delete Menu "${product.name}"?'
+          : 'Hapus Menu "${product.name}"?',
+      message: isEn
+          ? 'This menu will be permanently deleted from the catalog. Past transaction history remains safe.'
+          : 'Menu akan dihapus permanen dari katalog. Riwayat transaksi lama tetap tersimpan aman.',
+      confirmLabel: isEn ? 'Yes, Delete Menu' : 'Ya, Hapus Menu',
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -163,9 +174,11 @@ class _MenuPageState extends ConsumerState<MenuPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Kategori & Menu', style: AppTextStyles.h1),
+                  Text(AppStrings.of(context).cmsMenu, style: AppTextStyles.h1),
                   Text(
-                    'Kelola produk, stok harian, dan tarif Dual Pricing (Dine In & Online)',
+                    AppStrings.of(context).isEn
+                        ? 'Manage products, daily stock, and Dual Pricing (Dine In & Online)'
+                        : 'Kelola produk, stok harian, dan tarif Dual Pricing (Dine In & Online)',
                     style: AppTextStyles.caption,
                   ),
                 ],
@@ -175,7 +188,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 runSpacing: 8,
                 children: [
                   TouchButton(
-                    label: 'Kelola Kategori',
+                    label: AppStrings.of(context).isEn
+                        ? 'Manage Categories'
+                        : 'Kelola Kategori',
                     icon: FontAwesomeIcons.sliders,
                     variant: TouchButtonVariant.outline,
                     minHeight: isCompact ? 40 : 44,
@@ -186,7 +201,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                     onPressed: _openCategoryManager,
                   ),
                   TouchButton(
-                    label: 'Tambah Menu',
+                    label: AppStrings.of(context).isEn
+                        ? 'Add Menu'
+                        : 'Tambah Menu',
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
                     minHeight: isCompact ? 40 : 44,
@@ -231,7 +248,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Data contoh UMKM sedang aktif. Hapus kapan saja saat siap pakai menu asli.',
+                          AppStrings.of(context).isEn
+                              ? 'Sample UMKM data is active. Remove anytime when ready to use your real menu.'
+                              : 'Data contoh UMKM sedang aktif. Hapus kapan saja saat siap pakai menu asli.',
                           style: AppTextStyles.captionMedium.copyWith(
                             color: AppColors.info,
                           ),
@@ -241,7 +260,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   ),
                   TouchButton(
                     key: const Key('clear_sample_data_btn'),
-                    label: 'Hapus Data Contoh',
+                    label: AppStrings.of(context).isEn
+                        ? 'Clear Sample Data'
+                        : 'Hapus Data Contoh',
                     icon: FontAwesomeIcons.trash,
                     variant: TouchButtonVariant.outline,
                     minHeight: 36,
@@ -262,10 +283,12 @@ class _MenuPageState extends ConsumerState<MenuPage> {
           if (isCompact) ...[
             TextField(
               onChanged: (v) => setState(() => _search = v),
-              decoration: const InputDecoration(
-                hintText: 'Cari nama menu...',
+              decoration: InputDecoration(
+                hintText: AppStrings.of(context).isEn
+                    ? 'Search menu name...'
+                    : 'Cari nama menu...',
                 fillColor: AppColors.surface,
-                prefixIcon: Padding(
+                prefixIcon: const Padding(
                   padding: EdgeInsets.only(left: 12, right: 8),
                   child: FaIcon(
                     FontAwesomeIcons.magnifyingGlass,
@@ -273,7 +296,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                     color: AppColors.textMuted,
                   ),
                 ),
-                prefixIconConstraints: BoxConstraints(
+                prefixIconConstraints: const BoxConstraints(
                   minWidth: 36,
                   minHeight: 36,
                 ),
@@ -286,7 +309,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   _FilterChipButton(
-                    label: 'Semua (${products.length})',
+                    label: '${AppStrings.of(context).allShort} (${products.length})',
                     selected: _selectedCategoryId == null,
                     onTap: () => setState(() => _selectedCategoryId = null),
                   ),
@@ -311,10 +334,12 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   width: 280,
                   child: TextField(
                     onChanged: (v) => setState(() => _search = v),
-                    decoration: const InputDecoration(
-                      hintText: 'Cari nama menu...',
+                    decoration: InputDecoration(
+                      hintText: AppStrings.of(context).isEn
+                          ? 'Search menu name...'
+                          : 'Cari nama menu...',
                       fillColor: AppColors.surface,
-                      prefixIcon: Padding(
+                      prefixIcon: const Padding(
                         padding: EdgeInsets.only(left: 12, right: 8),
                         child: FaIcon(
                           FontAwesomeIcons.magnifyingGlass,
@@ -322,7 +347,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                           color: AppColors.textMuted,
                         ),
                       ),
-                      prefixIconConstraints: BoxConstraints(
+                      prefixIconConstraints: const BoxConstraints(
                         minWidth: 36,
                         minHeight: 36,
                       ),
@@ -330,7 +355,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   ),
                 ),
                 _FilterChipButton(
-                  label: 'Semua (${products.length})',
+                  label: '${AppStrings.of(context).allShort} (${products.length})',
                   selected: _selectedCategoryId == null,
                   onTap: () => setState(() => _selectedCategoryId = null),
                 ),
@@ -492,20 +517,39 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                             ),
                             dataRowMinHeight: 58,
                             dataRowMaxHeight: 68,
-                            columns: const [
-                              DataColumn(label: Text('Menu')),
-                              DataColumn(label: Text('Kategori')),
-                              DataColumn(label: Text('Stok'), numeric: true),
+                            columns: [
+                              const DataColumn(label: Text('Menu')),
                               DataColumn(
-                                label: Text('Harga Dine In'),
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Category'
+                                    : 'Kategori'),
+                              ),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Stock'
+                                    : 'Stok'),
                                 numeric: true,
                               ),
                               DataColumn(
-                                label: Text('Harga Online'),
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Dine In Price'
+                                    : 'Harga Dine In'),
                                 numeric: true,
                               ),
-                              DataColumn(label: Text('Aktif')),
-                              DataColumn(label: Text('Aksi')),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Online Price'
+                                    : 'Harga Online'),
+                                numeric: true,
+                              ),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).active),
+                              ),
+                              DataColumn(
+                                label: Text(AppStrings.of(context).isEn
+                                    ? 'Action'
+                                    : 'Aksi'),
+                              ),
                             ],
                             rows: [
                               for (final item in filtered)
@@ -749,7 +793,13 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
               children: [
                 Expanded(
                   child: Text(
-                    isEdit ? 'Edit Menu' : 'Tambah Menu Baru',
+                    isEdit
+                        ? (AppStrings.of(context).isEn
+                            ? 'Edit Menu'
+                            : 'Edit Menu')
+                        : (AppStrings.of(context).isEn
+                            ? 'Add New Menu'
+                            : 'Tambah Menu Baru'),
                     style: AppTextStyles.h2,
                   ),
                 ),
@@ -772,19 +822,29 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Nama Menu', style: AppTextStyles.captionMedium),
+                    Text(
+                      AppStrings.of(context).isEn ? 'Menu Name' : 'Nama Menu',
+                      style: AppTextStyles.captionMedium,
+                    ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _nameCtrl,
-                      decoration: const InputDecoration(
-                        hintText: 'Contoh: Kopi Susu Seporsi',
+                      decoration: InputDecoration(
+                        hintText: AppStrings.of(context).isEn
+                            ? 'e.g. Iced Caramel Latte'
+                            : 'Contoh: Kopi Susu Seporsi',
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
-                          ? 'Nama menu wajib diisi'
+                          ? (AppStrings.of(context).isEn
+                              ? 'Menu name is required'
+                              : 'Nama menu wajib diisi')
                           : null,
                     ),
                     const SizedBox(height: 14),
-                    Text('Kategori', style: AppTextStyles.captionMedium),
+                    Text(
+                      AppStrings.of(context).isEn ? 'Category' : 'Kategori',
+                      style: AppTextStyles.captionMedium,
+                    ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<int>(
                       initialValue: _categoryId,
@@ -801,15 +861,19 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Deskripsi Singkat (Opsional)',
+                      AppStrings.of(context).isEn
+                          ? 'Short Description (Optional)'
+                          : 'Deskripsi Singkat (Opsional)',
                       style: AppTextStyles.captionMedium,
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _descCtrl,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        hintText: 'Keterangan rasa atau ukuran porsi',
+                      decoration: InputDecoration(
+                        hintText: AppStrings.of(context).isEn
+                            ? 'Flavor notes or portion size'
+                            : 'Keterangan rasa atau ukuran porsi',
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -820,7 +884,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Harga Dine In (Rp)',
+                                AppStrings.of(context).isEn
+                                    ? 'Dine In Price (Rp)'
+                                    : 'Harga Dine In (Rp)',
                                 style: AppTextStyles.captionMedium,
                               ),
                               const SizedBox(height: 6),
@@ -835,7 +901,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                                   hintText: '12000',
                                 ),
                                 validator: (v) => (v == null || v.isEmpty)
-                                    ? 'Wajib diisi'
+                                    ? (AppStrings.of(context).isEn
+                                        ? 'Required'
+                                        : 'Wajib diisi')
                                     : null,
                               ),
                             ],
@@ -847,7 +915,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Harga Online (Rp)',
+                                AppStrings.of(context).isEn
+                                    ? 'Online Price (Rp)'
+                                    : 'Harga Online (Rp)',
                                 style: AppTextStyles.captionMedium.copyWith(
                                   color: AppColors.online,
                                 ),
@@ -864,7 +934,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                                   hintText: '15000',
                                 ),
                                 validator: (v) => (v == null || v.isEmpty)
-                                    ? 'Wajib diisi'
+                                    ? (AppStrings.of(context).isEn
+                                        ? 'Required'
+                                        : 'Wajib diisi')
                                     : null,
                               ),
                             ],
@@ -873,7 +945,12 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text('Stok Tersedia', style: AppTextStyles.captionMedium),
+                    Text(
+                      AppStrings.of(context).isEn
+                          ? 'Available Stock'
+                          : 'Stok Tersedia',
+                      style: AppTextStyles.captionMedium,
+                    ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _stockCtrl,
@@ -881,8 +958,11 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       style: AppTextStyles.numericBody,
                       decoration: const InputDecoration(hintText: '0'),
-                      validator: (v) =>
-                          (v == null || v.isEmpty) ? 'Stok wajib diisi' : null,
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? (AppStrings.of(context).isEn
+                              ? 'Stock is required'
+                              : 'Stok wajib diisi')
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     Container(
@@ -902,11 +982,15 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Status Aktif',
+                                  AppStrings.of(context).isEn
+                                      ? 'Active Status'
+                                      : 'Status Aktif',
                                   style: AppTextStyles.bodySemiBold,
                                 ),
                                 Text(
-                                  'Tampilkan menu ini di layar kasir',
+                                  AppStrings.of(context).isEn
+                                      ? 'Show this menu on the cashier screen'
+                                      : 'Tampilkan menu ini di layar kasir',
                                   style: AppTextStyles.caption,
                                 ),
                               ],
@@ -949,7 +1033,7 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
               children: [
                 Expanded(
                   child: TouchButton(
-                    label: 'Batal',
+                    label: AppStrings.of(context).cancel,
                     variant: TouchButtonVariant.outline,
                     expanded: true,
                     onPressed: () => Navigator.of(context).pop(),
@@ -959,7 +1043,7 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                 Expanded(
                   flex: 2,
                   child: TouchButton(
-                    label: isEdit ? 'Simpan Perubahan' : 'Simpan Menu',
+                    label: isEdit ? (AppStrings.of(context).isEn ? 'Save Changes' : 'Simpan Perubahan') : (AppStrings.of(context).isEn ? 'Save Menu' : 'Simpan Menu'),
                     icon: FontAwesomeIcons.check,
                     variant: TouchButtonVariant.accent,
                     expanded: true,
@@ -996,7 +1080,16 @@ class _CategoryManagerDialogState
   }
 
   Future<void> _addCategory() async {
+    final isEn = AppStrings.of(context).isEn;
     setState(() => _error = null);
+    if (_newNameCtrl.text.trim().isEmpty) {
+      setState(
+        () => _error = isEn
+            ? 'Category name is required.'
+            : 'Nama kategori wajib diisi.',
+      );
+      return;
+    }
     try {
       await ref
           .read(catalogRepositoryProvider)
@@ -1020,25 +1113,34 @@ class _CategoryManagerDialogState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Ubah Nama Kategori', style: AppTextStyles.h2),
+                Text(
+                  AppStrings.of(context).isEn
+                      ? 'Rename Category'
+                      : 'Ubah Nama Kategori',
+                  style: AppTextStyles.h2,
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: ctrl,
                   autofocus: true,
-                  decoration: const InputDecoration(hintText: 'Nama kategori'),
+                  decoration: InputDecoration(
+                    hintText: AppStrings.of(context).isEn
+                        ? 'Category name'
+                        : 'Nama kategori',
+                  ),
                 ),
                 const SizedBox(height: 18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: () => Navigator.of(ctx).pop(),
                     ),
                     const SizedBox(width: 8),
                     TouchButton(
-                      label: 'Simpan',
+                      label: AppStrings.of(context).save,
                       variant: TouchButtonVariant.accent,
                       onPressed: () => Navigator.of(ctx).pop(ctrl.text),
                     ),
@@ -1064,11 +1166,15 @@ class _CategoryManagerDialogState
   }
 
   Future<void> _deleteCategory(Category cat) async {
+    final isEn = AppStrings.of(context).isEn;
     final ok = await showConfirmDialog(
       context,
-      title: 'Hapus Kategori "${cat.name}"?',
-      message:
-          'Kategori hanya dapat dihapus permanen jika sudah tidak memiliki produk.',
+      title: isEn
+          ? 'Delete Category "${cat.name}"?'
+          : 'Hapus Kategori "${cat.name}"?',
+      message: isEn
+          ? 'A category can only be permanently deleted when it has no products.'
+          : 'Kategori hanya dapat dihapus permanen jika sudah tidak memiliki produk.',
       confirmLabel: 'Hapus',
       destructive: true,
     );
@@ -1101,7 +1207,12 @@ class _CategoryManagerDialogState
               Row(
                 children: [
                   Expanded(
-                    child: Text('Kelola Kategori', style: AppTextStyles.h2),
+                    child: Text(
+                      AppStrings.of(context).isEn
+                          ? 'Manage Categories'
+                          : 'Kelola Kategori',
+                      style: AppTextStyles.h2,
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Tutup',
@@ -1122,15 +1233,19 @@ class _CategoryManagerDialogState
                       controller: _newNameCtrl,
                       decoration: InputDecoration(
                         hintText: compact
-                            ? 'Nama kategori baru...'
-                            : 'Tambah kategori baru (mis. Snack)...',
+                            ? (AppStrings.of(context).isEn
+                                ? 'New category name...'
+                                : 'Nama kategori baru...')
+                            : (AppStrings.of(context).isEn
+                                ? 'Add new category (e.g. Snacks)...'
+                                : 'Tambah kategori baru (mis. Snack)...'),
                       ),
                       onSubmitted: (_) => _addCategory(),
                     ),
                   ),
                   const SizedBox(width: 8),
                   TouchButton(
-                    label: 'Tambah',
+                    label: AppStrings.of(context).isEn ? 'Add' : 'Tambah',
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
                     padding: compact
@@ -1179,7 +1294,13 @@ class _CategoryManagerDialogState
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(
-                        cat.isActive ? 'Aktif di Kasir' : 'Nonaktif',
+                        cat.isActive
+                            ? (AppStrings.of(context).isEn
+                                ? 'Active on Cashier'
+                                : 'Aktif di Kasir')
+                            : (AppStrings.of(context).isEn
+                                ? 'Inactive'
+                                : 'Nonaktif'),
                         style: AppTextStyles.caption,
                       ),
                       trailing: Row(

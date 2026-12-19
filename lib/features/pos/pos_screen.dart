@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -210,6 +211,7 @@ class PosScreen extends ConsumerWidget {
     final posState = ref.watch(posControllerProvider);
     final shiftAsync = ref.watch(activeShiftProvider);
     final needsOpening = shiftAsync.hasValue && shiftAsync.value == null;
+    final s = AppStrings.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.bgCanvas,
@@ -243,8 +245,8 @@ class PosScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         isCompactMobile
-                            ? 'Buka shift sebelum transaksi.'
-                            : 'Shift kasir belum dibuka. Catat modal awal (Opening) sebelum memproses pembayaran.',
+                            ? s.shiftNotOpenBannerCompact
+                            : s.shiftNotOpenBanner,
                         style: AppTextStyles.captionMedium.copyWith(
                           color: AppColors.warning,
                         ),
@@ -252,7 +254,7 @@ class PosScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     TouchButton(
-                      label: isCompactMobile ? 'Buka Shift' : 'Buka Shift Sekarang',
+                      label: isCompactMobile ? s.openShift : s.openShiftNow,
                       variant: TouchButtonVariant.accent,
                       minHeight: 34,
                       padding: const EdgeInsets.symmetric(
@@ -319,7 +321,7 @@ class PosScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: 10),
                               TouchButton(
-                                label: 'Lihat Keranjang',
+                                label: s.viewCart,
                                 icon: FontAwesomeIcons.receipt,
                                 variant: TouchButtonVariant.primary,
                                 minHeight: 44,

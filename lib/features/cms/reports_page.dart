@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -216,7 +217,12 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Laporan Keuangan', style: AppTextStyles.h1),
+                      Text(
+                        AppStrings.of(context).isEn
+                            ? 'Financial Reports'
+                            : 'Laporan Keuangan',
+                        style: AppTextStyles.h1,
+                      ),
                       Text(
                         'Periode: ${formatTanggalId(_startDate)} - ${formatTanggalId(_endDate)}',
                         style: AppTextStyles.numericCaption,

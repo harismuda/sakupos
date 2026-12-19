@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/screen_layout.dart';
@@ -191,7 +192,7 @@ class _TablesPageState extends ConsumerState<TablesPage> {
     bool isDialog = false,
   }) {
     final title = _creatingNew || _selectedTableId == null
-        ? 'Tambah Meja Baru'
+        ? (AppStrings.of(context).isEn ? 'Add New Table' : 'Tambah Meja Baru')
         : 'Edit Meja';
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -272,22 +273,32 @@ class _TablesPageState extends ConsumerState<TablesPage> {
           ),
         ),
         const SizedBox(height: 12),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text('Status Meja Aktif', style: AppTextStyles.bodySemiBold),
-          subtitle: Text(
-            'Meja nonaktif tidak muncul di kasir.',
-            style: AppTextStyles.caption,
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              AppStrings.of(context).isEn
+                  ? 'Active Table Status'
+                  : 'Status Meja Aktif',
+              style: AppTextStyles.bodySemiBold,
+            ),
+            subtitle: Text(
+              AppStrings.of(context).isEn
+                  ? 'Inactive tables are hidden on the cashier screen.'
+                  : 'Meja nonaktif tidak muncul di kasir.',
+              style: AppTextStyles.caption,
+            ),
+            value: _isActive,
+            onChanged: (v) {
+              setState(() => _isActive = v);
+              onStateChanged?.call();
+            },
           ),
-          value: _isActive,
-          onChanged: (v) {
-            setState(() => _isActive = v);
-            onStateChanged?.call();
-          },
         ),
         const SizedBox(height: 16),
         TouchButton(
-          label: 'Simpan Meja',
+          label: AppStrings.of(context).isEn ? 'Save Table' : 'Simpan Meja',
           icon: FontAwesomeIcons.check,
           variant: TouchButtonVariant.accent,
           expanded: true,
@@ -392,7 +403,12 @@ class _TablesPageState extends ConsumerState<TablesPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Manajemen Meja', style: AppTextStyles.h1),
+                      Text(
+                        AppStrings.of(context).isEn
+                            ? 'Table Management'
+                            : 'Manajemen Meja',
+                        style: AppTextStyles.h1,
+                      ),
                       if (!isCompact)
                         Text(
                           'Atur daftar meja, kapasitas kursi, dan area layanan Dine In.',
@@ -401,7 +417,11 @@ class _TablesPageState extends ConsumerState<TablesPage> {
                     ],
                   ),
                   TouchButton(
-                    label: isCompact ? 'Meja' : 'Tambah Meja',
+                    label: isCompact
+                        ? AppStrings.of(context).cmsTables
+                        : (AppStrings.of(context).isEn
+                            ? 'Add Table'
+                            : 'Tambah Meja'),
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
                     onPressed: () {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/screen_layout.dart';
@@ -48,6 +49,7 @@ class PosTopBar extends ConsumerWidget {
     final session = ref.watch(authControllerProvider).session;
     final posState = ref.watch(posControllerProvider);
     final activeShift = ref.watch(activeShiftProvider).value;
+    final s = AppStrings.of(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isCompactMobile = isCompactMobileWidth(screenWidth);
     final isWide = screenWidth >= 960;
@@ -144,7 +146,7 @@ class PosTopBar extends ConsumerWidget {
             const SizedBox(width: 6),
             if (activeShift == null) ...[
               TouchButton(
-                label: 'Buka Shift',
+                label: s.openShift,
                 variant: TouchButtonVariant.primary,
                 minHeight: 38,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -185,7 +187,7 @@ class PosTopBar extends ConsumerWidget {
                         color: AppColors.textPrimary,
                       ),
                       const SizedBox(width: 10),
-                      Text('Riwayat Hari Ini', style: AppTextStyles.bodyMedium),
+                      Text(s.todayHistory, style: AppTextStyles.bodyMedium),
                     ],
                   ),
                 ),
@@ -236,7 +238,7 @@ class PosTopBar extends ConsumerWidget {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'Tutup Shift',
+                          s.closeShift,
                           style: AppTextStyles.bodyMedium.copyWith(
                             color: AppColors.brandAccent,
                             fontWeight: FontWeight.w600,
@@ -256,7 +258,7 @@ class PosTopBar extends ConsumerWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'Ganti User',
+                        s.switchUser,
                         style: AppTextStyles.bodyMedium.copyWith(
                           color: AppColors.danger,
                         ),
@@ -331,7 +333,7 @@ class PosTopBar extends ConsumerWidget {
                         ),
                         const SizedBox(width: 7),
                         Text(
-                          isWide ? 'Daftar Meja' : 'Meja',
+                          isWide ? s.tableList : s.tableListShort,
                           style: AppTextStyles.captionMedium.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
@@ -349,7 +351,7 @@ class PosTopBar extends ConsumerWidget {
 
           // Light borderless ghost navigation cluster (synced with Penpot)
           _NavbarGhostAction(
-            label: 'Riwayat',
+            label: s.history,
             icon: FontAwesomeIcons.receipt,
             onPressed: () => showTodayHistoryModal(context),
           ),
@@ -381,8 +383,8 @@ class PosTopBar extends ConsumerWidget {
           // Primary operational CTA (Shift status)
           TouchButton(
             label: activeShift == null
-                ? (isWide ? 'Buka Shift' : 'Buka')
-                : (isWide ? 'Tutup Shift' : 'Shift'),
+                ? (isWide ? s.openShift : (s.isEn ? 'Open' : 'Buka'))
+                : (isWide ? s.closeShift : 'Shift'),
             icon: activeShift == null
                 ? FontAwesomeIcons.cashRegister
                 : FontAwesomeIcons.lock,
@@ -453,7 +455,7 @@ class PosTopBar extends ConsumerWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'Ganti User',
+                        s.switchUser,
                         style: AppTextStyles.bodyMedium.copyWith(
                           color: AppColors.danger,
                         ),

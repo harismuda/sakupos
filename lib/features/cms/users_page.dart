@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/screen_layout.dart';
@@ -71,7 +72,8 @@ class _UsersPageState extends ConsumerState<UsersPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('User & PIN', style: AppTextStyles.h1),
+                  Text(AppStrings.of(context).cmsUsers,
+                      style: AppTextStyles.h1),
                   const SizedBox(height: 2),
                   Text(
                     'Kelola akun kasir (Staff) dan System Administrator. Setiap akun aktif wajib memiliki PIN 6 digit unik.',
@@ -80,7 +82,9 @@ class _UsersPageState extends ConsumerState<UsersPage> {
                 ],
               ),
               TouchButton(
-                label: 'Tambah User',
+                label: AppStrings.of(context).isEn
+                    ? 'Add User'
+                    : 'Tambah User',
                 icon: FontAwesomeIcons.plus,
                 variant: TouchButtonVariant.accent,
                 onPressed: () => _openUserEditor(),
@@ -410,7 +414,13 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                isEdit ? 'Edit User & Reset PIN' : 'Tambah User Baru',
+                isEdit
+                    ? (AppStrings.of(context).isEn
+                        ? 'Edit User & Reset PIN'
+                        : 'Edit User & Reset PIN')
+                    : (AppStrings.of(context).isEn
+                        ? 'Add New User'
+                        : 'Tambah User Baru'),
                 style: AppTextStyles.h2,
               ),
               const SizedBox(height: 16),
@@ -519,7 +529,7 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: () => Navigator.of(context).pop(),
@@ -528,7 +538,7 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: TouchButton(
-                        label: 'Simpan',
+                        label: AppStrings.of(context).save,
                         icon: FontAwesomeIcons.check,
                         variant: TouchButtonVariant.accent,
                         expanded: true,
@@ -543,13 +553,13 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(width: 10),
                     TouchButton(
-                      label: 'Simpan',
+                      label: AppStrings.of(context).save,
                       icon: FontAwesomeIcons.check,
                       variant: TouchButtonVariant.accent,
                       loading: _saving,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -75,7 +76,12 @@ class DiscountsPage extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Aturan Diskon', style: AppTextStyles.h1),
+                  Text(
+                    AppStrings.of(context).isEn
+                        ? 'Discount Rules'
+                        : 'Aturan Diskon',
+                    style: AppTextStyles.h1,
+                  ),
                   Text(
                     'Atur preset diskon Persentase (%) atau Nominal (Rp) beserta izin akses Staff.',
                     style: AppTextStyles.caption,
@@ -83,7 +89,9 @@ class DiscountsPage extends ConsumerWidget {
                 ],
               ),
               TouchButton(
-                label: 'Tambah Diskon',
+                label: AppStrings.of(context).isEn
+                    ? 'Add Discount'
+                    : 'Tambah Diskon',
                 icon: FontAwesomeIcons.plus,
                 variant: TouchButtonVariant.accent,
                 onPressed: () => _openEditor(context),
@@ -592,7 +600,7 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: () => Navigator.of(context).pop(),
@@ -601,7 +609,7 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: TouchButton(
-                        label: 'Simpan',
+                        label: AppStrings.of(context).save,
                         icon: FontAwesomeIcons.check,
                         variant: TouchButtonVariant.accent,
                         expanded: true,
@@ -616,13 +624,13 @@ class _DiscountEditorDialogState extends ConsumerState<_DiscountEditorDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(width: 10),
                     TouchButton(
-                      label: 'Simpan',
+                      label: AppStrings.of(context).save,
                       icon: FontAwesomeIcons.check,
                       variant: TouchButtonVariant.accent,
                       loading: _saving,

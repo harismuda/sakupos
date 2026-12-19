@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/screen_layout.dart';
@@ -109,6 +110,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
     final pageItemCount = math.max(0, endIdx - startIdx);
 
     final isCompactMobile = isCompactMobileContext(context);
+    final s = AppStrings.of(context);
 
     final searchField = TextField(
       controller: _searchController,
@@ -117,7 +119,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
         ref.read(posControllerProvider.notifier).setSearchQuery(value);
       },
       decoration: InputDecoration(
-        hintText: 'Cari menu atau bundling..',
+        hintText: s.searchMenuHint,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         prefixIcon: const Icon(
@@ -170,7 +172,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                         scrollDirection: Axis.horizontal,
                         children: [
                           _CategoryPill(
-                            label: 'Semua',
+                            label: s.allShort,
                             selected: selectedCat == null,
                             onTap: () {
                               setState(() => _currentPage = 0);
@@ -217,7 +219,7 @@ class _CatalogPanelState extends ConsumerState<CatalogPanel> {
                           scrollDirection: Axis.horizontal,
                           children: [
                             _CategoryPill(
-                              label: 'Semua',
+                              label: s.allShort,
                               selected: selectedCat == null,
                               onTap: () {
                                 setState(() => _currentPage = 0);

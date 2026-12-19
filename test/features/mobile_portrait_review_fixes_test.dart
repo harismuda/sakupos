@@ -289,7 +289,7 @@ void main() {
         destructive: true,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Batal'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       // IssueReportModal at 360dp
