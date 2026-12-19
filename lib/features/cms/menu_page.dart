@@ -812,19 +812,29 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Nama Menu', style: AppTextStyles.captionMedium),
+                    Text(
+                      AppStrings.of(context).isEn ? 'Menu Name' : 'Nama Menu',
+                      style: AppTextStyles.captionMedium,
+                    ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _nameCtrl,
-                      decoration: const InputDecoration(
-                        hintText: 'Contoh: Kopi Susu Seporsi',
+                      decoration: InputDecoration(
+                        hintText: AppStrings.of(context).isEn
+                            ? 'e.g. Iced Caramel Latte'
+                            : 'Contoh: Kopi Susu Seporsi',
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
-                          ? 'Nama menu wajib diisi'
+                          ? (AppStrings.of(context).isEn
+                              ? 'Menu name is required'
+                              : 'Nama menu wajib diisi')
                           : null,
                     ),
                     const SizedBox(height: 14),
-                    Text('Kategori', style: AppTextStyles.captionMedium),
+                    Text(
+                      AppStrings.of(context).isEn ? 'Category' : 'Kategori',
+                      style: AppTextStyles.captionMedium,
+                    ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<int>(
                       initialValue: _categoryId,
@@ -841,15 +851,19 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Deskripsi Singkat (Opsional)',
+                      AppStrings.of(context).isEn
+                          ? 'Short Description (Optional)'
+                          : 'Deskripsi Singkat (Opsional)',
                       style: AppTextStyles.captionMedium,
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _descCtrl,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        hintText: 'Keterangan rasa atau ukuran porsi',
+                      decoration: InputDecoration(
+                        hintText: AppStrings.of(context).isEn
+                            ? 'Flavor notes or portion size'
+                            : 'Keterangan rasa atau ukuran porsi',
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -860,7 +874,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Harga Dine In (Rp)',
+                                AppStrings.of(context).isEn
+                                    ? 'Dine In Price (Rp)'
+                                    : 'Harga Dine In (Rp)',
                                 style: AppTextStyles.captionMedium,
                               ),
                               const SizedBox(height: 6),
@@ -875,7 +891,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                                   hintText: '12000',
                                 ),
                                 validator: (v) => (v == null || v.isEmpty)
-                                    ? 'Wajib diisi'
+                                    ? (AppStrings.of(context).isEn
+                                        ? 'Required'
+                                        : 'Wajib diisi')
                                     : null,
                               ),
                             ],
@@ -887,7 +905,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Harga Online (Rp)',
+                                AppStrings.of(context).isEn
+                                    ? 'Online Price (Rp)'
+                                    : 'Harga Online (Rp)',
                                 style: AppTextStyles.captionMedium.copyWith(
                                   color: AppColors.online,
                                 ),
@@ -904,7 +924,9 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                                   hintText: '15000',
                                 ),
                                 validator: (v) => (v == null || v.isEmpty)
-                                    ? 'Wajib diisi'
+                                    ? (AppStrings.of(context).isEn
+                                        ? 'Required'
+                                        : 'Wajib diisi')
                                     : null,
                               ),
                             ],
@@ -913,7 +935,12 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text('Stok Tersedia', style: AppTextStyles.captionMedium),
+                    Text(
+                      AppStrings.of(context).isEn
+                          ? 'Available Stock'
+                          : 'Stok Tersedia',
+                      style: AppTextStyles.captionMedium,
+                    ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _stockCtrl,
@@ -921,8 +948,11 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       style: AppTextStyles.numericBody,
                       decoration: const InputDecoration(hintText: '0'),
-                      validator: (v) =>
-                          (v == null || v.isEmpty) ? 'Stok wajib diisi' : null,
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? (AppStrings.of(context).isEn
+                              ? 'Stock is required'
+                              : 'Stok wajib diisi')
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     Container(
@@ -942,11 +972,15 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Status Aktif',
+                                  AppStrings.of(context).isEn
+                                      ? 'Active Status'
+                                      : 'Status Aktif',
                                   style: AppTextStyles.bodySemiBold,
                                 ),
                                 Text(
-                                  'Tampilkan menu ini di layar kasir',
+                                  AppStrings.of(context).isEn
+                                      ? 'Show this menu on the cashier screen'
+                                      : 'Tampilkan menu ini di layar kasir',
                                   style: AppTextStyles.caption,
                                 ),
                               ],
@@ -999,7 +1033,7 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
                 Expanded(
                   flex: 2,
                   child: TouchButton(
-                    label: isEdit ? 'Simpan Perubahan' : 'Simpan Menu',
+                    label: isEdit ? 'Simpan Perubahan' : (AppStrings.of(context).isEn ? 'Save Menu' : 'Simpan Menu'),
                     icon: FontAwesomeIcons.check,
                     variant: TouchButtonVariant.accent,
                     expanded: true,
@@ -1167,15 +1201,19 @@ class _CategoryManagerDialogState
                       controller: _newNameCtrl,
                       decoration: InputDecoration(
                         hintText: compact
-                            ? 'Nama kategori baru...'
-                            : 'Tambah kategori baru (mis. Snack)...',
+                            ? (AppStrings.of(context).isEn
+                                ? 'New category name...'
+                                : 'Nama kategori baru...')
+                            : (AppStrings.of(context).isEn
+                                ? 'Add new category (e.g. Snacks)...'
+                                : 'Tambah kategori baru (mis. Snack)...'),
                       ),
                       onSubmitted: (_) => _addCategory(),
                     ),
                   ),
                   const SizedBox(width: 8),
                   TouchButton(
-                    label: 'Tambah',
+                    label: AppStrings.of(context).isEn ? 'Add' : 'Tambah',
                     icon: FontAwesomeIcons.plus,
                     variant: TouchButtonVariant.accent,
                     padding: compact
@@ -1224,7 +1262,13 @@ class _CategoryManagerDialogState
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(
-                        cat.isActive ? 'Aktif di Kasir' : 'Nonaktif',
+                        cat.isActive
+                            ? (AppStrings.of(context).isEn
+                                ? 'Active on Cashier'
+                                : 'Aktif di Kasir')
+                            : (AppStrings.of(context).isEn
+                                ? 'Inactive'
+                                : 'Nonaktif'),
                         style: AppTextStyles.caption,
                       ),
                       trailing: Row(
