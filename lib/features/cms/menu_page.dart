@@ -92,27 +92,37 @@ class _MenuPageState extends ConsumerState<MenuPage> {
   }
 
   Future<void> _confirmClearSampleData() async {
+    final isEn = AppStrings.of(context).isEn;
     final ok = await showConfirmDialog(
       context,
-      title: 'Hapus Semua Data Contoh?',
-      message:
-          'Menu, kategori, bundling, dan diskon contoh bawaan onboarding akan dihapus. Menu asli yang Anda tambahkan sendiri tetap aman.',
-      confirmLabel: 'Ya, Hapus Data Contoh',
+      title: isEn ? 'Clear All Sample Data?' : 'Hapus Semua Data Contoh?',
+      message: isEn
+          ? 'Onboarding sample menu, categories, bundles, and discounts will be removed. Items you added yourself stay safe.'
+          : 'Menu, kategori, bundling, dan diskon contoh bawaan onboarding akan dihapus. Menu asli yang Anda tambahkan sendiri tetap aman.',
+      confirmLabel: isEn ? 'Yes, Clear Sample Data' : 'Ya, Hapus Data Contoh',
       destructive: true,
     );
     if (!ok || !mounted) return;
     await ref.read(onboardingRepositoryProvider).clearSampleData();
     if (mounted) {
-      _showSnack('Data contoh berhasil dihapus. Katalog siap diisi menu asli!');
+      _showSnack(
+        isEn
+            ? 'Sample data cleared. Ready for your real menu!'
+            : 'Data contoh berhasil dihapus. Katalog siap diisi menu asli!',
+      );
     }
   }
 
   Future<void> _deleteProduct(Product product) async {
+    final isEn = AppStrings.of(context).isEn;
     final ok = await showConfirmDialog(
       context,
-      title: 'Hapus Menu "${product.name}"?',
-      message:
-          'Menu akan dihapus permanen dari katalog. Riwayat transaksi lama tetap tersimpan aman.',
+      title: isEn
+          ? 'Delete Menu "${product.name}"?'
+          : 'Hapus Menu "${product.name}"?',
+      message: isEn
+          ? 'This menu will be permanently deleted from the catalog. Past transaction history remains safe.'
+          : 'Menu akan dihapus permanen dari katalog. Riwayat transaksi lama tetap tersimpan aman.',
       confirmLabel: 'Ya, Hapus Menu',
       destructive: true,
     );
@@ -1070,7 +1080,16 @@ class _CategoryManagerDialogState
   }
 
   Future<void> _addCategory() async {
+    final isEn = AppStrings.of(context).isEn;
     setState(() => _error = null);
+    if (_newNameCtrl.text.trim().isEmpty) {
+      setState(
+        () => _error = isEn
+            ? 'Category name is required.'
+            : 'Nama kategori wajib diisi.',
+      );
+      return;
+    }
     try {
       await ref
           .read(catalogRepositoryProvider)
@@ -1094,12 +1113,21 @@ class _CategoryManagerDialogState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Ubah Nama Kategori', style: AppTextStyles.h2),
+                Text(
+                  AppStrings.of(context).isEn
+                      ? 'Rename Category'
+                      : 'Ubah Nama Kategori',
+                  style: AppTextStyles.h2,
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: ctrl,
                   autofocus: true,
-                  decoration: const InputDecoration(hintText: 'Nama kategori'),
+                  decoration: InputDecoration(
+                    hintText: AppStrings.of(context).isEn
+                        ? 'Category name'
+                        : 'Nama kategori',
+                  ),
                 ),
                 const SizedBox(height: 18),
                 Row(
@@ -1138,11 +1166,15 @@ class _CategoryManagerDialogState
   }
 
   Future<void> _deleteCategory(Category cat) async {
+    final isEn = AppStrings.of(context).isEn;
     final ok = await showConfirmDialog(
       context,
-      title: 'Hapus Kategori "${cat.name}"?',
-      message:
-          'Kategori hanya dapat dihapus permanen jika sudah tidak memiliki produk.',
+      title: isEn
+          ? 'Delete Category "${cat.name}"?'
+          : 'Hapus Kategori "${cat.name}"?',
+      message: isEn
+          ? 'A category can only be permanently deleted when it has no products.'
+          : 'Kategori hanya dapat dihapus permanen jika sudah tidak memiliki produk.',
       confirmLabel: 'Hapus',
       destructive: true,
     );
