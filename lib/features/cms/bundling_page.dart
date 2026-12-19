@@ -527,7 +527,9 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
                   Expanded(
                     child: Text(
                       widget.existing == null
-                          ? 'Tambah Paket Bundling'
+                          ? (AppStrings.of(context).isEn
+                              ? 'Add Bundle Package'
+                              : 'Tambah Paket Bundling')
                           : 'Edit Paket Bundling',
                       style: AppTextStyles.h2,
                     ),
@@ -939,7 +941,7 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
                       children: [
                         Expanded(
                           child: TouchButton(
-                            label: 'Batal',
+                            label: AppStrings.of(context).cancel,
                             variant: TouchButtonVariant.outline,
                             expanded: true,
                             padding: const EdgeInsets.symmetric(
@@ -971,7 +973,7 @@ class _BundleEditorDialogState extends ConsumerState<_BundleEditorDialog> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         TouchButton(
-                          label: 'Batal',
+                          label: AppStrings.of(context).cancel,
                           variant: TouchButtonVariant.outline,
                           onPressed: () => Navigator.of(context).pop(),
                         ),

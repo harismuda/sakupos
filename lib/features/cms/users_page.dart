@@ -414,7 +414,13 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                isEdit ? 'Edit User & Reset PIN' : 'Tambah User Baru',
+                isEdit
+                    ? (AppStrings.of(context).isEn
+                        ? 'Edit User & Reset PIN'
+                        : 'Edit User & Reset PIN')
+                    : (AppStrings.of(context).isEn
+                        ? 'Add New User'
+                        : 'Tambah User Baru'),
                 style: AppTextStyles.h2,
               ),
               const SizedBox(height: 16),
@@ -523,7 +529,7 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: () => Navigator.of(context).pop(),
@@ -532,7 +538,7 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: TouchButton(
-                        label: 'Simpan',
+                        label: AppStrings.of(context).save,
                         icon: FontAwesomeIcons.check,
                         variant: TouchButtonVariant.accent,
                         expanded: true,
@@ -547,13 +553,13 @@ class _UserEditorDialogState extends ConsumerState<_UserEditorDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(width: 10),
                     TouchButton(
-                      label: 'Simpan',
+                      label: AppStrings.of(context).save,
                       icon: FontAwesomeIcons.check,
                       variant: TouchButtonVariant.accent,
                       loading: _saving,

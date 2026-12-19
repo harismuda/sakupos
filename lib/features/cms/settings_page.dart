@@ -1399,7 +1399,7 @@ class _BrandSettingsDialogState extends ConsumerState<_BrandSettingsDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: _busyBrand
@@ -1425,7 +1425,7 @@ class _BrandSettingsDialogState extends ConsumerState<_BrandSettingsDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: _busyBrand
                           ? null
@@ -1663,7 +1663,7 @@ class _QrisSettingsDialogState extends ConsumerState<_QrisSettingsDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: _savingNmid
@@ -1689,7 +1689,7 @@ class _QrisSettingsDialogState extends ConsumerState<_QrisSettingsDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: _savingNmid
                           ? null
@@ -2140,7 +2140,7 @@ class _BillTemplateSettingsDialogState
                   if (isStackedTabs)
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: _busySave
@@ -2150,7 +2150,7 @@ class _BillTemplateSettingsDialogState
                     )
                   else
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: _busySave
                           ? null

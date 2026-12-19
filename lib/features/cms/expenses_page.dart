@@ -600,7 +600,9 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
             children: [
               Text(
                 widget.existing == null
-                    ? 'Catat Pengeluaran'
+                    ? (AppStrings.of(context).isEn
+                        ? 'Record Expense'
+                        : 'Catat Pengeluaran')
                     : 'Edit Pengeluaran',
                 style: AppTextStyles.h2,
               ),
@@ -696,7 +698,7 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
                   children: [
                     Expanded(
                       child: TouchButton(
-                        label: 'Batal',
+                        label: AppStrings.of(context).cancel,
                         variant: TouchButtonVariant.outline,
                         expanded: true,
                         onPressed: () => Navigator.of(context).pop(),
@@ -705,7 +707,7 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: TouchButton(
-                        label: 'Simpan',
+                        label: AppStrings.of(context).save,
                         icon: FontAwesomeIcons.check,
                         variant: TouchButtonVariant.accent,
                         expanded: true,
@@ -720,13 +722,13 @@ class _ExpenseEditorDialogState extends ConsumerState<_ExpenseEditorDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(width: 10),
                     TouchButton(
-                      label: 'Simpan',
+                      label: AppStrings.of(context).save,
                       icon: FontAwesomeIcons.check,
                       variant: TouchButtonVariant.accent,
                       loading: _saving,

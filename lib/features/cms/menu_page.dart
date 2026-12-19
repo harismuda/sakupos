@@ -754,7 +754,13 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
               children: [
                 Expanded(
                   child: Text(
-                    isEdit ? 'Edit Menu' : 'Tambah Menu Baru',
+                    isEdit
+                        ? (AppStrings.of(context).isEn
+                            ? 'Edit Menu'
+                            : 'Edit Menu')
+                        : (AppStrings.of(context).isEn
+                            ? 'Add New Menu'
+                            : 'Tambah Menu Baru'),
                     style: AppTextStyles.h2,
                   ),
                 ),
@@ -954,7 +960,7 @@ class _ProductFormDrawerState extends ConsumerState<_ProductFormDrawer> {
               children: [
                 Expanded(
                   child: TouchButton(
-                    label: 'Batal',
+                    label: AppStrings.of(context).cancel,
                     variant: TouchButtonVariant.outline,
                     expanded: true,
                     onPressed: () => Navigator.of(context).pop(),
@@ -1037,13 +1043,13 @@ class _CategoryManagerDialogState
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TouchButton(
-                      label: 'Batal',
+                      label: AppStrings.of(context).cancel,
                       variant: TouchButtonVariant.outline,
                       onPressed: () => Navigator.of(ctx).pop(),
                     ),
                     const SizedBox(width: 8),
                     TouchButton(
-                      label: 'Simpan',
+                      label: AppStrings.of(context).save,
                       variant: TouchButtonVariant.accent,
                       onPressed: () => Navigator.of(ctx).pop(ctrl.text),
                     ),
@@ -1106,7 +1112,12 @@ class _CategoryManagerDialogState
               Row(
                 children: [
                   Expanded(
-                    child: Text('Kelola Kategori', style: AppTextStyles.h2),
+                    child: Text(
+                      AppStrings.of(context).isEn
+                          ? 'Manage Categories'
+                          : 'Kelola Kategori',
+                      style: AppTextStyles.h2,
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Tutup',

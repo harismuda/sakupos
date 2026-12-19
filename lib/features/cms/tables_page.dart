@@ -192,7 +192,7 @@ class _TablesPageState extends ConsumerState<TablesPage> {
     bool isDialog = false,
   }) {
     final title = _creatingNew || _selectedTableId == null
-        ? 'Tambah Meja Baru'
+        ? (AppStrings.of(context).isEn ? 'Add New Table' : 'Tambah Meja Baru')
         : 'Edit Meja';
     return Column(
       mainAxisSize: MainAxisSize.min,
